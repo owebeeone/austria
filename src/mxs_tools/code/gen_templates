@@ -1,0 +1,33 @@
+#!/bin/csh -f
+
+echo "X_VC_DEVEL_INCLPATH" > tmp_incl_devel
+echo "X_VC_RELEASE_INCLPATH" > tmp_incl_release
+echo "X_VC_DEVEL_LIBPATH" > tmp_lib_devel
+echo "X_VC_RELEASE_LIBPATH" > tmp_lib_release
+echo "X_VC_DEVEL_LIBRARIES" > tmp_libfiles_devel
+echo "X_VC_RELEASE_LIBRARIES" > tmp_libfiles_release
+
+foreach build_type ( LIBRARY CONSOLE WINDOWS )
+m4 -DVC_BUILD_TYPE="$build_type" \
+   -DVC_PROJ_NAME="X_VC_PROJ_NAME" \
+   -DVC_PATH="../../../code ../../code" \
+   -DVC_WIN_PATH="UNUSED_PARAMETER" \
+   -DVC_GUID="X_VC_GUID" \
+   -DVC_DEVEL_BUILDDIR="X_VC_DEVEL_BUILDDIR" \
+   -DVC_RELEASE_BUILDDIR="X_VC_RELEASE_BUILDDIR" \
+   -DVC_DEVEL_INCLPATH="tmp_incl_devel" \
+   -DVC_RELEASE_INCLPATH="tmp_incl_release" \
+   -DVC_DEVEL_LIBPATH="tmp_lib_devel" \
+   -DVC_RELEASE_LIBPATH="tmp_lib_release" \
+   -DVC_DEVEL_LIBRARIES="tmp_libfiles_devel" \
+   -DVC_RELEASE_LIBRARIES="tmp_libfiles_release" \
+   -DVC_USE_ATL="X_VC_USE_ATL" \
+   -DVC_USE_MFC="X_VC_USE_MFC" \
+   -DVC_USEPRECOMPILEDHEADER="X_VC_USEPRECOMPILEDHEADER" \
+   ~/nctv/make/win32/vcproj_templ.m4 | \
+   sed -e 's/X_VC_/VC_/g' | \
+   sed -e 's/PATH$/PATH"/;s/LIBRARIES$/LIBRARIES"/' | \
+   grep -v '^"$' > vcproj_${build_type}.template
+end
+
+rm -f tmp_*

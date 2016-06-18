@@ -1,0 +1,42 @@
+
+    tspecials       = &tag <()\<\>@,;:\\"/[]?= \t> .
+    not_tspecials   = &tag <~()\<\>@,;:\\"/[]?= \t> .
+
+    token_char      = &tag <~()\<\>@,;:\\"/[]?= \t\000-\037> .
+
+    token           = &tag [ token_char ,1 ,].
+    
+    Anything        = &tag [ <~\r\n\t \000> ,1,].
+    digit           = &tag <0-9>.
+
+    CR              = &tag "\r" .
+    LF              = &tag "\n".
+    CRLF            = &tag [ CR ] LF.
+
+    LWS             = &tag CRLF [ < \t>, 1, ] .
+    
+    SP              = &tag [ ' ', 1, ]. /* one or more space */
+    OSP             = &tag { ' ' }. /* one or more space */
+    opt_sp          = &tag [ < \t> ].
+    stuff           = &tag [ <~\r\n\000> ,1,].
+    header_name     = &tag [ <~()\<\>@,;:\\\"/[]?={}\t > ,1,] .
+
+    qdtext          = &tag <~"\000-\037> .
+    quoted_string   = &tag '"' { qdtext } '"' .
+
+    TEXT            = &tag ( <~\000-\037\177> | LWS ).
+    TEXT_NOCRLF     = &tag ( <~\000-\037\177> ).
+
+
+    FieldName       = &tag &collect token .
+ 
+    field_content   = &tag { TEXT } | { token | tspecials | quoted_string } .
+ 
+    FieldValue      = &tag &collect { (field_content | LWS) } .
+
+    message_header  = &tag FieldName OSP ":" OSP [ FieldValue ] OSP CRLF .
+ 
+    HTTPVersionStr  = &tag &collect [ digit ,1,] "." [ digit ,1,] .
+ 
+    HTTP_Version    = &tag "HTTP/" HTTPVersionStr .
+ 

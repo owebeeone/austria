@@ -1,0 +1,15 @@
+&spec "HttpResponse"
+&token
+
+&optimize
+
+&include "at_http_base.aa"
+
+
+    StatusCode      = &tag &collect [ digit , 3].
+    StatusText      = &tag &collect { TEXT_NOCRLF } .
+    
+    Status_Line     = &tag HTTP_Version SP StatusCode SP StatusText CRLF .
+ 
+    Response        = Status_Line { message_header } CRLF &( )&. 
+

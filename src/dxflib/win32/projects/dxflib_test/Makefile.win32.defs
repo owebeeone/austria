@@ -1,0 +1,11 @@
+IN_MSVS_BUILD_TYPE=CONSOLE
+IN_MSVS_PROJECT_NAME=dxflib_test
+IN_MSVS_TEST_PROJECT=TRUE
+
+test.dxf : ../../../test/test.dxf
+	ln $^ $@
+
+testb.dxf : ../../../test/testb.dxf
+	ln $^ $@
+
+test r_test : testb.dxf test.dxf

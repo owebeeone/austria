@@ -1,0 +1,232 @@
+
+# Makefile for sqlite for Windows (MSVC + NMAKE)
+#
+NULL=
+BASEDIR=.
+BINDIR=dist\bin
+OBJDIR=objs
+
+MFS_DIR="../../../../nctv_mfs/win32/projects/nctv_mfs/work.win32"
+MFS_LIB="nctv_mfs.lib"
+
+DBGHELP_LIB="DbgHelp.lib"
+
+OLE32_LIB="ole32.lib"
+
+#
+# Define compiler flags
+#
+CC       = cl.exe
+CFLAGS   = $(CFLAGS) /nologo 
+CFLAGS   = $(CFLAGS) /D "WIN32" /D "_WINDOWS" 
+CFLAGS   = $(CFLAGS) /D "_MBCS" /D "_REENTRANT" /W1 
+CFLAGS   = $(CFLAGS) /I$(BASEDIR) /I$(BASEDIR)\src
+
+!if "$(DEBUG)" == "1"
+CFLAGS   = $(CFLAGS) /D "_DEBUG" /MDd /Od /Zi
+!else
+CFLAGS   = $(CFLAGS) /D "NDEBUG" /MD /O3 /Zi
+!endif
+
+#
+# Define linker flags
+#
+LD       = link.exe
+LDFLAGS  = $(LDFLAGS) /nologo 
+LDFLAGS  = $(LDFLAGS) /LIBPATH:$(BINDIR) 
+LIBS     = $(LIBS)
+
+!if "$(DEBUG)" == "1"
+LDFLAGS  = $(LDFLAGS) /DEBUG
+!else    
+LDFLAGS  = $(LDFLAGS) /OPT:NOWIN98
+!endif
+
+#
+# Archiver flags
+#
+AR       = lib.exe
+ARFLAGS  = $(ARFLAGS) /nologo
+
+SQLITE_GENERATED_FILES=\
+        $(BASEDIR)\config.h \
+        $(BASEDIR)\keywordhash.h \
+        $(BASEDIR)\opcodes.h \
+        $(BASEDIR)\opcodes.c \
+        $(BASEDIR)\parse.h \
+        $(BASEDIR)\parse.c \
+        $(BASEDIR)\sqlite3.h \
+        $(NULL)
+
+#
+# sqlite.exe object files
+#
+SQLITE_EXE_OBJS=\
+        $(OBJDIR)\alter.obj \
+        $(OBJDIR)\attach.obj \
+        $(OBJDIR)\auth.obj \
+        $(OBJDIR)\btree.obj \
+        $(OBJDIR)\build.obj \
+        $(OBJDIR)\callback.obj \
+        $(OBJDIR)\date.obj \
+        $(OBJDIR)\delete.obj \
+        $(OBJDIR)\expr.obj \
+        $(OBJDIR)\func.obj \
+        $(OBJDIR)\hash.obj \
+        $(OBJDIR)\insert.obj \
+        $(OBJDIR)\legacy.obj \
+        $(OBJDIR)\main.obj \
+        $(OBJDIR)\opcodes.obj \
+        $(OBJDIR)\os_win.obj \
+        $(OBJDIR)\pager.obj \
+        $(OBJDIR)\parse.obj \
+        $(OBJDIR)\pragma.obj \
+        $(OBJDIR)\prepare.obj \
+        $(OBJDIR)\printf.obj \
+        $(OBJDIR)\random.obj \
+        $(OBJDIR)\shell.obj \
+        $(OBJDIR)\select.obj \
+        $(OBJDIR)\table.obj \
+        $(OBJDIR)\tokenize.obj \
+        $(OBJDIR)\trigger.obj \
+        $(OBJDIR)\utf.obj \
+        $(OBJDIR)\update.obj \
+        $(OBJDIR)\util.obj \
+        $(OBJDIR)\vacuum.obj \
+        $(OBJDIR)\vdbe.obj \
+        $(OBJDIR)\vdbeapi.obj \
+        $(OBJDIR)\vdbeaux.obj \
+        $(OBJDIR)\vdbemem.obj \
+        $(OBJDIR)\where.obj \
+        $(NULL)
+
+#
+# sqlite.dll object files
+#
+SQLITE_DLL_OBJS=\
+        $(OBJDIR)\alter.obj \
+        $(OBJDIR)\attach.obj \
+        $(OBJDIR)\auth.obj \
+        $(OBJDIR)\btree.obj \
+        $(OBJDIR)\build.obj \
+        $(OBJDIR)\callback.obj \
+        $(OBJDIR)\date.obj \
+        $(OBJDIR)\delete.obj \
+        $(OBJDIR)\expr.obj \
+        $(OBJDIR)\func.obj \
+        $(OBJDIR)\hash.obj \
+        $(OBJDIR)\insert.obj \
+        $(OBJDIR)\legacy.obj \
+        $(OBJDIR)\main.obj \
+        $(OBJDIR)\opcodes.obj \
+        $(OBJDIR)\os_win.obj \
+        $(OBJDIR)\pager.obj \
+        $(OBJDIR)\parse.obj \
+        $(OBJDIR)\pragma.obj \
+        $(OBJDIR)\prepare.obj \
+        $(OBJDIR)\printf.obj \
+        $(OBJDIR)\random.obj \
+        $(OBJDIR)\select.obj \
+        $(OBJDIR)\table.obj \
+        $(OBJDIR)\tokenize.obj \
+        $(OBJDIR)\trigger.obj \
+        $(OBJDIR)\utf.obj \
+        $(OBJDIR)\update.obj \
+        $(OBJDIR)\util.obj \
+        $(OBJDIR)\vacuum.obj \
+        $(OBJDIR)\vdbe.obj \
+        $(OBJDIR)\vdbeapi.obj \
+        $(OBJDIR)\vdbeaux.obj \
+        $(OBJDIR)\vdbemem.obj \
+        $(OBJDIR)\where.obj \
+        $(NULL)
+SQLITE_DLL_NAME=sqlite3.dll
+SQLITE_DLL_LIB_NAME=sqlite3.lib
+SQLITE_EXE_NAME=sqlite3.exe
+
+all : $(BINDIR)\$(SQLITE_DLL_NAME) $(BINDIR)\$(SQLITE_EXE_NAME)
+
+clean :
+        del $(SQLITE_GENERATED_FILES)
+        if exist $(BINDIR) rmdir /S /Q $(BINDIR)
+        if exist $(OBJDIR) rmdir /S /Q $(OBJDIR)
+
+$(OBJDIR) :
+        if not exist $(OBJDIR) mkdir $(OBJDIR)
+
+$(BINDIR) :
+        if not exist $(BINDIR) mkdir $(BINDIR)
+
+# The config.h file will contain a single #define that tells us how
+# many bytes are in a pointer.  This only works if a pointer is the
+# same size on the host as it is on the target.  If you are cross-compiling
+# to a target with a different pointer size, you'll need to manually
+# configure the config.h file.
+#
+$(BASEDIR)\config.h : $(OBJDIR) 
+        echo #include "stdio.h" > $(OBJDIR)\temp.c
+        echo int main(){printf( >> $(OBJDIR)\temp.c
+        echo "#define SQLITE_PTR_SZ %d\n",sizeof(char*)); >> $(OBJDIR)\temp.c
+        echo exit(0);} >> $(OBJDIR)\temp.c
+        $(CC) -o $(OBJDIR)\temp $(OBJDIR)\temp.c
+        $(OBJDIR)\temp > $(BASEDIR)\config.h
+        rm -f $(OBJDIR)\temp.c $(OBJDIR)\temp
+
+#
+# Create version file
+#
+$(BASEDIR)\sqlite3.h: $(BASEDIR)\src\sqlite.h.in 
+        sed -e s/--VERS--/$(RELEASE)/ $(BASEDIR)/src/sqlite.h.in | \
+        sed -e s/--VERSION-NUMBER--/$(VERSION_NUMBER)/ >sqlite3.h
+
+#
+# Rules to build the LEMON compiler generator
+#
+$(OBJDIR)\lemon.exe: $(OBJDIR) $(BASEDIR)/tool/lemon.c $(BASEDIR)/tool/lempar.c
+        $(CC) -o $(OBJDIR)\lemon.exe $(BASEDIR)/tool/lemon.c
+        cp $(BASEDIR)/tool/lempar.c $(OBJDIR)
+
+#
+# Create parser
+#
+$(BASEDIR)\parse.h: parse.c
+
+$(BASEDIR)\parse.c: $(BASEDIR)/src/parse.y $(OBJDIR)\lemon.exe
+        cp $(BASEDIR)/src/parse.y .
+        $(OBJDIR)\lemon.exe $(OPTS) parse.y
+
+$(BASEDIR)\opcodes.c: $(BASEDIR)\opcodes.h $(BASEDIR)\mkopcodec.awk
+        sort -n -b +2 $(BASEDIR)\opcodes.h | gawk -f $(BASEDIR)\mkopcodec.awk > $(BASEDIR)\opcodes.c
+
+$(BASEDIR)\opcodes.h: $(BASEDIR)\parse.h $(BASEDIR)\src\vdbe.c $(BASEDIR)\mkopcodeh.awk
+        cat $(BASEDIR)\parse.h $(BASEDIR)\src\vdbe.c | gawk -f $(BASEDIR)\mkopcodeh.awk > $(BASEDIR)\opcodes.h
+$(BASEDIR)\keywordhash.h: $(OBJDIR) $(BASEDIR)\tool\mkkeywordhash.c
+        $(CC) -o $(OBJDIR)\mkkeywordhash.exe $(BASEDIR)\tool\mkkeywordhash.c
+        $(OBJDIR)\mkkeywordhash.exe > $(BASEDIR)\keywordhash.h
+
+#
+# SQLite EXE
+#
+$(BINDIR)\$(SQLITE_EXE_NAME) : $(SQLITE_EXE_OBJS)
+	$(CC) -o $(BINDIR)\sqlite3.exe $(SQLITE_EXE_OBJS) \
+        /link /LIBPATH:$(MFS_DIR) $(MFS_LIB) $(DBGHELP_LIB) $(OLE32_LIB)
+
+# 
+# SQLite DLL
+#
+$(BINDIR)\$(SQLITE_DLL_NAME) : $(BINDIR) $(SQLITE_DLL_OBJS) $(BASEDIR)\sqlite3.def 
+        $(LD) $(LDFLAGS) /DLL /DEF:$(BASEDIR)\sqlite3.def \
+                /IMPLIB:$(BINDIR)\$(SQLITE_DLL_LIB_NAME) \
+                /OUT:$(BINDIR)\$(SQLITE_DLL_NAME) \
+                /LIBPATH:$(MFS_DIR) \
+                $(SQLITE_DLL_OBJS) \
+                $(MFS_LIB) $(DBGHELP_LIB) $(OLE32_LIB)
+        
+$(SQLITE_DLL_OBJS) : $(OBJDIR) $(SQLITE_GENERATED_FILES)
+
+{$(BASEDIR)\src}.c{$(OBJDIR)}.obj::
+        $(CC) $(CFLAGS) /Fo$(OBJDIR)\ /c $<
+
+{$(BASEDIR)}.c{$(OBJDIR)}.obj::
+        $(CC) $(CFLAGS) /Fo$(OBJDIR)\ /c $<
+

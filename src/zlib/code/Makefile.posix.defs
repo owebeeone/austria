@@ -1,0 +1,16 @@
+# Use -*- makefile -*- mode under Emacs
+
+
+PACKAGECONFIGURE= \
+	$(IN_EX_CGLAGS) \
+	./configure --prefix=`pwd`/../install && \
+	touch $$PACKAGE_ROOT/mxs_excl_incl
+
+PACKAGEBUILD_CMD= \
+	$(MAKE) -j 2
+
+PACKAGEBUILD_INSTALL= \
+	$(MAKE) install; \
+	echo "file place holder for auto creation of include path" > ../install/include/__place_holder__.h
+
+IN_PREBUILD_SUFFIX=common-$(MXI_ARCH)

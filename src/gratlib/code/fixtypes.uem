@@ -1,0 +1,12 @@
+set $force 1
+; Key macro playback mode entered
+set-global-mark "0"
+search-reverse "// [0-9]"
+forward-character
+forward-character
+forward-character
+execute-macro-18
+goto-global-mark
+execute-macro-29
+search-forward "DxfType<"
+; Keyboard play or record stopped

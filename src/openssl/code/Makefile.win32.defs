@@ -1,0 +1,41 @@
+# -*- makefile -*-
+
+NASM_PATH=$(dir $(wildcard $(MXI_ROOT)/src/nasm/*/nasm.exe))
+
+ifeq ($(NASM_PATH),)
+PATHCMD=
+OSSL_BUILD_SEL=do_masm
+OSSL_BUILD_OPT=$(if $(MXS_RELEASE_BUILD),do_masm,do_masm_debug)
+OSSL_INST_POSTFIX=$(if $(MXS_RELEASE_BUILD),,.dbg)
+else
+PATHCMD=PATH="$(NASM_PATH):$$PATH"; export PATH;
+OSSL_BUILD_SEL=do_nasm
+OSSL_BUILD_OPT=$(if $(MXS_RELEASE_BUILD),do_nasm,do_nasm_debug)
+OSSL_INST_POSTFIX=$(if $(MXS_RELEASE_BUILD),,.dbg)
+endif
+
+
+PACKAGECONFIGURE= \
+	$(PATHCMD) \
+	cmd /c perl Configure VC-WIN32; \
+	sed -e 's/\(perl util\\mk1mf.pl\)/\1 debug/' ms/$(OSSL_BUILD_SEL).bat > ms/$(OSSL_BUILD_SEL)_debug.bat; \
+	cmd /c ms\\$(OSSL_BUILD_OPT); \
+	touch mxs_excl_incl
+
+PACKAGEBUILD_CMD= \
+	$(PATHCMD) \
+	MAKEFLAGS= MAKELEVEL= MAKE_MODE= cmd /c nmake -f ms\\ntdll.mak; \
+	MAKEFLAGS= MAKELEVEL= MAKE_MODE= cmd /c nmake -f ms\\nt.mak
+
+PACKAGEBUILD_INSTALL= \
+	$(PATHCMD) \
+	INSTALLDIR=$$PACKAGE_ROOT/install; \
+	if [ -d $$INSTALLDIR ]; then rm -rf $$INSTALLDIR; fi; \
+	mkdir -p $$INSTALLDIR; \
+	mv inc32 $$INSTALLDIR; \
+	mv out32$(if $(MXS_RELEASE_BUILD),,.dbg) $$INSTALLDIR/out32; \
+	mv out32dll$(if $(MXS_RELEASE_BUILD),,.dbg) $$INSTALLDIR/out32dll; \
+	mv -f out32.pdb $$INSTALLDIR/out32; \
+	mv -f out32dll.pdb $$INSTALLDIR/out32dll; \
+	echo "file place holder for auto creation of include path" > $$INSTALLDIR/inc32/__place_holder__.h; \
+	touch $$INSTALLDIR/inc32/openssl/mxs_excl_incl

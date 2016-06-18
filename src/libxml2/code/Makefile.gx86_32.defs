@@ -1,0 +1,20 @@
+
+IN_EX_VERS_STR=2.6.30
+
+PACKAGEBUILD_CMD= ( \
+	$(MAKE) -j 2 debug=1 exceptions=1 static_libs=1 shared_libs=1 threads=1 ; \
+)
+
+PACKAGEBUILD_INSTALL=( \
+	$(MAKE) install; \
+	echo "file place holder for auto creation of include path" > ../install/include/libxml2/__place_holder__.h; \
+)
+
+PACKAGECONFIGURE=( \
+    CFLAGS=-m32; export CFLAGS; \
+	./configure --without-python --prefix=`pwd`/../install --exec-prefix=`pwd`/../install &&\
+	touch $$PACKAGE_ROOT/$(MXS_EX_MODULE_NAME)/mxs_excl_incl ; \
+)
+
+IN_PREBUILD_SUFFIX=common-$(MXI_ARCH)
+

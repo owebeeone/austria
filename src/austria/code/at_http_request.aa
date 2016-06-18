@@ -1,0 +1,14 @@
+&spec "HttpRequest"
+&token
+
+&optimize
+
+&include "at_http_base.aa"
+
+    Method          = &tag &collect token .
+ 
+    RequestURI      = &tag &collect Anything .
+
+    Request_Line    = &tag Method SP RequestURI SP HTTP_Version CRLF .
+
+    Request         = Request_Line { message_header } CRLF &( )& .

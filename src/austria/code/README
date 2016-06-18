@@ -1,0 +1,14 @@
+
+
+The austria tree (or AT) is a basic core library of utilities.
+
+No application specific knowledge should be found here.
+
+Utilities include (but not limited to)
+
+	Factory framwork
+	Reference counting and lifetime management
+	File I/O/mapping
+	Thread/Mutex stuff.
+	Unit test framework
+

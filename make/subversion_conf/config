@@ -1,0 +1,337 @@
+### This file configures various client-side behaviors.
+###
+### The commented-out examples below are intended to demonstrate
+### how to use this file.
+
+### Section for authentication and authorization customizations.
+# [auth]
+### Set store-passwords to 'no' to avoid storing passwords in the
+### auth/ area of your config directory.  It defaults to 'yes'.
+### Note that this option only prevents saving of *new* passwords;
+### it doesn't invalidate existing passwords.  (To do that, remove
+### the cache files by hand as described in the Subversion book.)
+# store-passwords = no
+### Set store-auth-creds to 'no' to avoid storing any subversion
+### credentials in the auth/ area of your config directory.
+### It defaults to 'yes'.  Note that this option only prevents
+### saving of *new* credentials;  it doesn't invalidate existing
+### caches.  (To do that, remove the cache files by hand.)
+# store-auth-creds = no
+
+### Section for configuring external helper applications.
+### Set editor to the command used to invoke your text editor.
+###   This will override the environment variables that Subversion
+###   examines by default to find this information ($EDITOR, 
+###   et al).
+### Set diff-cmd to the absolute path of your 'diff' program.
+###   This will override the compile-time default, which is to use
+###   Subversion's internal diff implementation.
+### Set diff3-cmd to the absolute path of your 'diff3' program.
+###   This will override the compile-time default, which is to use
+###   Subversion's internal diff3 implementation.
+### Set diff3-has-program-arg to 'true' or 'yes' if your 'diff3'
+###   program accepts the '--diff-program' option.
+# [helpers]
+# editor-cmd = editor (vi, emacs, notepad, etc.)
+# diff-cmd = diff_program (diff, gdiff, etc.)
+# diff3-cmd = diff3_program (diff3, gdiff3, etc.)
+# diff3-has-program-arg = [true | false]
+
+### Section for configuring tunnel agents.
+# [tunnels]
+### Configure svn protocol tunnel schemes here.  By default, only
+### the 'ssh' scheme is defined.  You can define other schemes to
+### be used with 'svn+scheme://hostname/path' URLs.  A scheme
+### definition is simply a command, optionally prefixed by an
+### environment variable name which can override the command if it
+### is defined.  The command (or environment variable) may contain
+### arguments, using standard shell quoting for arguments with
+### spaces.  The command will be invoked as:
+###   <command> <hostname> svnserve -t
+### (If the URL includes a username, then the hostname will be
+### passed to the tunnel agent as <user>@<hostname>.)  If the
+### built-in ssh scheme were not predefined, it could be defined
+### as:
+# ssh = $SVN_SSH ssh
+### If you wanted to define a new 'rsh' scheme, to be used with
+### 'svn+rsh:' URLs, you could do so as follows:
+# rsh = rsh
+### Or, if you wanted to specify a full path and arguments:
+# rsh = /path/to/rsh -l myusername
+### On Windows, if you are specifying a full path to a command,
+### use a forward slash (/) or a paired backslash (\\) as the
+### path separator.  A single backslash will be treated as an
+### escape for the following character.
+
+### Section for configuring miscelleneous Subversion options.
+[miscellany]
+### Set global-ignores to a set of whitespace-delimited globs
+### which Subversion will ignore in its 'status' output.
+global-ignores = *.o *.lo *.la #*# .*.rej *.rej .*~ *~ .#* .DS_Store work.gx86 release.gx86 work.gx86_64 release.gx86_64 work.win32 release.win32 
+### Set log-encoding to the default encoding for log messages
+# log-encoding = latin1
+### Set use-commit-times to make checkout/update/switch/revert
+### put last-committed timestamps on every file touched.
+# use-commit-times = yes
+### Set enable-auto-props to 'yes' to enable automatic properties
+### for 'svn add' and 'svn import', it defaults to 'no'.
+### Automatic properties are defined in the section 'auto-props'.
+enable-auto-props = yes
+
+### Section for configuring automatic properties.
+### The format of the entries is:
+###   file-name-pattern = propname[=value][;propname[=value]...]
+### The file-name-pattern can contain wildcards (such as '*' and
+### '?').  All entries which match will be applied to the file.
+### Note that auto-props functionality must be enabled, which
+### is typically done by setting the 'enable-auto-props' option.
+[auto-props]
+*.png = svn:mime-type=image/png
+*.jpg = svn:mime-type=image/jpeg
+Makefile* = svn:eol-style=native
+README* = svn:eol-style=native
+copyright* = svn:eol-style=native
+doxyscript = svn:eol-style=native
+config = svn:eol-style=native
+*.aa = svn:eol-style=native
+*.ac = svn:eol-style=native
+*.am = svn:eol-style=native
+*.amiga = svn:eol-style=native
+*.ares = svn:eol-style=native
+*.as = svn:eol-style=native
+*.asa = svn:eol-style=native
+*.asp = svn:eol-style=native
+*.awk = svn:eol-style=native
+*.b32 = svn:eol-style=native
+*.bat = svn:eol-style=native
+*.bcb = svn:eol-style=native
+*.bcc32 = svn:eol-style=native
+*.bkgen = svn:eol-style=native
+*.bkl = svn:eol-style=native
+*.c = svn:eol-style=native
+*.cache = svn:eol-style=native
+*.cat = svn:eol-style=native
+*.cc = svn:eol-style=native
+*.cfg = svn:eol-style=native
+*.class = svn:eol-style=native
+*.cmd = svn:eol-style=native
+*.cnf = svn:eol-style=native
+*.cnt = svn:eol-style=native
+*.com = svn:eol-style=native
+*.conf = svn:eol-style=native
+*.cp = svn:eol-style=native
+*.cpp = svn:eol-style=native
+*.crlf = svn:eol-style=native
+*.crt = svn:eol-style=native
+*.cs = svn:eol-style=native
+*.css = svn:eol-style=native
+*.csv = svn:eol-style=native
+*.dcl = svn:eol-style=native
+*.def = svn:eol-style=native
+*.defs = svn:eol-style=native
+*.dep = svn:eol-style=native
+*.devhelp = svn:eol-style=native
+*.diff = svn:eol-style=native
+*.dist = svn:eol-style=native
+*.dj = svn:eol-style=native
+*.doc = svn:eol-style=native
+*.docs = svn:eol-style=native
+*.dom = svn:eol-style=native
+*.dos = svn:eol-style=native
+*.dsp = svn:eol-style=native
+*.dsw = svn:eol-style=native
+*.dtd = svn:eol-style=native
+*.ec = svn:eol-style=native
+*.el = svn:eol-style=native
+*.emacs = svn:eol-style=native
+*.empty = svn:eol-style=native
+*.encoding = svn:eol-style=native
+*.ent = svn:eol-style=native
+*.eps = svn:eol-style=native
+*.err = svn:eol-style=native
+*.exp = svn:eol-style=native
+*.ext = svn:eol-style=native
+*.EXTENSIONS = svn:eol-style=native
+*.EXT_SKEL = svn:eol-style=native
+*.FastCGI = svn:eol-style=native
+*.fdf = svn:eol-style=native
+*.filemap = svn:eol-style=native
+*.filtered = svn:eol-style=native
+*.filterset = svn:eol-style=native
+*.foot = svn:eol-style=native
+*.frag = svn:eol-style=native
+*.fragments = svn:eol-style=native
+*.full = svn:eol-style=native
+*.g = svn:eol-style=native
+*.gdb_history = svn:eol-style=native
+*.gdbinit = svn:eol-style=native
+*.gif = svn:eol-style=native
+*.global = svn:eol-style=native
+*.guess = svn:eol-style=native
+*.gx86 = svn:eol-style=native
+*.h = svn:eol-style=native
+*.H = svn:eol-style=native
+*.head = svn:eol-style=native
+*.hostip = svn:eol-style=native
+*.hqx = svn:eol-style=native
+*.htaccess = svn:eol-style=native
+*.htm = svn:eol-style=native
+*.html = svn:eol-style=native
+*.httpauth = svn:eol-style=native
+*.i = svn:eol-style=native
+*.idl = svn:eol-style=native
+*.ih = svn:eol-style=native
+*.il = svn:eol-style=native
+*.imp = svn:eol-style=native
+*.in = svn:eol-style=native
+*.inc = svn:eol-style=native
+*.inf = svn:eol-style=native
+*.ini = svn:eol-style=native
+*.ini-dist = svn:eol-style=native
+*.ini-recommended = svn:eol-style=native
+*.input = svn:eol-style=native
+*.input_filter = svn:eol-style=native
+*.isl = svn:eol-style=native
+*.iss = svn:eol-style=native
+*.ja = svn:eol-style=native
+*.java = svn:eol-style=native
+*.js = svn:eol-style=native
+*.jsp = svn:eol-style=native
+*.l = svn:eol-style=native
+*.la = svn:eol-style=native
+*.lai = svn:eol-style=native
+*.lf = svn:eol-style=native
+*.lib = svn:eol-style=native
+*.LIB = svn:eol-style=native
+*.libdir = svn:eol-style=native
+*.libedit = svn:eol-style=native
+*.libmbfl = svn:eol-style=native
+*.list = svn:eol-style=native
+*.lo = svn:eol-style=native
+*.log = svn:eol-style=native
+*.m32 = svn:eol-style=native
+*.m4 = svn:eol-style=native
+*.mac = svn:eol-style=native
+*.mak = svn:eol-style=native
+*.make = svn:eol-style=native
+*.manifest = svn:eol-style=native
+*.md5 = svn:eol-style=native
+*.media_test = svn:eol-style=native
+*.memdump = svn:eol-style=native
+*.memoryleak = svn:eol-style=native
+*.mf = svn:eol-style=native
+*.mif = svn:eol-style=native
+*.mingw = svn:eol-style=native
+*.mk = svn:eol-style=native
+*.mno = svn:eol-style=native
+*.mo = svn:eol-style=native
+*.msvc = svn:eol-style=native
+*.nbattrs = svn:eol-style=native
+*.ncf = svn:eol-style=native
+*.nctv_ax_empty = svn:eol-style=native
+*.netware = svn:eol-style=native
+*.nice = svn:eol-style=native
+*.no_build = svn:eol-style=native
+*.Notes = svn:eol-style=native
+*.notforWin32 = svn:eol-style=native
+*.ns = svn:eol-style=native
+*.o = svn:eol-style=native
+*.objects = svn:eol-style=native
+*.old = svn:eol-style=native
+*.opt = svn:eol-style=native
+*.orig = svn:eol-style=native
+*.output = svn:eol-style=native
+*.p = svn:eol-style=native
+*.p5c = svn:eol-style=native
+*.PARAMETER_PARSING_API = svn:eol-style=native
+*.pat = svn:eol-style=native
+*.pc = svn:eol-style=native
+*.pem = svn:eol-style=native
+*.php = svn:eol-style=native
+*.PHP4-TO-PHP5-THIN-CHANGES = svn:eol-style=native
+*.phpt = svn:eol-style=native
+*.pl = svn:eol-style=native
+*.plist = svn:eol-style=native
+*.Plo = svn:eol-style=native
+*.pm = svn:eol-style=native
+*.po = svn:eol-style=native
+*.Po = svn:eol-style=native
+*.properties = svn:eol-style=native
+*.proto = svn:eol-style=native
+*.py = svn:eol-style=native
+*.QNX = svn:eol-style=native
+*.rc = svn:eol-style=native
+*.rc2 = svn:eol-style=native
+*.rcv = svn:eol-style=native
+*.rdf = svn:eol-style=native
+*.re = svn:eol-style=native
+*.README = svn:eol-style=native
+*.reg = svn:eol-style=native
+*.res = svn:eol-style=native
+*.rgs = svn:eol-style=native
+*.riscos = svn:eol-style=native
+*.rng = svn:eol-style=native
+*.rtf = svn:eol-style=native
+*.sav = svn:eol-style=native
+*.sax = svn:eol-style=native
+*.sax2 = svn:eol-style=native
+*.script = svn:eol-style=native
+*.sct = svn:eol-style=native
+*.sgml = svn:eol-style=native
+*.sh = svn:eol-style=native
+*.skl = svn:eol-style=native
+*.sln = svn:eol-style=native
+*.spec = svn:eol-style=native
+*.spf = svn:eol-style=native
+*.sql = svn:eol-style=native
+*.src = svn:eol-style=native
+*.status = svn:eol-style=native
+*.str = svn:eol-style=native
+*.STREAMS = svn:eol-style=native
+*.sty = svn:eol-style=native
+*.sub = svn:eol-style=native
+*.sym = svn:eol-style=native
+*.tail = svn:eol-style=native
+*.tcfg = svn:eol-style=native
+*.template = svn:eol-style=native
+*.TERMS = svn:eol-style=native
+*.test = svn:eol-style=native
+*.TESTING = svn:eol-style=native
+*.TESTING2 = svn:eol-style=native
+*.tests = svn:eol-style=native
+*.tex = svn:eol-style=native
+*.tgz = svn:eol-style=native
+*.tlh = svn:eol-style=native
+*.tli = svn:eol-style=native
+*.tmp = svn:eol-style=native
+*.tmpl = svn:eol-style=native
+*.tpl = svn:eol-style=native
+*.tst = svn:eol-style=native
+*.txt = svn:eol-style=native
+*.TXT = svn:eol-style=native
+*.unix = svn:eol-style=native
+*.uri = svn:eol-style=native
+*.UTF-8 = svn:eol-style=native
+*.uuid = svn:eol-style=native
+*.vbs = svn:eol-style=native
+*.vc6 = svn:eol-style=native
+*.vcl = svn:eol-style=native
+*.vcp = svn:eol-style=native
+*.vcproj = svn:eol-style=native
+*.vcw = svn:eol-style=native
+*.ver = svn:eol-style=native
+*.vms = svn:eol-style=native
+*.vspscc = svn:eol-style=native
+*.w32 = svn:eol-style=native
+*.wsdl = svn:eol-style=native
+*.xbm = svn:eol-style=native
+*.xhtml = svn:eol-style=native
+*.xml = svn:eol-style=native
+*.xpath = svn:eol-style=native
+*.xpm = svn:eol-style=native
+*.xsa = svn:eol-style=native
+*.xsd = svn:eol-style=native
+*.xsi = svn:eol-style=native
+*.xsl = svn:eol-style=native
+*.y = svn:eol-style=native
+*.Zeus = svn:eol-style=native

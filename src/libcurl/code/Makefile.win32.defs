@@ -1,0 +1,22 @@
+# Use -*- makefile -*- mode under Emacs
+
+IN_OPENSSL_INSTALLDIR=$(MXI_ROOT)/src/openssl/code/$(MXS_BUILDDIR)/install
+
+PACKAGECONFIGURE= \
+	touch mxs_excl_incl
+
+PACKAGEBUILD_CMD= \
+	OPENSSL_PATH=`cygpath --windows $(IN_OPENSSL_INSTALLDIR)`; \
+	export OPENSSL_PATH; \
+	cd lib; \
+	MAKEFLAGS=; nmake -f Makefile.vc6 cfg=$(if $(MXS_RELEASE_BUILD),release-ssl,debug-ssl)
+
+PACKAGEBUILD_INSTALL= \
+	INSTALLDIR=$$PACKAGE_ROOT/install; \
+	if [ -d $$INSTALLDIR ]; then rm -rf $$INSTALLDIR; fi; \
+	mkdir -p $$INSTALLDIR; \
+	mv include lib $$INSTALLDIR; \
+	if [ -f $(IN_OPENSSL_INSTALLDIR)/out32/out32.pbd ]; then \
+		cp $(IN_OPENSSL_INSTALLDIR)/out32/out32.pbd $$INSTALLDIR/lib; \
+	fi; \
+	echo "file place holder for auto creation of include path" > $$INSTALLDIR/include/__place_holder__.h

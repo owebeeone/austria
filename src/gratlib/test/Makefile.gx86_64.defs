@@ -1,0 +1,3 @@
+
+
+IN_LDFLAGS = -lpthread -rdynamic -lrt 

@@ -1,0 +1,5 @@
+
+IN_TARGETS_ALL=win32_all
+IN_TARGETS_CLEAN=win32_clean
+IN_LINK_REMOVE_COMMAND=mv -f /usr/bin/link.exe /usr/bin/link_bad.exe
+

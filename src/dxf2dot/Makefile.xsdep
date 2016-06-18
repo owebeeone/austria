@@ -1,0 +1,1 @@
+dxf2dot/all : cmd_optns/all austria/all dxflib/all

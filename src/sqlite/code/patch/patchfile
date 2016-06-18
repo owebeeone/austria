@@ -1,0 +1,395 @@
+diff -r -u /cygdrive/c/nctv/src/sqlite/code/work.win32/sqlite-3.2.2/src/os_win.c /cygdrive/c/nctv/src/sqlite/code/work.win32/temp/src/os_win.c
+--- /cygdrive/c/nctv/src/sqlite/code/work.win32/sqlite-3.2.2/src/os_win.c	2005-06-08 06:26:30.000000000 +0930
++++ /cygdrive/c/nctv/src/sqlite/code/work.win32/temp/src/os_win.c	2005-08-24 15:46:21.808975300 +0930
+@@ -41,12 +41,24 @@
+ */
+ #ifndef SQLITE_OMIT_DISKIO
+ 
++#include "../../../../../nctv_mfs/code/mfs_fsif.h"
++
++static void * mfs_obj_ptr = 0;
++
++/*
++** Initialise the mfs object pointer
++*/
++void init_mfs_ptr()
++{
++  mfs_obj_ptr = mfs_fs_init();
++}
++
+ /*
+ ** Delete the named file
+ */
+ int sqlite3OsDelete(const char *zFilename){
+-  DeleteFileA(zFilename);
+-  TRACE2("DELETE \"%s\"\n", zFilename);
++  printf("Operation: Delete\n");
++  // Do not support delete
+   return SQLITE_OK;
+ }
+ 
+@@ -54,18 +66,22 @@
+ ** Return TRUE if the named file exists.
+ */
+ int sqlite3OsFileExists(const char *zFilename){
+-  return GetFileAttributesA(zFilename) != 0xffffffff;
++  if (mfs_obj_ptr == 0)
++  {
++    init_mfs_ptr();
++  }
++  printf("Operation: FileExists\n");
++  
++  return mfs_fs_access(mfs_obj_ptr,zFilename,0)==0;
+ }
+ 
+ /*
+-** Attempt to open a file for both reading and writing.  If that
+-** fails, try opening it read-only.  If the file does not exist,
+-** try to create it.
++** Attempt to open a file for just reading. If the file does not exist,
++** do not try to create it.
+ **
+ ** On success, a handle for the open file is written to *id
+-** and *pReadonly is set to 0 if the file was opened for reading and
+-** writing or 1 if the file was opened read-only.  The function returns
+-** SQLITE_OK.
++** and *pReadonly is set to 1 because the file is set to read only. 
++** The function returns SQLITE_OK if ok.
+ **
+ ** On failure, the function returns SQLITE_CANTOPEN and leaves
+ ** *id and *pReadonly unchanged.
+@@ -75,33 +91,22 @@
+   OsFile *id,
+   int *pReadonly
+ ){
+-  HANDLE h;
+   assert( !id->isOpen );
+-  h = CreateFileA(zFilename,
+-     GENERIC_READ | GENERIC_WRITE,
+-     FILE_SHARE_READ | FILE_SHARE_WRITE,
+-     NULL,
+-     OPEN_ALWAYS,
+-     FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS,
+-     NULL
+-  );
+-  if( h==INVALID_HANDLE_VALUE ){
+-    h = CreateFileA(zFilename,
+-       GENERIC_READ,
+-       FILE_SHARE_READ,
+-       NULL,
+-       OPEN_ALWAYS,
+-       FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS,
+-       NULL
+-    );
+-    if( h==INVALID_HANDLE_VALUE ){
++  if (mfs_obj_ptr == 0)
++  {
++    init_mfs_ptr();
++  }
++  id->h = (HANDLE)mfs_fs_open(mfs_obj_ptr, zFilename, GENERIC_READ);
++ 
++  printf("Operation: OpenReadWrite\n");
++ 
++  if ( id->h<0 ){
+       return SQLITE_CANTOPEN;
+-    }
+-    *pReadonly = 1;
+-  }else{
+-    *pReadonly = 0;
+   }
+-  id->h = h;
++  
++  // Set pReadonly to 1 since we cannot write
++  *pReadonly = 1;
++
+   id->locktype = NO_LOCK;
+   id->sharedLockByte = 0;
+   id->isOpen = 1;
+@@ -126,33 +131,8 @@
+ ** On failure, return SQLITE_CANTOPEN.
+ */
+ int sqlite3OsOpenExclusive(const char *zFilename, OsFile *id, int delFlag){
+-  HANDLE h;
+-  int fileflags;
+-  assert( !id->isOpen );
+-  if( delFlag ){
+-    fileflags = FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_RANDOM_ACCESS 
+-                     | FILE_FLAG_DELETE_ON_CLOSE;
+-  }else{
+-    fileflags = FILE_FLAG_RANDOM_ACCESS;
+-  }
+-  h = CreateFileA(zFilename,
+-     GENERIC_READ | GENERIC_WRITE,
+-     0,
+-     NULL,
+-     CREATE_ALWAYS,
+-     fileflags,
+-     NULL
+-  );
+-  if( h==INVALID_HANDLE_VALUE ){
+-    return SQLITE_CANTOPEN;
+-  }
+-  id->h = h;
+-  id->locktype = NO_LOCK;
+-  id->sharedLockByte = 0;
+-  id->isOpen = 1;
+-  OpenCounter(+1);
+-  TRACE3("OPEN EX %d \"%s\"\n", h, zFilename);
+-  return SQLITE_OK;
++  // MFS does not support file creation
++  return SQLITE_CANTOPEN;
+ }
+ 
+ /*
+@@ -163,20 +143,21 @@
+ ** On failure, return SQLITE_CANTOPEN.
+ */
+ int sqlite3OsOpenReadOnly(const char *zFilename, OsFile *id){
+-  HANDLE h;
+   assert( !id->isOpen );
+-  h = CreateFileA(zFilename,
+-     GENERIC_READ,
+-     0,
+-     NULL,
+-     OPEN_EXISTING,
+-     FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS,
+-     NULL
+-  );
+-  if( h==INVALID_HANDLE_VALUE ){
++
++  // Get the mfs pointer if we do not have it
++  if (mfs_obj_ptr == 0)
++  {
++    init_mfs_ptr();
++  }
++
++  printf("Operation: OpenReadOnly\n");
++
++  id->h = (HANDLE)mfs_fs_open(mfs_obj_ptr,zFilename,GENERIC_READ);
++  if( id->h<0 ){
+     return SQLITE_CANTOPEN;
+   }
+-  id->h = h;
++  
+   id->locktype = NO_LOCK;
+   id->sharedLockByte = 0;
+   id->isOpen = 1;
+@@ -205,6 +186,23 @@
+   const char *zDirname,
+   OsFile *id
+ ){
++  printf("Operation: OpenDirectory\n");
++  if ( !id->isOpen){
++    return SQLITE_CANTOPEN;
++  }
++  assert( id->dirfd<0);
++  
++  // Get the mfs pointer if we do not have it
++  if (mfs_obj_ptr == 0)
++  {
++    init_mfs_ptr();
++  }
++
++  id->dirfd = mfs_fs_open(mfs_obj_ptr,zDirname, GENERIC_READ);
++  if ( id->dirfd<0){
++    return SQLITE_CANTOPEN;
++  }
++  TRACE3("OPENDIR %-3d %s\n", , zDirname);
+   return SQLITE_OK;
+ }
+ 
+@@ -254,7 +252,16 @@
+ int sqlite3OsClose(OsFile *id){
+   if( id->isOpen ){
+     TRACE2("CLOSE %d\n", id->h);
+-    CloseHandle(id->h);
++   
++    // Get the mfs pointer if we do not have it
++    if (mfs_obj_ptr == 0)
++    {
++      init_mfs_ptr();
++    }
++
++    printf("Operation: Close\n");
++    
++    mfs_fs_close(mfs_obj_ptr,(int)id->h);
+     OpenCounter(-1);
+     id->isOpen = 0;
+   }
+@@ -267,14 +274,22 @@
+ ** wrong.
+ */
+ int sqlite3OsRead(OsFile *id, void *pBuf, int amt){
+-  DWORD got;
++  int got;
+   assert( id->isOpen );
+   SimulateIOError(SQLITE_IOERR);
+   TRACE3("READ %d lock=%d\n", id->h, id->locktype);
+-  if( !ReadFile(id->h, pBuf, amt, &got, 0) ){
+-    got = 0;
++
++  // Get the mfs pointer if we do not have it
++  if (mfs_obj_ptr == 0)
++  {
++    init_mfs_ptr();
+   }
+-  if( got==(DWORD)amt ){
++
++  printf("Operation: Read\n");
++
++  got = mfs_fs_read(mfs_obj_ptr,(int)id->h, pBuf, amt);
++
++  if( got==amt ){
+     return SQLITE_OK;
+   }else{
+     return SQLITE_IOERR;
+@@ -282,37 +297,32 @@
+ }
+ 
+ /*
+-** Write data from a buffer into a file.  Return SQLITE_OK on success
+-** or some other error code on failure.
++** Write data from a buffer into a file. Return SQLITE_IOERR since
++** MFS does not support writes.
+ */
+ int sqlite3OsWrite(OsFile *id, const void *pBuf, int amt){
+-  int rc = 0;
+-  DWORD wrote;
+-  assert( id->isOpen );
++  // MFS does not support writes
++  printf("Operation: Write\n");
+   SimulateIOError(SQLITE_IOERR);
+-  SimulateDiskfullError;
+-  TRACE3("WRITE %d lock=%d\n", id->h, id->locktype);
+-  assert( amt>0 );
+-  while( amt>0 && (rc = WriteFile(id->h, pBuf, amt, &wrote, 0))!=0 && wrote>0 ){
+-    amt -= wrote;
+-    pBuf = &((char*)pBuf)[wrote];
+-  }
+-  if( !rc || amt>(int)wrote ){
+-    return SQLITE_FULL;
+-  }
+-  return SQLITE_OK;
++  return SQLITE_IOERR;
+ }
+ 
+ /*
+ ** Move the read/write pointer in a file.
+ */
+ int sqlite3OsSeek(OsFile *id, i64 offset){
+-  LONG upperBits = offset>>32;
+-  LONG lowerBits = offset & 0xffffffff;
+-  DWORD rc;
+   assert( id->isOpen );
+   SEEK(offset/1024 + 1);
+-  rc = SetFilePointer(id->h, lowerBits, &upperBits, FILE_BEGIN);
++  
++  // Get the mfs pointer if we do not have it
++  if (mfs_obj_ptr == 0)
++  {
++    init_mfs_ptr();
++  }
++  
++  printf("Operation: Seek\n");
++  
++  mfs_fs_lseek(mfs_obj_ptr,(int)id->h,offset,SEEK_SET);
+   TRACE3("SEEK %d %lld\n", id->h, offset);
+   return SQLITE_OK;
+ }
+@@ -321,13 +331,10 @@
+ ** Make sure all writes to a particular file are committed to disk.
+ */
+ int sqlite3OsSync(OsFile *id){
+-  assert( id->isOpen );
+-  TRACE3("SYNC %d lock=%d\n", id->h, id->locktype);
+-  if( FlushFileBuffers(id->h) ){
+-    return SQLITE_OK;
+-  }else{
+-    return SQLITE_IOERR;
+-  }
++ printf("Operation: Sync\n");
++ // MFS does not support writes
++ SimulateIOError(SQLITE_IOERR);
++ return SQLITE_IOERR;
+ }
+ 
+ /*
+@@ -343,12 +350,7 @@
+ ** Truncate an open file to a specified size
+ */
+ int sqlite3OsTruncate(OsFile *id, i64 nByte){
+-  LONG upperBits = nByte>>32;
+-  assert( id->isOpen );
+-  TRACE3("TRUNCATE %d %lld\n", id->h, nByte);
+   SimulateIOError(SQLITE_IOERR);
+-  SetFilePointer(id->h, nByte, &upperBits, FILE_BEGIN);
+-  SetEndOfFile(id->h);
+   return SQLITE_OK;
+ }
+ 
+diff -r -u /cygdrive/c/nctv/src/sqlite/code/work.win32/sqlite-3.2.2/src/os_win.h /cygdrive/c/nctv/src/sqlite/code/work.win32/temp/src/os_win.h
+--- /cygdrive/c/nctv/src/sqlite/code/work.win32/sqlite-3.2.2/src/os_win.h	2005-04-24 08:15:22.000000000 +0930
++++ /cygdrive/c/nctv/src/sqlite/code/work.win32/temp/src/os_win.h	2005-08-24 15:46:21.933984100 +0930
+@@ -12,8 +12,8 @@
+ **
+ ** This header file defines OS-specific features for Win32
+ */
+-#ifndef _SQLITE_OS_WIN_H_
+-#define _SQLITE_OS_WIN_H_
++#ifndef _SQLITE_OS_WIN_MFS_H_
++#define _SQLITE_OS_WIN_MFS_H_
+ 
+ #include <windows.h>
+ #include <winbase.h>
+@@ -30,6 +30,7 @@
+   unsigned char locktype; /* Type of lock currently held on this file */
+   unsigned char isOpen;   /* True if needs to be closed */
+   short sharedLockByte;   /* Randomly chosen byte used as a shared lock */
++  int dirfd;                /* File descriptor for the directory */
+ };
+ 
+ 
+@@ -37,4 +38,4 @@
+ #define SQLITE_MIN_SLEEP_MS 1
+ 
+ 
+-#endif /* _SQLITE_OS_WIN_H_ */
++#endif /* _SQLITE_OS_WIN_MFS_H_ */
+diff -r -u /cygdrive/c/nctv/src/sqlite/code/work.win32/sqlite-3.2.2/src/shell.c /cygdrive/c/nctv/src/sqlite/code/work.win32/temp/src/shell.c
+--- /cygdrive/c/nctv/src/sqlite/code/work.win32/sqlite-3.2.2/src/shell.c	2005-04-24 08:15:22.000000000 +0930
++++ /cygdrive/c/nctv/src/sqlite/code/work.win32/temp/src/shell.c	2005-08-24 15:46:22.074619000 +0930
+@@ -1188,13 +1188,13 @@
+       p->out = stdout;
+       strcpy(p->outfile,"stdout");
+     }else{
+-      p->out = fopen(azArg[1], "wb");
+-      if( p->out==0 ){
++      //p->out = fopen(azArg[1], "wb");
++      //if( p->out==0 ){
+         fprintf(stderr,"can't write to \"%s\"\n", azArg[1]);
+         p->out = stdout;
+-      } else {
+-         strcpy(p->outfile,azArg[1]);
+-      }
++      //} else {
++      //   strcpy(p->outfile,azArg[1]);
++      //}
+     }
+   }else
+ 
+diff -r -u /cygdrive/c/nctv/src/sqlite/code/work.win32/sqlite-3.2.2/test/printf.test /cygdrive/c/nctv/src/sqlite/code/work.win32/temp/test/printf.test
+--- /cygdrive/c/nctv/src/sqlite/code/work.win32/sqlite-3.2.2/test/printf.test	2005-04-24 08:15:23.000000000 +0930
++++ /cygdrive/c/nctv/src/sqlite/code/work.win32/temp/test/printf.test	2005-08-24 15:46:22.199627800 +0930
+@@ -130,12 +130,6 @@
+   sqlite3_mprintf_scaled {A double: %g} 1.0e307 100.0
+ } {A double: NaN}
+ 
+-do_test printf-8.1 {
+-  sqlite3_mprintf_int {%u %u %u} 0x7fffffff 0x80000000 0xffffffff
+-} {2147483647 2147483648 4294967295}
+-do_test printf-8.2 {
+-  sqlite3_mprintf_int {%lu %lu %lu} 0x7fffffff 0x80000000 0xffffffff
+-} {2147483647 2147483648 4294967295}
+ do_test printf-8.3 {
+   sqlite3_mprintf_int64 {%llu %llu %llu} 2147483647 2147483648 4294967296
+ } {2147483647 2147483648 4294967296}

@@ -1,0 +1,661 @@
+﻿
+<programguide ncvml="panels/home.xml">
+
+<!----------------------------------------------2005 SONGS----------------------------------------------->
+
+<category title="2005 Songs"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Elena Paparizou - Greece</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">2005GreecePerformance</param>
+				</show>	
+				<show>
+					<param name="title">Javine - United Kingdom</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">3:58</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">2005UKPerformance</param>
+				</show>
+				<show>
+					<param name="title">VanillaNinja - Switzerland</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">4:03</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">2005SwitzerlandPerformance</param>
+				</show>	
+			</shows>
+		</category>
+
+
+<!--------------------------------------------------BY COUNTRY-------------------------------------------->
+
+
+<category title="By Country"  ncvml="panels/home.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Eurovision Song Contest</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+	<category title="Bosnia & Herzegovina"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Bosnia & Herzegovina 2004 - Feminnem</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="France"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">France 2005 - Ortal</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Germany"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Germany 2005 - Gracia</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Greece"  ncvml="panels/panel_greece.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Greece 2005 - Elena Paparizou</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">2005GreecePerformance</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Ireland"  ncvml="panels/panel_greece.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Ireland 2004 - Chris Doran</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+
+	<category title="Latvia"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Latvia 2005 - Walters & Kazha</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Netherlands"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Netherlands 2004 - Walters & Kazha</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Poland"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Poland 2004 - Blue Cafe</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Sweden"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Sweden 2004 - Lena Philipsson</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Switzerland"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">VanillaNinja - Switzerland</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">4:03</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">2005SwitzerlandPerformance</param>
+				</show>	
+			</shows>	
+		</category>
+<category title="Ukraine"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Ukraine 2004 - Ruslana</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="United Kingdom"  ncvml="panels/panel_uk.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">United Kingdom 2005 - Javine</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">3:58</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">2005UKPerformance</param>
+				</show>	
+			</shows>	
+		</category>
+</category>
+
+<!-------------------------------------------BY ARTIST--------------------------------------------->
+
+<category title="By Artist"  ncvml="panels/home.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Eurovision Song Contest</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+	<category title="Blue Cafe"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Blue Cafe - Poland 2004</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Chris Doran"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Chris Doran - Ireland 2004</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Elena Paparizou"  ncvml="panels/panel_greece.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Elena Paparizou - Greece</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">2005GreecePerformance</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Feminnem"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Femminem - Bosnia & Herzegovina 2004</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="actio皜">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Gracia"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Gracia - Germany</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Javine"  ncvml="panels/panel_uk.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Javine - United Kingdom</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">3:58</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">2005UKPerformance</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Lena Philipsson"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Lena Philipsson - Sweden 2004</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Ortal"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Ortal - France</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Reunion"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Reunion - Netherlands 2004</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Ruslana"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Ruslana - Ukraine 2004</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="VanillaNinja"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">VanillaNinja - Switzerland</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">4:03</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">2005SwitzerlandPerformance</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="Walters & Kazha"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Walters & Kazha - Latvia</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>皜
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+</category>
+
+
+<!---------------------------------------------------BY YEAR----------------------------------------->
+
+
+<category title="By Year"  ncvml="panels/home.xml">
+
+
+	
+	<category title="2005"  ncvml="panels/testpg.xml">
+
+			<shows>
+
+				<show>
+					<param name="title">Elena Paparizou - Greece</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">2005GreecePerformance</param>
+				</show>	
+				<show>
+					<param name="title">Gracia - Germany</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+				<show>
+					<param name="title">Javine - United Kingdom</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">3:58</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">2005UKPerformance</param>
+				</show>
+
+				<show>
+					<param name="title">Ortal - France</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+				<show>
+					<param name="title">VanillaNinja - Switzerland</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">4:03</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">2005SwitzerlandPerformance</param>
+				</show>	
+				<show>
+					<param name="title">Walters & Kazha - Latvia</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	<category title="2004"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">Blue Cafe - Poland</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+				<show>
+					<param name="title">Chris Doran - Ireland</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+				<show>
+					<param name="title">Feminnem - Bosnia & Herzegovina</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>
+
+				<show>
+					<param name="title">Lena Philipson - Sweden</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+				<show>
+					<param name="title">Reunion - Netherlands</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+				<show>
+					<param name="title">Ruslana - Ukraine</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>
+		</category>
+	<category title="2003"  ncvml="panels/testpg.xml">
+
+
+			<shows>
+
+				<show>
+					<param name="title">2003 Eurovision Song Contest</param>
+					<param name="description">The Eurpoean Singing Competition!</param>
+					<param name="price">3.99</param>
+					<param name="expiry">August 2, 2005</param>
+					<param name="duration">5:45</param>
+					<param name="date">September 19, 2005</param>
+					<param name="action">purchase</param>
+					<param name="src">Eurovision</param>
+				</show>	
+			</shows>	
+		</category>
+	
+</category>
+
+
+
+</category>
+</programguide>

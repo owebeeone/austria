@@ -1,0 +1,18 @@
+# Use -*- makefile -*- mode under Emacs
+
+PACKAGECONFIGURE= \
+	touch $$PACKAGE_ROOT/mxs_excl_incl
+
+PACKAGEBUILD_CMD= \
+	cd lib; \
+	MAKEFLAGS=; nmake -f win32/Makefile.msc
+
+PACKAGEBUILD_INSTALL= \
+	INSTALLDIR=$$PACKAGE_ROOT/install; \
+	if [ -d $$INSTALLDIR ]; then rm -rf $$INSTALLDIR; fi; \
+	mkdir -p $$INSTALLDIR/include; \
+	mkdir -p $$INSTALLDIR/lib; \
+	cp zlib.lib $$INSTALLDIR/lib; \
+	cp zconf.h  $$INSTALLDIR/include; \
+	cp zlib.h  $$INSTALLDIR/include; \
+	echo "file place holder for auto creation of include path" > $$INSTALLDIR/include/__place_holder__.h

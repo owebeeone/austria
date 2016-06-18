@@ -1,0 +1,15 @@
+//
+// The Austria library is copyright (c) Gianni Mariani 2005 and other contributors.
+// 
+// Grant Of License.  Grants to LICENSEE the non-exclusive right to use the Austria
+// library subject to the terms of the LGPL.
+// 
+// A copy of the license is available in this directory or one may be found at this URL:
+//  http://www.gnu.org/copyleft/lesser.txt
+// 
+/**
+ *  at_aio.cpp
+ */
+
+#include "at_os.h"
+#include AT_AIO_I  

@@ -1,0 +1,7 @@
+#
+#
+
+# define special cflags for 32 bit builds
+IN_EX_CGLAGS=CFLAGS=-m32; export CFLAGS;
+
+include Makefile.posix.defs

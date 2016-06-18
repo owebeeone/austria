@@ -1,0 +1,17 @@
+# Use -*- makefile -*- mode under Emacs
+
+IN_EX_DEBUG_FLAGS=$(if $(INL_RELEASE_BUILD),,--enable-debug)
+
+PACKAGECONFIGURE= \
+	$(IN_EX_CGLAGS) \
+	./configure $(IN_EX_DEBUG_FLAGS) --without-python --without-libidn --prefix=`pwd`/../install --exec-prefix=`pwd`/../install &&\
+	touch $$PACKAGE_ROOT/$(MXS_EX_MODULE_NAME)/mxs_excl_incl
+
+PACKAGEBUILD_CMD= \
+	$(MAKE) -j 2
+
+PACKAGEBUILD_INSTALL= \
+	$(MAKE) install; \
+	echo "file place holder for auto creation of include path" > ../install/include/__place_holder__.h
+
+IN_PREBUILD_SUFFIX=common-$(MXI_ARCH)

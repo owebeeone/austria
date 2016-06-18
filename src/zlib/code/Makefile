@@ -1,0 +1,8 @@
+IN_EX_VERS_STR=1.2.3
+IN_EX_PACKAGE_NAME=zlib
+IN_EX_EXTRACT_METHOD=TGZ
+IN_EX_URL_SRC=http://www.zlib.net/
+IN_TARGETS_ALL=external_all
+IN_SKIP_INCLUDE_DIR_BUILD=1
+
+include Makefile.xsi
