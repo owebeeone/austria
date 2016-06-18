@@ -4,6 +4,7 @@
 	Version="8.00"
 	Name="austria_static"
 	ProjectGUID="{056A7AA2-E365-4F81-BA23-8EF290A322E3}"
+	RootNamespace="austria"
 	Keyword="Win32Proj"
 	>
 	<Platforms>
@@ -168,6 +169,10 @@
 			</File>
 			<File
 				RelativePath="..\..\..\code\at_any_empty.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\code\at_base64.cpp"
 				>
 			</File>
 			<File
@@ -367,6 +372,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\code\at_win32_log_xtime.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\code\at_win32_os.cpp"
 				>
 				<FileConfiguration
@@ -457,6 +466,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\..\code\at_base64.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\code\at_buffer.h"
 				>
 			</File>
@@ -513,11 +526,19 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\..\code\at_gc.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\code\at_gray_code.h"
 				>
 			</File>
 			<File
 				RelativePath="..\..\..\code\at_http_lexer.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\code\at_http_misc.h"
 				>
 			</File>
 			<File
@@ -530,6 +551,10 @@
 			</File>
 			<File
 				RelativePath="..\..\..\code\at_id_generator.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\code\at_lexan.h"
 				>
 			</File>
 			<File
@@ -557,7 +582,15 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\..\code\at_log_cerr.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\code\at_log_ctime.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\code\at_log_file_ops.h"
 				>
 			</File>
 			<File
@@ -566,6 +599,14 @@
 			</File>
 			<File
 				RelativePath="..\..\..\code\at_log_mt.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\code\at_log_pref.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\code\at_log_rotating_files.h"
 				>
 			</File>
 			<File
@@ -625,6 +666,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\..\code\at_range_set.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\code\at_relative_pointer.h"
 				>
 			</File>
@@ -650,6 +695,10 @@
 			</File>
 			<File
 				RelativePath="..\..\..\code\at_status_report_basic.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\code\at_string_conv.h"
 				>
 			</File>
 			<File
@@ -730,6 +779,10 @@
 			</File>
 			<File
 				RelativePath="..\..\code\at_win32_log_time.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\at_win32_log_xtime.h"
 				>
 			</File>
 			<File
