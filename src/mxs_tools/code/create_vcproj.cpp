@@ -34,6 +34,11 @@ static ost::CommandOptionArg theTemplateFileArg(
     true, &command_option_list
     );
 
+static ost::CommandOptionArg theFilterTemplateFileArg(
+	"filter_template", "F", "The template VC++ filter file.",
+	false, &command_option_list
+);
+
 static ost::CommandOptionArg theDirectorySeparatorArg(
     "directory_separator", 0, "The directory separator for input paths. Default is '/'.",
     false, &command_option_list
@@ -73,6 +78,11 @@ static ost::CommandOptionNoArg theListMacroArg(
 // The macro definition map
 
 typedef std::map< std::string, std::string >    MacroDefinitionMap;
+
+// Decls.
+
+int create_vcxproj_2008(MacroDefinitionMap& macro_defs);
+int create_vcproj_pre2008(MacroDefinitionMap& macro_defs);
 
 inline void define_macro( const std::string& i_def, MacroDefinitionMap& o_map )
 {
@@ -129,6 +139,8 @@ inline std::istream& mygetline( std::istream& is, std::string& s )
     return is;
 }
 
+typedef void(*line_to_entries_func)(const at::FilePath& i_file, const at::FilePath& i_dir, std::string& i_entries);
+
 inline void read_dir_path( const at::FilePath& i_file, const at::FilePath& i_dir, std::string& i_entries )
 {
     std::ifstream l_fis( i_file.String() );
@@ -146,7 +158,7 @@ inline void read_dir_path( const at::FilePath& i_file, const at::FilePath& i_dir
     }
 }
 
-inline void read_name_list( const at::FilePath& i_file, std::string& i_entries )
+inline void read_name_list( const at::FilePath& i_file, const at::FilePath& unused, std::string& i_entries )
 {
     std::ifstream l_fis( i_file.String() );
     if ( ! l_fis ) error_exit( "cannot read file", i_file.String() );
@@ -162,42 +174,30 @@ inline void read_name_list( const at::FilePath& i_file, std::string& i_entries )
     }
 }
 
-static void read_cache_info( const at::FilePath& i_cache_dir,
-                             const at::FilePath& i_prefix_dir,
-                             const std::string&  i_macro_prefix,
-                             MacroDefinitionMap& o_macro_defs )
-{
-    const at::FilePath l_inc_dirs_file  = i_cache_dir / inc_dirs_cache_file_base_name;
-    if ( at::BaseFile::Exists( l_inc_dirs_file ) )
-    {
-        read_dir_path( l_inc_dirs_file, i_prefix_dir, o_macro_defs[ i_macro_prefix + "INCLPATH" ] );
-    }
-    else
-    {
-        warning( "file not found", l_inc_dirs_file.String() );
-    }
-
-    const at::FilePath l_lib_dirs_file  = i_cache_dir / lib_dirs_cache_file_base_name;
-    if ( at::BaseFile::Exists( l_lib_dirs_file ) )
-    {
-        read_dir_path( l_lib_dirs_file, i_prefix_dir, o_macro_defs[ i_macro_prefix + "LIBPATH" ] );
-    }
-    else
-    {
-        warning( "file not found", l_lib_dirs_file.String() );
-    }
-
-    const at::FilePath l_lib_names_file = i_cache_dir / lib_names_cache_file_base_name;
-    if ( at::BaseFile::Exists( l_lib_names_file ) )
-    {
-        read_name_list( l_lib_names_file, o_macro_defs[ i_macro_prefix + "LIBRARIES" ] );
-    }
-    else
-    {
-        warning( "file not found", l_lib_names_file.String() );
-    }
+static void read_data_to_string(
+	line_to_entries_func func, 
+	const at::FilePath & value_file, 
+	const at::FilePath& i_prefix_dir,
+	std::string& out_str) {
+	if (at::BaseFile::Exists(value_file))
+	{
+		func(value_file, i_prefix_dir, out_str);
+	}
+	else
+	{
+		warning("file not found", value_file.String());
+	}
 }
 
+static void read_cache_info( const at::FilePath& i_cache_dir,
+                             const at::FilePath& i_prefix_dir,
+                             const std::string&  i_macro_name,
+                             MacroDefinitionMap& o_macro_defs )
+{
+	read_data_to_string(read_dir_path, i_cache_dir / inc_dirs_cache_file_base_name, i_prefix_dir, o_macro_defs[i_macro_name + "INCLPATH"]);
+	read_data_to_string(read_dir_path, i_cache_dir / lib_dirs_cache_file_base_name, i_prefix_dir, o_macro_defs[i_macro_name + "LIBPATH"]);
+	read_data_to_string(read_name_list, i_cache_dir / lib_names_cache_file_base_name, i_prefix_dir, o_macro_defs[i_macro_name + "LIBRARIES"]);
+}
 
 // ================================================================================================
 // Updating element attributes by replacing macros by their definitions
@@ -375,126 +375,160 @@ struct ElementCleaner : public std::unary_function< at::XmlNodeList::const_refer
 // ================================================================================================
 // Main Function
 
-int create_vcproj( int argc, char** argv )
+int create_vcproj(int argc, char** argv)
 {
-    // parse the command line options
-    std::auto_ptr<ost::CommandOptionParse> args(
-        ost::makeCommandOptionParse(
-            argc, argv,
-            "[ options ]\n\n"
-            "\t1. collects information in the <root_directory>/mxs_cache directory\n"
-            "\t2. parses the template VC++ project file\n"
-            "\t3. performs macro substitutions in all the attributes\n"
-            "\t4. scans the specified source directories and updates the Files elements\n"
-            "\nOptions are:\n",
-            command_option_list
-        )
-    );
+	// parse the command line options
+	std::auto_ptr<ost::CommandOptionParse> args(
+		ost::makeCommandOptionParse(
+			argc, argv,
+			"[ options ]\n\n"
+			"\t1. collects information in the <root_directory>/mxs_cache directory\n"
+			"\t2. parses the template VC++ project file\n"
+			"\t3. performs macro substitutions in all the attributes\n"
+			"\t4. scans the specified source directories and updates the Files elements\n"
+			"\nOptions are:\n",
+			command_option_list
+		)
+	);
 
-    // If the user requested help then suppress all the usage error messages.
-    if ( theHelpArg.numSet ) {
-        std::cerr << args->printUsage();
-        return 0;
-    }
+	// If the user requested help then suppress all the usage error messages.
+	if (theHelpArg.numSet) {
+		std::cerr << args->printUsage();
+		return 0;
+	}
 
-    // Print usage your way unless user requested the list of built in macros.
-    if ( theListMacroArg.numSet )
-    {
-        if ( ! theRootDirArg.numValue )
-        {
-            std::cerr << "Value required for option '--root' is missing\n";
-            std::cerr << "Get help by --help\n";
-            return 1;
-        }
-    }
-    else
-    {
-        if ( args->argsHaveError() )
-        {
-            std::cerr << args->printErrors();
-            std::cerr << "Get help by --help\n";
-            return 1;
-        }
-    }
+	// Print usage your way unless user requested the list of built in macros.
+	if (theListMacroArg.numSet)
+	{
+		if (!theRootDirArg.numValue)
+		{
+			std::cerr << "Value required for option '--root' is missing\n";
+			std::cerr << "Get help by --help\n";
+			return 1;
+		}
+	}
+	else
+	{
+		if (args->argsHaveError())
+		{
+			std::cerr << args->printErrors();
+			std::cerr << "Get help by --help\n";
+			return 1;
+		}
+	}
 
-    // Go off and run any option specific task.
-    args->performTask();
+	// Go off and run any option specific task.
+	args->performTask();
 
-    // The directory separator used in paths on the command line.
-    char input_path_directory_separator = '/';
+	// The directory separator used in paths on the command line.
+	char input_path_directory_separator = '/';
 
-    if ( theDirectorySeparatorArg.numValue )
-    {
-        const char* l_argval = theDirectorySeparatorArg.values[0];
-        if ( strlen( l_argval ) != 1 )
-        {
-            error_exit( "invalid directory separator", l_argval );
-        }
-        input_path_directory_separator = l_argval[0];
-    }
-    at::FilePath::s_directory_separator = '/';
+	if (theDirectorySeparatorArg.numValue)
+	{
+		const char* l_argval = theDirectorySeparatorArg.values[0];
+		if (strlen(l_argval) != 1)
+		{
+			error_exit("invalid directory separator", l_argval);
+		}
+		input_path_directory_separator = l_argval[0];
+	}
+	at::FilePath::s_directory_separator = '/';
 
-    // The root directory
-    at::FilePath root_dir( theRootDirArg.values[0] );
+	// The root directory
+	at::FilePath root_dir(theRootDirArg.values[0]);
 
-    if ( input_path_directory_separator != at::FilePath::s_directory_separator )
-    {
-        std::string l_root = root_dir.String();
-        std::replace( l_root.begin(), l_root.end(), input_path_directory_separator,
-                      at::FilePath::s_directory_separator );
-        root_dir = at::FilePath( l_root );
-    }
-    root_dir.Clean();
+	if (input_path_directory_separator != at::FilePath::s_directory_separator)
+	{
+		std::string l_root = root_dir.String();
+		std::replace(l_root.begin(), l_root.end(), input_path_directory_separator,
+			at::FilePath::s_directory_separator);
+		root_dir = at::FilePath(l_root);
+	}
+	root_dir.Clean();
 
-    if ( ! at::Directory::Exists( root_dir ) )
-    {
-        error_exit( "invalid directory", root_dir.String() );
-    }
+	if (!at::Directory::Exists(root_dir))
+	{
+		error_exit("invalid directory", root_dir.String());
+	}
 
-    // Initialize the macro definition map with the cache information
-    MacroDefinitionMap macro_defs;
-    at::FilePath cache_dir = root_dir / cache_directory_name;
+	// Initialize the macro definition map with the cache information
+	MacroDefinitionMap macro_defs;
+	at::FilePath cache_dir = root_dir / cache_directory_name;
 
-    if ( ! at::Directory::Exists( cache_dir ) )
-    {
-        warning( "cache directory does not exists", cache_dir.String() );
-    }
-    else
-    {
-        read_cache_info( cache_dir / "work.win32", root_dir, "VC_DEVEL_", macro_defs );
-        read_cache_info( cache_dir / "release.win32", root_dir, "VC_RELEASE_", macro_defs );
-    }
-    macro_defs[ "VC_DEVEL_BUILDDIR" ] = "work.win32";
-    macro_defs[ "VC_RELEASE_BUILDDIR" ] = "release.win32";
-    macro_defs[ "VC_USE_ATL" ] = "2";
-    macro_defs[ "VC_USE_MFC" ] = "0";
-    macro_defs[ "VC_USEPRECOMPILEDHEADER" ] = "0";
+	if (!at::Directory::Exists(cache_dir))
+	{
+		warning("cache directory does not exist", cache_dir.String());
+	}
+	else
+	{
+		read_cache_info(cache_dir / "work.win32", root_dir, "VC_DEVEL_", macro_defs);
+		read_cache_info(cache_dir / "release.win32", root_dir, "VC_RELEASE_", macro_defs);
+	}
+	macro_defs["VC_DEVEL_BUILDDIR"] = "work.win32";
+	macro_defs["VC_RELEASE_BUILDDIR"] = "release.win32";
+	macro_defs["VC_USE_ATL"] = "2";
+	macro_defs["VC_USE_MFC"] = "0";
+	macro_defs["VC_USEPRECOMPILEDHEADER"] = "0";
 
-    if ( theListMacroArg.numSet )
-    {
-        std::cerr << ContForm<MacroDefinitionMap>( macro_defs, "\n" ) << std::endl;
-        return 0;
-    }
+	if (theListMacroArg.numSet)
+	{
+		std::cerr << ContForm<MacroDefinitionMap>(macro_defs, "\n") << std::endl;
+		return 0;
+	}
 
-    // Complete the macro definition map with define and undef arguments.
-    for ( int i = 0; i < theMacroCancelArg.numValue; i++ )
-    {
-        cancel_macro( theMacroCancelArg.values[ i ], macro_defs );
-    }
-    for ( int i = 0; i < theMacroDefineArg.numValue; i++ )
-    {
-        define_macro( theMacroDefineArg.values[ i ], macro_defs );
-    }
+	// Complete the macro definition map with define and undef arguments.
+	for (int i = 0; i < theMacroCancelArg.numValue; i++)
+	{
+		cancel_macro(theMacroCancelArg.values[i], macro_defs);
+	}
+	for (int i = 0; i < theMacroDefineArg.numValue; i++)
+	{
+		define_macro(theMacroDefineArg.values[i], macro_defs);
+	}
 #ifndef NDEBUG
-    if ( theDebugArg.numSet )
-    {
-        std::cerr << "Macro Definition Table\n"
-                  << "----------------------\n"
-                  << ContForm<MacroDefinitionMap>( macro_defs, "\n" )
-                  << std::endl;
-    }
+	if (theDebugArg.numSet)
+	{
+		std::cerr << "Macro Definition Table\n"
+			<< "----------------------\n"
+			<< ContForm<MacroDefinitionMap>(macro_defs, "\n")
+			<< std::endl;
+	}
 #endif
+	if (theFilterTemplateFileArg.numValue) {
+		return create_vcxproj_2008(macro_defs);
+	}
+	else
+	{
+		return create_vcproj_pre2008(macro_defs);
+	}
+}
 
+int create_vcxproj_2008(MacroDefinitionMap& macro_defs) {
+	// Parse the main project template file.
+	at::Ptr< at::XmlDocument* > l_document;
+	try
+	{
+		l_document = at::XmlParseFile(theTemplateFileArg.values[0]);
+	}
+	catch (at::ExceptionDerivation< at::XmlParserErr > e)
+	{
+		error_exit("failed to parse the template project file", e.what());
+	}
+
+	at::Ptr< at::XmlDocument* > l_filter_document;
+	try
+	{
+		l_filter_document = at::XmlParseFile(theFilterTemplateFileArg.values[0]);
+	}
+	catch (at::ExceptionDerivation< at::XmlParserErr > e)
+	{
+		error_exit("failed to parse the filter template project file", e.what());
+	}
+
+	return 1;
+}
+
+int create_vcproj_pre2008(MacroDefinitionMap& macro_defs) {
     // Parse the template file
     at::Ptr< at::XmlDocument* > l_document;
     try
@@ -539,12 +573,15 @@ int create_vcproj( int argc, char** argv )
 
     // Print the template back.
     std::ofstream output_file_stream;
-    if ( theOutputArg.numValue )
-    {
-        output_file_stream.open( theOutputArg.values[ 0 ] );
-        std::cout.rdbuf( output_file_stream.rdbuf() );
-    }
-    at::XmlPrettyPrint( std::cout, l_document );
+	bool use_file = theOutputArg.numValue != 0;
+	if (use_file)
+	{
+		output_file_stream.open(theOutputArg.values[0]);
+	}
+
+	auto& out_stream = use_file ? output_file_stream : std::cout;
+
+    at::XmlPrettyPrint( out_stream, l_document );
     if ( output_file_stream.is_open() )
     {
         output_file_stream.close();
