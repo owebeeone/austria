@@ -5,6 +5,8 @@ VisualStudioVersion = 14.0.25123.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "mxs_tools", "mxs_tools.vcxproj", "{DBFC22ED-6A12-4B54-B1B1-1327B9A63D1E}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cmdoptns", "..\..\..\..\cmd_optns\win32\projects\cmdoptns\cmdoptns.vcxproj", "{BA62182D-D9AE-4250-81DE-3053997CFB3C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x86 = Debug|x86
@@ -15,6 +17,10 @@ Global
 		{DBFC22ED-6A12-4B54-B1B1-1327B9A63D1E}.Debug|x86.Build.0 = Debug|Win32
 		{DBFC22ED-6A12-4B54-B1B1-1327B9A63D1E}.Release|x86.ActiveCfg = Release|Win32
 		{DBFC22ED-6A12-4B54-B1B1-1327B9A63D1E}.Release|x86.Build.0 = Release|Win32
+		{BA62182D-D9AE-4250-81DE-3053997CFB3C}.Debug|x86.ActiveCfg = Debug|Win32
+		{BA62182D-D9AE-4250-81DE-3053997CFB3C}.Debug|x86.Build.0 = Debug|Win32
+		{BA62182D-D9AE-4250-81DE-3053997CFB3C}.Release|x86.ActiveCfg = Release|Win32
+		{BA62182D-D9AE-4250-81DE-3053997CFB3C}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

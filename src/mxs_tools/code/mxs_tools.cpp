@@ -40,6 +40,7 @@ void warning( const std::string& msg1, const std::string& msg2 )
 
 int create_cache( int argc, char** argv );
 int create_vcproj( int argc, char** argv );
+int create_vcxproj(int argc, char** argv);
 
 int main( int argc, char** argv )
 {
@@ -54,6 +55,10 @@ int main( int argc, char** argv )
     {
         return create_vcproj( argc, argv );
     }
+	if (l_cmd_name == "mxs_create_vcxproj")
+	{
+		return create_vcxproj(argc, argv);
+	}
 
     if ( argc > 1 )
     {

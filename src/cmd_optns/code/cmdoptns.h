@@ -43,6 +43,8 @@
 #ifndef CMDOPTNS_H_
 #define CMDOPTNS_H_
 
+#include <vector>
+
 #if defined(_MSC_VER)
 
 #pragma warning (disable : 4251)
@@ -101,20 +103,20 @@ public:
          * Long option name, these will be preceded with "--" on the command line.
          * e.g. --file foo.x
          */
-        const char      * optionName;
+        const char      * const optionName;
 
         /**
          * option letter, these will be preceded with "-" on the command line.
          * e.g. -f foo.x
          */
-        const char      * optionLetter;
+        const char      * const optionLetter;
 
         /**
          * A short description of the option for Usage messages.
          * e.g. Usage: mycommand : blah
          *                      -f, --file \<DESCRIPTION here\>
          */
-        const char      * description;
+        const char      * const description;
 
         /**
          * OptionType is for denoting what type of option this is, with an
@@ -143,19 +145,19 @@ public:
         /**
          * This command option's OptionType.
          */
-        OptionType        optionType;   // HasArg, NoArg or Trailing
+        const OptionType  optionType;   // HasArg, NoArg or Trailing
 
         /**
          * True if this parameter is required.  If the parameter is not supplied
          * and required is true, an error will be flagged in the option processor.
          */
-        bool              required;             // Option is required - fail without it
+        const bool        required;		// Option is required - fail without it
 
         /**
          * This next CommandOption in this list of options or nil if no more
          * options exist.
          */
-        CommandOption   * next;
+        CommandOption   * const next;
                 
         /**
          * A virtual destructor just in case.

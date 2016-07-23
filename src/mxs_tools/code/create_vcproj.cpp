@@ -70,9 +70,14 @@ static ost::CommandOptionArg theMacroDefineArg(
     );
 
 static ost::CommandOptionNoArg theListMacroArg(
-    "list", "l", "List the built in macros and exit.",
-    false, &command_option_list
-    );
+	"list", "l", "List the built in macros and exit.",
+	false, &command_option_list
+	);
+
+static ost::CommandOptionNoArg vcxprojArg(
+	"vcxproj", "8", "Create vcxproj (2008 VC++ project files).",
+	false, &command_option_list
+	);
 
 // ================================================================================================
 // The macro definition map
@@ -371,11 +376,29 @@ struct ElementCleaner : public std::unary_function< at::XmlNodeList::const_refer
         }
 };
 
+/**
+ * Cleans nodes of superflous text from a pretty printed xml file. 
+ * This is usually empty lines other white space.
+ */
+void clean_nodes(at::XmlNodeList elt_list) {
+	std::for_each(elt_list.begin(), elt_list.end(), ElementCleaner());
+}
 
 // ================================================================================================
 // Main Function
+int create_vcproj(int argc, char** argv, bool force_vcxproj);
 
 int create_vcproj(int argc, char** argv)
+{
+	return create_vcproj(argc, argv, false);
+}
+
+int create_vcxproj(int argc, char** argv)
+{
+	return create_vcproj(argc, argv, true);
+}
+
+int create_vcproj(int argc, char** argv, bool force_vcxproj)
 {
 	// parse the command line options
 	std::auto_ptr<ost::CommandOptionParse> args(
@@ -415,6 +438,13 @@ int create_vcproj(int argc, char** argv)
 			std::cerr << "Get help by --help\n";
 			return 1;
 		}
+	}
+
+	// Check to see if we're forcing creation of vcxproj file.
+	// This includes if a filter template is specified since the
+	// filter xml is only a 2008 feature.
+	if (vcxprojArg.numSet || theFilterTemplateFileArg.numValue) {
+		force_vcxproj = true;
 	}
 
 	// Go off and run any option specific task.
@@ -494,7 +524,7 @@ int create_vcproj(int argc, char** argv)
 			<< std::endl;
 	}
 #endif
-	if (theFilterTemplateFileArg.numValue) {
+	if (force_vcxproj) {
 		return create_vcxproj_2008(macro_defs);
 	}
 	else
@@ -550,7 +580,7 @@ int create_vcproj_pre2008(MacroDefinitionMap& macro_defs) {
     // Collect the list of all the Element nodes and, since we're using the pretty printer,
     // clean them up from blank Text nodes (which basically are formatting components).
     at::XmlNodeList elt_list = l_rootElement->GetElementsByTagName( "*" );
-    std::for_each( elt_list.begin(), elt_list.end(), ElementCleaner() );
+	clean_nodes(elt_list);
 
     // Go again through all the Element nodes and update their attributes by replacing all
     // occurrences of macro names by the corresponding macro definition.
