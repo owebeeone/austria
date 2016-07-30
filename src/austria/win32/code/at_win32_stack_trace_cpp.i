@@ -11,7 +11,9 @@
  * at_win32_stack_trace_cpp.i
  *
  */
-#pragma warning ( disable : 4250 )
+#pragma warning( push )
+#pragma warning( disable : 4091)
+#pragma warning( disable : 4250 )
 
 //
 // This implements the Windows stack trace
@@ -395,3 +397,5 @@ PtrDelegate< StackTrace * > NewStackTrace()
 }
 
 }; // namespace at
+
+#pragma warning( pop )

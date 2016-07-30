@@ -12,12 +12,14 @@
  *
  */
 
-
+#pragma warning( push )
+#pragma warning( disable : 4548)
 #include <windows.h>
 #include <process.h>    /* win32 threading header */
 #include <crtdbg.h>
 #include <signal.h>
 #include <set>
+#pragma warning( pop )
 
 
 // ======== ProcessorCount ============================================

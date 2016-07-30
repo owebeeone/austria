@@ -534,13 +534,20 @@ int create_vcproj(int argc, char** argv, bool force_vcxproj)
 }
 
 int create_vcxproj_2008(MacroDefinitionMap& macro_defs) {
+
+	if (theFilterTemplateFileArg.numValue == 0) {
+		error_exit(
+			"A filter template is required for vcxproj files. Arg name",
+			theFilterTemplateFileArg.optionName);
+	}
+
 	// Parse the main project template file.
 	at::Ptr< at::XmlDocument* > l_document;
 	try
 	{
 		l_document = at::XmlParseFile(theTemplateFileArg.values[0]);
 	}
-	catch (at::ExceptionDerivation< at::XmlParserErr > e)
+	catch (at::ExceptionDerivation< at::XmlParserErr > & e )
 	{
 		error_exit("failed to parse the template project file", e.what());
 	}
@@ -550,7 +557,7 @@ int create_vcxproj_2008(MacroDefinitionMap& macro_defs) {
 	{
 		l_filter_document = at::XmlParseFile(theFilterTemplateFileArg.values[0]);
 	}
-	catch (at::ExceptionDerivation< at::XmlParserErr > e)
+	catch (at::ExceptionDerivation< at::XmlParserErr > & e )
 	{
 		error_exit("failed to parse the filter template project file", e.what());
 	}
@@ -565,7 +572,7 @@ int create_vcproj_pre2008(MacroDefinitionMap& macro_defs) {
     {
         l_document = at::XmlParseFile( theTemplateFileArg.values[0] );
     }
-    catch ( at::ExceptionDerivation< at::XmlParserErr > e )
+    catch ( at::ExceptionDerivation< at::XmlParserErr > & e )
     {
         error_exit( "failed to parse the template project file", e.what() );
     }

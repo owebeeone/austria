@@ -314,6 +314,8 @@ private:
         dispatchWin32Event(events,dwCount,dwResult);
     }
 
+#pragma warning( push )
+#pragma warning( disable : 4296)
     void dispatchWin32Event(HANDLE *events,DWORD dwCount, DWORD dwResult)
     {
         int eventNum = 0;
@@ -340,6 +342,7 @@ private:
             ac = NULL;
         }
     }
+#pragma warning( pop )
 
     PtrView<AsyncSocketContext *> getAsyncSocketContext(HANDLE event)
     {

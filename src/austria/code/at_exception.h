@@ -20,6 +20,7 @@
 #include "at_lifetime.h"
 #include "at_stack_trace.h"
 #include <string>
+#include <vector>
 
 // Austria namespace
 namespace at
@@ -206,11 +207,76 @@ class ExceptionDerivation
 
 };
 
+/**
+ * Allows for allocating a string message in the exception class.
+ */
+class ExceptionMessageAllocation {
+public:
+
+	inline ExceptionMessageAllocation(
+		const std::string                   & i_what
+	)
+		: m_what_string(createNullTerminatedString(i_what))
+	{}
+
+private:
+	inline static std::vector<char> createNullTerminatedString(
+		const std::string & str) {
+		std::vector<char> result(str.begin(), str.end());
+		result.push_back('\0');
+		return result;
+	}
+
+protected:
+	const std::vector<char>                 m_what_string;
+};
+
+template <typename w_Type, typename w_ExceptionType = Full_Exception>
+class ExceptionDerivationWithAllocation
+	: public ExceptionMessageAllocation,
+	  public ExceptionDerivation<w_Type, w_ExceptionType>
+{
+public:
+
+	/**
+	* ConversionFailure_Exception constructor
+	*
+	*/
+	inline ExceptionDerivationWithAllocation(
+		const std::string                   & i_what,
+		const char                          * i_filename,
+		int                                   i_lineno,
+		PtrDelegate< const StackTrace * >     i_trace = 0
+	)
+		: ExceptionMessageAllocation(i_what),
+		  ExceptionDerivation<w_Type, w_ExceptionType>(
+			  &*m_what_string.begin(), i_filename, i_lineno, i_trace)
+	{
+	}
+
+};
+
+template <typename w_Type, typename w_ExceptionType = Full_Exception>
+inline auto CreateException(
+	const char * what, const char * file, int line,
+	PtrDelegate< const StackTrace * > trace = 0) {
+	return ExceptionDerivation<w_Type, w_ExceptionType>(
+		(what), file, line, trace);
+}
+
+template <typename w_Type, typename w_ExceptionType = Full_Exception>
+inline auto CreateException(
+	const std::string & what, const char * file, int line,
+	PtrDelegate< const StackTrace * > trace = 0) {
+	return ExceptionDerivationWithAllocation<w_Type, w_ExceptionType>(
+		(what), file, line, trace);
+}
+
 #define AT_ThrowDerivation( i_class, i_why ) \
-    throw at::ExceptionDerivation<i_class>( (i_why), __FILE__, __LINE__, at::NewStackTrace() )
+    throw at::CreateException<i_class>( (i_why), __FILE__, __LINE__, at::NewStackTrace() )
     
 #define AT_ThrowDerivationBase( i_class, i_derive, i_why ) \
-    throw at::ExceptionDerivation<i_class, i_derive>( (i_why), __FILE__, __LINE__, at::NewStackTrace() )
+    throw at::CreateException<i_class, i_derive>( (i_why), __FILE__, __LINE__, at::NewStackTrace() )
     
     
 // ======== ExceptionDerivBase =================================

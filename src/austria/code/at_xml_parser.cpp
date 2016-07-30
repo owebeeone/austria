@@ -444,7 +444,7 @@ PtrDelegate< XmlDocument* > XmlParseFile( const char* i_filename )
     {
         std::ostringstream l_oss;
         l_errlist.front().Print( l_oss );
-        AT_ThrowDerivation( XmlParserErr, l_oss.str().c_str() );
+        AT_ThrowDerivation( XmlParserErr, l_oss.str() );
     }
     AT_ThrowDerivation( XmlParserErr, "unknown parser error" );
     return 0;
@@ -462,7 +462,7 @@ PtrDelegate< XmlDocument* > XmlParseMemory( const char* i_buffer, size_t i_size 
     {
         std::ostringstream l_oss;
         l_errlist.front().Print( l_oss );
-        AT_ThrowDerivation( XmlParserErr, l_oss.str().c_str() );
+        AT_ThrowDerivation( XmlParserErr, l_oss.str() );
     }
     AT_ThrowDerivation( XmlParserErr, "unknown parser error" );
     return 0;

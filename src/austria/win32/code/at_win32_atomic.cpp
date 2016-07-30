@@ -45,7 +45,7 @@ AUSTRIA_EXPORT AtomicCountType AtomicDecrement(
 AUSTRIA_EXPORT AtomicCountType AtomicBump(
     volatile AtomicCountType    * io_val,
     AtomicCountType                i_add_val
-) {
+) throw () {
     return InterlockedExchangeAdd( io_val, i_add_val );
 }
 

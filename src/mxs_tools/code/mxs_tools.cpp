@@ -70,6 +70,10 @@ int main( int argc, char** argv )
         {
             return create_vcproj( argc - 1, argv + 1 );
         }
+		if (strcmp(argv[1], "create_vcxproj") == 0)
+		{
+			return create_vcxproj(argc - 1, argv + 1);
+		}
         if ( strcmp( argv[1], "--help" ) == 0 || strcmp( argv[1], "-h" ) == 0 )
         {
             std::cerr << "Usage:\n    "

@@ -924,8 +924,6 @@ int UnitTestExec(
     bool                              l_has_error = false;
     bool                              l_throw_on_assert = true;
 
-    int                               l_level = UnitTestKey_Basic::m_level_default;
-
     //
     // tell the LifeLine instrumented pointers to not
     // assert but throw an exception instead.

@@ -971,6 +971,8 @@ struct SystemCommandContext
 
     // ======== InitStatus ============================================
 
+#pragma warning( push )
+#pragma warning( disable : 4996)
     bool InitStatus( std::string * o_error )
     {
         if ( INVALID_HANDLE_VALUE == m_pid )
@@ -983,6 +985,7 @@ struct SystemCommandContext
         }
         return true;
     }
+#pragma warning( pop )
 
 
     // ======== ExitStatus ============================================
@@ -1036,7 +1039,8 @@ struct SystemCommandContext
                 return m_state;
             }
         }
-
+		AT_Abort();  // Should never get here.
+		return SystemCommand::Failed;
     }
 
     typedef HANDLE pid_t;

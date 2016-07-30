@@ -170,6 +170,8 @@ public:
         case StatusReport::UnrecoverableStatus:
             i_os << ": fatal error";
             break;
+		case StatusReport::NoStatus:
+			break;
         }
         if ( m_usercode )
         {
