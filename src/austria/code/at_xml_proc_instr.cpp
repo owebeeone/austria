@@ -30,7 +30,7 @@ namespace at
         return Data();
     }
 
-    unsigned short XmlProcessingInstruction::Type() const
+    XmlNode::NodeType XmlProcessingInstruction::Type() const
     {
         return PROCESSING_INSTRUCTION_NODE;
     }

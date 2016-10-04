@@ -43,6 +43,7 @@ namespace at
          *  @brief  The character data of the node.
          */
         const std::string& Data() const { return m_data; }
+        std::string& Data() { return m_data; }
 
         /**
          *  @brief  The number of characters in the data, not including any null-termination.

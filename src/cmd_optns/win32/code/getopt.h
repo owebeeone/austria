@@ -159,12 +159,26 @@ extern int _getopt_internal (int __argc, char *const *__argv,
 			     int __long_only);
 # endif
 #else /* not __STDC__ */
-extern int getopt ();
+extern int getopt (int __argc, char *const *__argv, const char *__shortopts);
 # ifndef __need_getopt
-extern int getopt_long ();
-extern int getopt_long_only ();
+extern int getopt_long(int argc,
+	char * const *argv,
+	const char *options,
+	const struct option *long_options,
+	int *opt_index);
+extern int getopt_long_only(
+	int argc,
+	char *const *argv,
+	const char *options,
+	const struct option *long_options,
+	int *opt_index);
 
-extern int _getopt_internal ();
+extern int _getopt_internal (int argc,
+	char *const *argv,
+	const char *optstring,
+	const struct option *longopts,
+	int *longind,
+	int long_only);
 # endif
 #endif /* __STDC__ */
 

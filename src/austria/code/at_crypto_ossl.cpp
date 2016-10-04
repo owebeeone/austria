@@ -2098,6 +2098,7 @@ struct EVPEncDecFunctions
      */
     const EVP_enc                 m_mode;
 
+	EVPEncDecFunctions() = delete;
 };
 
 /**
@@ -2355,9 +2356,10 @@ class Cipher_OsslEVP_Base
                 // PtrDelegate gets converted to a Ptr in Any types.
                 return at::ToAny( GetKeyGenerator() );
             }
+			default: {
+				return at::s_no_property;
+			}
         }
-        
-        return at::s_no_property;
     }
     
     // ======== SetProperty ===========================================

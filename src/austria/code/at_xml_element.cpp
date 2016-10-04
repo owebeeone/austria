@@ -28,7 +28,7 @@ namespace at
         return this->TagName();
     }
 
-    unsigned short XmlElement::Type() const
+    XmlNode::NodeType XmlElement::Type() const
     {
         return ELEMENT_NODE;
     }
@@ -92,6 +92,34 @@ namespace at
             if ( (*l_iter)->Name() == i_tagName )
             {
                 l_result.push_back( *l_iter );
+            }
+        }
+        return l_result;
+    }
+
+    XmlNodeList XmlElement::GetElementsByType(NodeType i_type) const {
+        // Collect all the nodes of type i_type.
+        XmlNodeList l_elements;
+        XmlNodeList l_result;
+        l_elements.push_back(const_cast< XmlElement* >(this));
+        if (i_type == this->Type()) {
+            l_result.push_back(const_cast< XmlElement* >(this));
+        }
+        for (size_t i = 0; i < l_elements.size(); i++)
+        {
+            PtrView< XmlNode* > l_child = l_elements[i]->FirstChild();
+            while (l_child)
+            {
+                if (l_child->Type() == ELEMENT_NODE)
+                {
+                    l_elements.push_back(l_child);
+                }
+
+                if (l_child->Type() == i_type)
+                {
+                    l_result.push_back(l_child);
+                }
+                l_child = l_child->NextSibling();
             }
         }
         return l_result;

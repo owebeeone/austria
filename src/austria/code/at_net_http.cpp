@@ -450,7 +450,7 @@ DissectAddress(Ptr<const NetAddress*> addr)
         Ptr<NetAddress_NamePort*> ptr;
         ptr = new NetAddress_NamePort(
             parser.m_host,
-            (parser.m_port.m_is_set ? atoi(parser.m_port.c_str())
+            (unsigned short) (parser.m_port.m_is_set ? atoi(parser.m_port.c_str())
              : (int)parser.InitialDefaultPortNo));
 
         // And return whatever we get by trying to resolve it.
@@ -975,7 +975,8 @@ HTTPServerConnection::SendPreamble()
 
     buf = NewBuffer();
     buf->reserve(reasonPhrase.size() + 100);
-    int x = sprintf(buf->begin(), "HTTP/%d.%d %d %s\r\n",major, minor, statusCode, reasonPhrase.c_str());
+    int x = snprintf(buf->begin(), buf->size(),
+		"HTTP/%d.%d %d %s\r\n", major, minor, statusCode, reasonPhrase.c_str());
     buf->SetAllocated(x);
     while (headers.size())
     {
@@ -1056,7 +1057,6 @@ HTTPClientConnection::Receive(PtrView<Buffer*> o_data)
         m_readState = RSMalformed;
     }
     if (newProps.size()) {
-        Lock<Ptr<MutexRefCount *> > stateLock(m_stateMutex);
         m_requestProps.insert(m_requestProps.end(), newProps.begin(), newProps.end());
         this->Enqueue();
     }
@@ -1351,7 +1351,8 @@ HTTPClientConnection::SendPreamble()
 
     buf = NewBuffer();
     buf->reserve(method.size() + uri.size() + 100);
-    int x = sprintf(buf->begin(), "%s %s HTTP/%d.%d\r\n", method.c_str(), uri.c_str(), major, minor);
+    int x = snprintf(buf->begin(), buf->size(),
+		"%s %s HTTP/%d.%d\r\n", method.c_str(), uri.c_str(), major, minor);
     buf->SetAllocated(x);
     while (headers.size()) {
         buf->Append(headers.front());
@@ -1399,7 +1400,7 @@ HTTPNet::Listen(
     {
         UrlParser delamerde(ha->uri);
         a = new NetAddress_NamePort(
-            delamerde.m_host, atoi(delamerde.m_port.c_str()));
+            delamerde.m_host, (unsigned short) atoi(delamerde.m_port.c_str()));
     }
     if (( npa = dynamic_cast<const NetAddress_NamePort*>(a.Get()) ))
     {
@@ -1439,7 +1440,7 @@ HTTPNet::Connect(
     {
         UrlParser delamerde(ha->uri);
         a = new NetAddress_NamePort(
-            delamerde.m_host, atoi(delamerde.m_port.c_str()));
+            delamerde.m_host, (unsigned short) atoi(delamerde.m_port.c_str()));
     }
     if (( npa = dynamic_cast<const NetAddress_NamePort*>(a.Get()) ))
     {
@@ -1526,5 +1527,7 @@ HTTPVersionProperty::HTTPVersionProperty(const std::string &s)
     AT_Assert(x == 2);
 }
 
-AT_MakeFactory0P( "net_http", HTTPNet, Net, DKy);
+#pragma warning (disable : 4996)
+
+AT_MakeFactory0P("net_http", HTTPNet, Net, DKy);
 AT_MakeCUnitLink(net_http);

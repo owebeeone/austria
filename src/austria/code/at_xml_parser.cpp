@@ -181,6 +181,14 @@ protected:
                 xmlFreeDoc( m_ctxt->myDoc );
                 m_ctxt->myDoc = 0;
             }
+            if (m_currentDocument) {
+                if (m_ctxt->version && m_ctxt->encoding) {
+                    at::PtrDelegate< XmlDocumentProperties* > properties = new XmlDocumentProperties();
+                    properties->m_encoding = (const char*) m_ctxt->encoding;
+                    properties->m_version = (const char*) m_ctxt->version;
+                    m_currentDocument->setProperties(properties);
+                }
+            }
             xmlFreeParserCtxt( m_ctxt );
             m_ctxt = 0;
             return m_currentDocument;

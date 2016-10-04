@@ -28,6 +28,11 @@
 // Austria namespace
 namespace at
 {
+    class XmlDocumentProperties : public PtrTarget_Basic {
+    public:
+        std::string m_version;
+        std::string m_encoding;
+    };
     /**
      *  Objects of the XmlDocument class represent entire HTML or XML documents. Conceptually, an XmlDocument
      *  object is the root of the document tree, and provides the primary access to the document's data.
@@ -55,7 +60,7 @@ namespace at
          *  @brief  The type code of an XmlDocument node.
          *  @return XmlNode::DOCUMENT_NODE.
          */
-        virtual unsigned short Type() const;
+        virtual XmlNode::NodeType Type() const;
 
         /**
          *  @see XmlNode::Clone.
@@ -154,6 +159,12 @@ namespace at
          */
         virtual void Accept( XmlNodeVisitor& i_op ) const;
 
+        virtual PtrDelegate< const XmlDocumentProperties* > getProperties() const;
+
+        virtual PtrDelegate< XmlDocumentProperties* > getProperties();
+
+        virtual void setProperties(PtrDelegate< XmlDocumentProperties* > properties);
+
     protected:
 
         /**
@@ -182,6 +193,11 @@ namespace at
          *        from the m_childNodes list.
          */
         Ptr< XmlElement* >  m_rootElement;
+
+        /**
+         * Document properties.
+         */
+        Ptr< XmlDocumentProperties* > m_properties;
     };
 
     inline PtrDelegate< XmlElement* > XmlDocument::CreateElement( const std::string& i_tagName )

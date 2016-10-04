@@ -22,6 +22,7 @@ Optimization = Full optimization
 
  * ================ statistics =============== */
 
+#pragma warning (disable:4062)
 
 namespace at_http
 {

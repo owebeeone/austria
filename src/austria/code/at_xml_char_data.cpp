@@ -82,7 +82,7 @@ namespace at
         return PtrDelegate< XmlText* >( new XmlText( OwnerDocument(), Data() ) );
     }
 
-    unsigned short XmlText::Type() const
+    XmlNode::NodeType XmlText::Type() const
     {
         return TEXT_NODE;
     }
@@ -108,7 +108,7 @@ namespace at
         return PtrDelegate< XmlComment* >( new XmlComment( OwnerDocument(), Data() ) );
     }
 
-    unsigned short XmlComment::Type() const
+    XmlNode::NodeType XmlComment::Type() const
     {
         return COMMENT_NODE;
     }

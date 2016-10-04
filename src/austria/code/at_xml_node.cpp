@@ -46,6 +46,11 @@ namespace at
         return false;
     }
 
+    bool XmlNode::HasOneChildNode() const
+    {
+        return false;
+    }
+
     PtrView< XmlNode* > XmlNode::FirstChild() const
     {
         return 0;

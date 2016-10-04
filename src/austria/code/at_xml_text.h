@@ -45,7 +45,7 @@ namespace at
         /**
          * @brief  The enum value representing the XmlText node type.
          */
-        virtual unsigned short Type() const;
+        virtual XmlNode::NodeType Type() const;
 
         /**
          *  @brief  Duplicates this text node.

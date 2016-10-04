@@ -48,7 +48,7 @@ namespace at
         /**
          * @brief  The enum value representing the XmlComment node type.
          */
-        virtual unsigned short Type() const;
+        virtual XmlNode::NodeType Type() const;
 
         /**
          *  @brief  Duplicates this comment node.

@@ -979,13 +979,15 @@ namespace at
             return -1;
         }
 
+		SizeMem byteswrittenSigned = static_cast<SizeMem>(byteswritten);
+
         // If the number written does not match then the Disk must be full
-        if ( byteswritten != i_br.Get()->Region().m_allocated )
+        if (byteswrittenSigned != i_br.Get()->Region().m_allocated )
         {
             throw FileErrorBasic ( FileError::s_disk_full );
         }
 
-        return byteswritten;
+        return byteswrittenSigned;
     }
 
     // ======== WFile::Write ( const Buffer::t_Region& i_br ) ============
@@ -1011,7 +1013,8 @@ namespace at
                 SetError ( ::GetLastError () );
                 return false;
             }
-            if ( l_byteswritten != i_br.m_allocated )
+			SizeMem l_byteswrittenSigned = static_cast<SizeMem>(l_byteswritten);
+            if (l_byteswrittenSigned != i_br.m_allocated )
             {
                 SetError( FileErrorBasic ( FileError::s_disk_full ) );
                 return false;

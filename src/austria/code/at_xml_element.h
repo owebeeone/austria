@@ -46,7 +46,7 @@ namespace at
         /**
          * @brief  The enum value representing the XmlElement node type.
          */
-        virtual unsigned short Type() const;
+        virtual XmlNode::NodeType Type() const;
 
         /**
          *  @brief  Whether this node has attributes or not.
@@ -120,6 +120,14 @@ namespace at
          *          order in which they are encountered in a preorder traversal of the XmlNode sub-tree.
          */
         XmlNodeList GetElementsByTagName( const std::string& i_tagName ) const;
+
+        /**
+        *  @brief  Builds a list of all the elements with a given type.
+        *  @param  i_type The type of nodes returned.
+        *  @return An XmlNodeList of all the descendant XmlElement nodes with the given type, in the
+        *          order in which they are encountered in a preorder traversal of the XmlNode sub-tree.
+        */
+        XmlNodeList GetElementsByType(NodeType i_type) const;
 
 
 // normalize

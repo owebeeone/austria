@@ -39,6 +39,11 @@ namespace at
         virtual bool HasChildNodes() const;
 
         /**
+        *  @see XmlNode::HasOneChildNode.
+        */
+        virtual bool HasOneChildNode() const;
+
+        /**
          *  @see XmlNode::ChildNodes.
          */
         virtual XmlNodeList ChildNodes() const;

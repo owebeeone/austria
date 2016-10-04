@@ -33,6 +33,11 @@ namespace at
         return m_firstChild;
     }
 
+    bool XmlComposite::HasOneChildNode() const
+    {
+        return m_firstChild && m_firstChild == m_lastChild;
+    }
+
     XmlNodeList XmlComposite::ChildNodes() const
     {
         XmlNodeList l_result;

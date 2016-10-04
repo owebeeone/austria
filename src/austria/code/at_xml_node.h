@@ -106,7 +106,7 @@ namespace at
          *  @brief An enum type used to identify which type a node is.
          *  @note  Not all types of nodes are currently implemented.
          */
-        enum {
+        enum NodeType {
             ELEMENT_NODE = 1,
             ATTRIBUTE_NODE = 2,
             TEXT_NODE = 3,
@@ -135,7 +135,7 @@ namespace at
          *  @brief  The type of this node.
          *  @return A code representing the type of the underlying object, as defined above.
          */
-        virtual unsigned short Type() const = 0;
+        virtual NodeType Type() const = 0;
 
         /**
          * @brief  The parent of this node.
@@ -271,6 +271,11 @@ namespace at
          *  @return true if this node has children, false otherwise.
          */
         virtual bool HasChildNodes() const;
+
+        /**
+        *  Returns true if this node has one child node.
+        */
+        virtual bool HasOneChildNode() const;
 
         /**
          *  @brief  Whether this node has attributes or not.

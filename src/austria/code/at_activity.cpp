@@ -64,6 +64,7 @@ struct DecrementHelper
  *
  */
 
+#pragma warning (disable : 4996)
 class ActivityTools
 {
     public:

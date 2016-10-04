@@ -34,6 +34,13 @@ inline bool isblank( const char c ) { return c == ' ' || c == '\t'; }
 // Austria namespace
 namespace at
 {
+    enum class TextNodeClass {
+        NONTEXT, // Not a text node. 
+        EMPTY,   // The text is completely blank.
+        NOLINE,  // The text node contains a text without a line.
+        OTHER,   // Multiline non blank text.
+    };
+
     // ========== Class XmlPrinter ===============================================================================
     /**
      *
@@ -69,6 +76,7 @@ namespace at
         void EmptyElementTag( const std::string& i_name, const XmlAttributeMap& i_attrs );
         void Attribute( const std::string& i_name, const std::string& i_value );
         void Attributes( const XmlAttributeMap& i_attrs );
+        void PrintProperties(const XmlDocument* i_doc);
 
     private:
 
@@ -90,7 +98,7 @@ namespace at
 
     inline void XmlPrinter::NewLine()
     {
-        m_os << std::endl << m_indent;
+        m_os << "\n" << m_indent;
     }
 
     inline void XmlPrinter::CharacterData( const char c )
@@ -168,6 +176,15 @@ namespace at
         m_os << "/>";
     }
 
+    void XmlPrinter::PrintProperties(const XmlDocument* i_doc)
+    {
+        auto properties = i_doc->getProperties();
+        if (properties) {
+            m_os << "<?xml version=\"" << properties->m_version << "\" "
+                "encoding=\"" << properties->m_encoding << "\"?>";
+        }
+    }
+
     void XmlPrinter::VisitDocument( XmlDocument* i_doc )
     {
         VisitDocument( (const XmlDocument*)i_doc );
@@ -177,6 +194,7 @@ namespace at
     {
         if ( i_doc )
         {
+            PrintProperties(i_doc);
             for ( PtrView< const XmlNode* > l_child = i_doc->FirstChild();
                   l_child != 0;
                   l_child = l_child->NextSibling() )
@@ -347,6 +365,7 @@ namespace at
     {
         if ( i_doc )
         {
+            PrintProperties(i_doc);
             for ( PtrView< const XmlNode* > l_child = i_doc->FirstChild();
                   l_child != 0;
                   l_child = l_child->NextSibling() )
@@ -380,8 +399,9 @@ namespace at
                     while ( l_itr != l_end && isspace( *l_itr ) ) l_itr++;
                     if ( l_itr != l_end )
                     {
-                        if ( *l_itr++ == '\n' )
+                        if ( *l_itr == '\n' )
                         {
+                            ++l_itr;
                             NewLine();
                         }
                         else
@@ -407,6 +427,32 @@ namespace at
         return false;
     }
 
+    inline TextNodeClass textNodeClass( PtrView< const XmlNode* > i_node )
+    {
+        bool hasNewLIne = false;
+        bool isNonEmpty = false;
+
+        if ( i_node && i_node->Type() == XmlNode::TEXT_NODE )
+        {
+            const std::string& l_content = i_node->Value();
+            const std::string::const_iterator l_end = l_content.end();
+            std::string::const_iterator l_itr = l_content.begin();
+            while (l_itr != l_end) {
+                if (!isspace(*l_itr)) {
+                    isNonEmpty = true;
+                } else {
+                    hasNewLIne = hasNewLIne || (*l_itr == '\n');
+                }
+                if (isNonEmpty && hasNewLIne) {
+                    return TextNodeClass::OTHER;
+                }
+                l_itr++;
+            }
+            return isNonEmpty ? TextNodeClass::NOLINE : TextNodeClass::EMPTY;
+        }
+        return TextNodeClass::NONTEXT;
+    }
+
     void XmlPrettyPrinter::VisitElement( const XmlElement* i_elt )
     {
         if ( i_elt )
@@ -414,19 +460,25 @@ namespace at
             if ( i_elt->HasChildNodes() )
             {
                 StartTag( i_elt->TagName(), i_elt->Attributes() );
-                IncrIndent();
-                for ( PtrView< const XmlNode* > l_child = i_elt->FirstChild();
-                      l_child != 0;
-                      l_child = l_child->NextSibling() )
-                {
-                    if ( ! isBlankTextNode( l_child ) )
+                if (i_elt->HasOneChildNode()
+                    && textNodeClass(i_elt->FirstChild()) == TextNodeClass::NOLINE) {
+                    i_elt->FirstChild()->Accept(*this);
+                } else {
+                    IncrIndent();
+                    for (PtrView< const XmlNode* > l_child = i_elt->FirstChild();
+                        l_child != 0;
+                        l_child = l_child->NextSibling())
                     {
-                        NewLine();
-                        l_child->Accept( *this );
+
+                        if (! isBlankTextNode( l_child ) )
+                        {
+                            NewLine();
+                            l_child->Accept(*this);
+                        }
                     }
+                    DecrIndent();
+                    NewLine();
                 }
-                DecrIndent();
-                NewLine();
                 EndTag( i_elt->TagName() );
             }
             else

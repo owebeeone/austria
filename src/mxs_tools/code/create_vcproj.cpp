@@ -2,15 +2,26 @@
 // Include Directives
 
 #include <cmdoptns.h>
+#include <at_function.h>
 #include <at_xml_parser.h>
 #include <at_xml_printer.h>
 #include <at_exception.h>
 #include <iostream>
 #include <fstream>
 #include <algorithm>
+#include <memory>
 #include <set>
+#include <unordered_map>
 
 #include "mxs_tools.h"
+
+enum {
+#ifdef NDEBUG
+	debugBuild = false,
+#else
+	debugBuild = true
+#endif
+};
 
 // ================================================================================================
 // Command Line Options
@@ -55,9 +66,14 @@ static ost::CommandOptionArg theSrcDirArg(
     );
 
 static ost::CommandOptionArg theOutputArg(
-    "output", "o", "Place output in a file. Default is stdout.",
+    "output", "o", "Path for output file.",
     false, &command_option_list
     );
+
+static ost::CommandOptionArg theFilterOutputArg(
+	"filter_output", "f", "Path for vcxproj filter file (default is output+.filter)",
+	false, &command_option_list
+);
 
 static ost::CommandOptionArg theMacroCancelArg(
     "undef", "U", "Cancel any definition of a built in macro.",
@@ -228,7 +244,7 @@ private:
     std::string& m_str;
 };
 
-struct ElementAttributeUpdater //: public std::unary_function< at::XmlNodeList::const_reference, void >
+struct ElementAttributeUpdater
 {
     ElementAttributeUpdater( const MacroDefinitionMap& i_macro_defs ) : m_macro_defs( i_macro_defs ) {}
 
@@ -238,6 +254,9 @@ struct ElementAttributeUpdater //: public std::unary_function< at::XmlNodeList::
             {
                 at::XmlAttributeMap& l_attrs = l_elt->Attributes();
                 std::for_each( l_attrs.begin(), l_attrs.end(), *this );                
+            } else if (at::XmlText* l_text = dynamic_cast<at::XmlText*>(&*i_node)) {
+
+                std::for_each(m_macro_defs.begin(), m_macro_defs.end(), MacroApplier(l_text->Data()));
             }
         }
 
@@ -262,57 +281,253 @@ struct FilterMapBuilder : public std::unary_function< at::XmlNodeList::const_ref
     FilterMapBuilder( FilterMap& i_map ) : m_map( i_map ) {}
 
     void operator() ( at::XmlNodeList::const_reference i_node )
+    {
+        if ( at::PtrView< at::XmlElement* > l_filter_elt = i_node->AsElement() )
         {
-            if ( at::PtrView< at::XmlElement* > l_filter_elt = i_node->AsElement() )
+            if ( l_filter_elt->HasAttribute( "Filter" ) )
             {
-                if ( l_filter_elt->HasAttribute( "Filter" ) )
+                const std::string& l_filter_attr = l_filter_elt->GetAttribute( "Filter" );
+                const std::string::const_iterator l_end = l_filter_attr.end();
+                std::string::const_iterator l_beg = l_filter_attr.begin();
+                if ( l_beg != l_end )
                 {
-                    const std::string& l_filter_attr = l_filter_elt->GetAttribute( "Filter" );
-                    const std::string::const_iterator l_end = l_filter_attr.end();
-                    std::string::const_iterator l_beg = l_filter_attr.begin();
-                    if ( l_beg != l_end )
+                    std::string::const_iterator l_sep;
+                    while ( ( l_sep = std::find( l_beg, l_end, ';' ) ) != l_end )
                     {
-                        std::string::const_iterator l_sep;
-                        while ( ( l_sep = std::find( l_beg, l_end, ';' ) ) != l_end )
-                        {
-                            m_map[ std::string( l_beg, l_sep ) ].insert( i_node );
-                            l_beg = l_sep + 1;
-                        }
-                        m_map[ std::string( l_beg, l_end ) ].insert( i_node );
+                        m_map[ std::string( l_beg, l_sep ) ].insert( i_node );
+                        l_beg = l_sep + 1;
                     }
+                    m_map[ std::string( l_beg, l_end ) ].insert( i_node );
                 }
             }
         }
+    }
 
 private:
 
     FilterMap& m_map;
 };
 
-struct AddFileElement : public std::unary_function< at::XmlNodeList::const_reference, void >
+struct XFilterMapBuilder : public std::unary_function< at::XmlNodeList::const_reference, void >
 {
-    AddFileElement( const std::string& i_relpath ) :
-        m_relpath( i_relpath )
-        {
-            if ( at::FilePath::s_directory_separator != '\\' )
-            {
-                std::replace( m_relpath.begin(), m_relpath.end(), at::FilePath::s_directory_separator, '\\' );
-            }
-        }
+	XFilterMapBuilder(FilterMap& i_map) : m_map(i_map) {}
 
-    void operator() ( at::XmlNodeList::const_reference i_node )
+	void operator() (at::XmlNodeList::const_reference i_node)
+	{
+		if (at::PtrView< at::XmlElement* > l_filter_elt = i_node->AsElement())
+		{
+			if (l_filter_elt->TagName() == "Filter")
+			{
+				auto extensions = l_filter_elt->GetElementsByTagName("Extensions");
+
+				if (extensions.size() != 1) {
+					error_exit("filter file must contain only one Extensions element");
+				}
+
+				auto extensions_node = extensions.front();
+				auto value_node = extensions_node->ChildNodes().front();
+				const std::string& l_filter_attr = value_node->Value();
+				const std::string::const_iterator l_end = l_filter_attr.end();
+				std::string::const_iterator l_beg = l_filter_attr.begin();
+				if (l_beg != l_end)
+				{
+					std::string::const_iterator l_sep;
+					while ((l_sep = std::find(l_beg, l_end, ';')) != l_end)
+					{
+						m_map[std::string(l_beg, l_sep)].insert(i_node);
+						l_beg = l_sep + 1;
+					}
+					m_map[std::string(l_beg, l_end)].insert(i_node);
+				}
+			}
+		}
+	}
+
+private:
+
+	FilterMap& m_map;
+};
+
+struct AddFileElementBase : public std::unary_function< at::XmlNodeList::const_reference, void >
+{
+	AddFileElementBase() = default;
+	AddFileElementBase(const AddFileElementBase&) = delete;
+	AddFileElementBase& operator=(const AddFileElementBase&) = delete;
+
+	virtual ~AddFileElementBase() {}
+	virtual void operator() (at::XmlNodeList::const_reference i_node) = 0 ;
+};
+
+struct AddFileElement2008 : public AddFileElementBase
+{
+    AddFileElement2008( const std::string& i_relpath )
+		: m_relpath( i_relpath )
+    {
+        if ( at::FilePath::s_directory_separator != '\\' )
         {
-            at::PtrDelegate< at::XmlElement* > l_file_elt = i_node->OwnerDocument()->CreateElement( "File" );
-            l_file_elt->SetAttribute( "RelativePath", m_relpath );
-            i_node->AppendChild( l_file_elt );
+            std::replace( m_relpath.begin(), m_relpath.end(), at::FilePath::s_directory_separator, '\\' );
         }
+    }
+
+    virtual void operator() ( at::XmlNodeList::const_reference i_node )
+    {
+        at::PtrDelegate< at::XmlElement* > l_file_elt = i_node->OwnerDocument()->CreateElement( "File" );
+        l_file_elt->SetAttribute( "RelativePath", m_relpath );
+        i_node->AppendChild( l_file_elt );
+    }
 
 private:
 
     std::string m_relpath;
 };
 
-static void scan_source_directory( const at::FilePath& i_dirpath, const FilterMap& i_fmap )
+std::shared_ptr< AddFileElementBase > processElement2008(const at::FilePath& i_relpath) {
+
+	return std::shared_ptr< AddFileElementBase >(new AddFileElement2008(i_relpath.String()));
+}
+
+/**
+ * Filter processor for files for VCX proj.
+ */
+
+const char CL_COMPILE[] = "ClCompile";
+const char CL_INCLUDE[] = "ClInclude";
+const char NONE_PROC[] = "None";
+
+const std::unordered_map<std::string, std::string>& FILE_TYPE_TO_TAG_MAP =
+    *new std::unordered_map<std::string, std::string>({
+		{ "cpp", CL_COMPILE },
+		{ "c", CL_COMPILE },
+		{ "cxx", CL_COMPILE },
+		{ "cc", CL_COMPILE },
+		{ "hpp", CL_INCLUDE },
+		{ "h", CL_INCLUDE },
+		{ "hxx", CL_INCLUDE },
+		{ "hh", CL_INCLUDE },
+        { "i", CL_INCLUDE },
+        { "inc", CL_INCLUDE }, });
+
+// Map from extension file to type.
+std::string findNodeType(const std::string& extension) {
+	auto iter = FILE_TYPE_TO_TAG_MAP.find(extension);
+	if (iter == FILE_TYPE_TO_TAG_MAP.end()) {
+		return NONE_PROC;
+	}
+
+	return iter->second;
+}
+
+struct AddFileElementVcxProj;
+
+struct DocumentProcessor {
+
+    DocumentProcessor(at::Ptr< at::XmlDocument* > document)
+        : m_document(document)
+    {}
+
+    at::PtrView< at::XmlElement* > findOrCreateNode(const std::string& filterTypeName) {
+        auto iter = m_filter_node_map.find(filterTypeName);
+        if (iter == m_filter_node_map.end()) {
+            at::Ptr< at::XmlElement* > filter_node = m_document->CreateElement("ItemGroup");
+            m_filter_node_map[filterTypeName] = filter_node;
+            auto project = m_document->FirstChild()->AsElement();
+            project->AppendChild(filter_node);
+            return filter_node;
+        }
+        return iter->second;
+    }
+
+    at::PtrView< at::XmlDocument* > GetDocument() {
+        return m_document;
+    }
+
+private:
+    const at::Ptr< at::XmlDocument* > m_document;
+    std::unordered_map<std::string, at::Ptr< at::XmlElement* > > m_filter_node_map;
+
+};
+
+struct AddFileElementVcxProjFactory
+{
+	AddFileElementVcxProjFactory(at::PtrDelegate< at::XmlDocument* > filter_document,
+        at::PtrDelegate< at::XmlDocument* > document)
+		: m_filter(filter_document), m_vcxproj(document)
+	{}
+
+	std::shared_ptr< AddFileElementBase > operator()(const at::FilePath& i_relpath);
+
+    DocumentProcessor m_vcxproj;
+    DocumentProcessor m_filter;
+};
+
+struct AddFileElementVcxProj : AddFileElementBase
+{
+	AddFileElementVcxProj(AddFileElementVcxProjFactory * factory, const at::FilePath& i_relpath) :
+		m_factory(factory), m_relpath(i_relpath), m_relpath_str(foWindows(m_relpath.String()))
+	{}
+
+	static std::string foWindows(const at::FilePath& relpath) {
+		std::string relpath_str = relpath.String();
+
+		if (at::FilePath::s_directory_separator != '\\')
+		{
+			std::replace(relpath_str.begin(), relpath_str.end(), at::FilePath::s_directory_separator, '\\');
+		}
+		return relpath_str;
+	}
+
+    at::PtrView< at::XmlElement* > AddPathNode(
+            const std::string& nodeType,
+            const std::string& nodeTypeName,
+            DocumentProcessor& processor) {
+        at::Ptr< at::XmlElement* > item_group = processor.findOrCreateNode(nodeTypeName);
+        at::Ptr< at::XmlElement* > l_file_elt = processor.GetDocument()->CreateElement(nodeType);
+        l_file_elt->SetAttribute("Include", m_relpath_str);
+        item_group->AppendChild(l_file_elt);
+        return l_file_elt;
+    }
+
+	virtual void operator() (at::XmlNodeList::const_reference i_node)
+	{
+		const std::string extension = m_relpath.Extension();
+		const std::string nodeType = findNodeType(extension);
+
+		at::PtrView< at::XmlElement* > node = i_node->AsElement();
+		const std::string nodeTypeName = node->GetAttribute("Include");
+
+        {
+            const at::PtrView< at::XmlDocument* > document = m_factory->m_filter.GetDocument();
+            at::PtrDelegate< at::XmlElement* > l_file_elt =
+                AddPathNode(nodeType, nodeTypeName, m_factory->m_filter);
+
+            at::Ptr< at::XmlElement* > l_filter = document->CreateElement("Filter");
+            at::Ptr< at::XmlText* > l_text = document->CreateTextNode(nodeTypeName);
+
+            l_filter->AppendChild(l_text);
+            l_file_elt->AppendChild(l_filter);
+        }
+
+        AddPathNode(nodeType, nodeTypeName, m_factory->m_vcxproj);
+	}
+
+private:
+
+	AddFileElementVcxProjFactory* const m_factory;
+	const at::FilePath m_relpath;
+	const std::string m_relpath_str;
+};
+
+std::shared_ptr< AddFileElementBase > AddFileElementVcxProjFactory::operator()(const at::FilePath& i_relpath) {
+
+	return std::shared_ptr< AddFileElementBase >(new AddFileElementVcxProj(this, i_relpath));
+}
+
+/**
+ * Scans a directory and 
+ */
+template <typename F>
+static void scan_source_directory(
+	const at::FilePath& i_dirpath, const FilterMap& i_fmap, F& producer)
 {
     const FilterMap::const_iterator l_fmap_end = i_fmap.end();
     at::DirIterator l_diriter( i_dirpath );
@@ -328,7 +543,9 @@ static void scan_source_directory( const at::FilePath& i_dirpath, const FilterMa
                 if ( ! at::Directory::Exists( l_path ) )
                 {
                     const NodeSet& l_filters = l_fmap_itr->second;
-                    std::for_each( l_filters.begin(), l_filters.end(), AddFileElement( l_path.String() ) );
+					auto functorPtr = at::toFunctorPointer( producer(l_path.String()) );
+					
+                    std::for_each( l_filters.begin(), l_filters.end(), functorPtr);
                 }
             }
         }
@@ -354,7 +571,7 @@ struct ElementCleaner : public std::unary_function< at::XmlNodeList::const_refer
         return false;
     }
 
-    void operator() ( at::XmlNodeList::const_reference i_node )
+    void operator() ( at::XmlNodeList::const_reference i_node ) const
         {
             if ( at::PtrView< at::XmlElement* > l_elt = i_node->AsElement() )
             {
@@ -376,12 +593,14 @@ struct ElementCleaner : public std::unary_function< at::XmlNodeList::const_refer
         }
 };
 
+const ElementCleaner &elementCleaner = *new ElementCleaner();
+
 /**
  * Cleans nodes of superflous text from a pretty printed xml file. 
  * This is usually empty lines other white space.
  */
 void clean_nodes(at::XmlNodeList elt_list) {
-	std::for_each(elt_list.begin(), elt_list.end(), ElementCleaner());
+	std::for_each(elt_list.begin(), elt_list.end(), elementCleaner);
 }
 
 // ================================================================================================
@@ -515,15 +734,15 @@ int create_vcproj(int argc, char** argv, bool force_vcxproj)
 	{
 		define_macro(theMacroDefineArg.values[i], macro_defs);
 	}
-#ifndef NDEBUG
-	if (theDebugArg.numSet)
+
+	if (debugBuild && theDebugArg.numSet)
 	{
 		std::cerr << "Macro Definition Table\n"
 			<< "----------------------\n"
 			<< ContForm<MacroDefinitionMap>(macro_defs, "\n")
 			<< std::endl;
 	}
-#endif
+
 	if (force_vcxproj) {
 		return create_vcxproj_2008(macro_defs);
 	}
@@ -531,6 +750,32 @@ int create_vcproj(int argc, char** argv, bool force_vcxproj)
 	{
 		return create_vcproj_pre2008(macro_defs);
 	}
+}
+
+void substitue_nodes(MacroDefinitionMap& macro_defs,
+                     at::PtrView< at::XmlDocument* > document,
+                     const std::string top_node_name) {
+    // Get a pointer to the root element, i.e. the VisualStudioProject.
+    at::PtrView< at::XmlElement* > l_rootElement = document->DocumentElement();
+    if (!l_rootElement || l_rootElement->TagName() != top_node_name)
+    {
+        error_exit("the template file does not look like a Visual Studio Project XML document");
+    }
+
+    // Collect the list of all the Element nodes and, since we're using the pretty printer,
+    // clean them up from blank Text nodes (which basically are formatting components).
+    at::XmlNodeList elt_list = l_rootElement->GetElementsByTagName("*");
+    clean_nodes(elt_list);
+
+    // Go again through all the Element nodes and update their attributes by replacing all
+    // occurrences of macro names by the corresponding macro definition.
+    std::for_each(elt_list.begin(), elt_list.end(), ElementAttributeUpdater(macro_defs));
+
+    // Collect the list of all the text nodes.
+    at::XmlNodeList text_list = l_rootElement->GetElementsByType(at::XmlNode::TEXT_NODE);
+
+    // Go again through all the text nodes.
+    std::for_each(text_list.begin(), text_list.end(), ElementAttributeUpdater(macro_defs));
 }
 
 int create_vcxproj_2008(MacroDefinitionMap& macro_defs) {
@@ -552,6 +797,8 @@ int create_vcxproj_2008(MacroDefinitionMap& macro_defs) {
 		error_exit("failed to parse the template project file", e.what());
 	}
 
+    substitue_nodes(macro_defs, l_document, "Project");
+
 	at::Ptr< at::XmlDocument* > l_filter_document;
 	try
 	{
@@ -562,7 +809,84 @@ int create_vcxproj_2008(MacroDefinitionMap& macro_defs) {
 		error_exit("failed to parse the filter template project file", e.what());
 	}
 
-	return 1;
+	// Get a pointer to the root element, i.e. the VisualStudioProject.
+	at::PtrView< at::XmlElement* > l_rootFilterElement = l_filter_document->DocumentElement();
+	at::XmlNodeList filter_item_group = l_rootFilterElement->GetElementsByTagName("ItemGroup");
+
+	if (filter_item_group.size() == 0) {
+		error_exit("filter file must contain at least one ItemGroup");
+	}
+
+	// Get the Filter elements - they are the children of the Files element - and build the map
+	// that gives the list of Filter elements for a given file extension. File extensions for a
+	// given Filter element are found in the Filter attribute of the element.
+	FilterMap filter_map;
+	at::Ptr<at::XmlNode *> l_item_group_filters = filter_item_group.front();
+	at::XmlNodeList filter_nodes = l_item_group_filters->ChildNodes();
+	clean_nodes(filter_nodes);
+	std::for_each(filter_nodes.begin(), filter_nodes.end(), XFilterMapBuilder(filter_map));
+
+	if (debugBuild && theDebugArg.numSet) {
+		std::cerr << "Filter map\n"
+			<< "----------------------\n";
+		for (auto i = filter_map.begin(); i != filter_map.end(); ++i) {
+			std::cerr << i->first << ":";
+			const char * sep = "";
+			for (auto j = i->second.begin(); j != i->second.end(); ++j) {
+				if (at::PtrView< at::XmlElement* > element = (*j)->AsElement()) {
+					auto attribute = element->GetAttribute("Include");
+					std::cerr << sep << attribute;
+					sep = ", ";
+				}
+			}
+			std::cerr << std::endl;
+		}
+		std::cerr << std::endl;
+	}
+
+	AddFileElementVcxProjFactory producer(l_filter_document, l_document);
+
+	// Scan the source directories updating the Filter elements.
+	for (int i = 0; i < theSrcDirArg.numValue; i++)
+	{
+		at::FilePath l_src_path(theSrcDirArg.values[i]);
+		l_src_path.Clean();
+		scan_source_directory(l_src_path, filter_map, producer);
+	}
+
+	if (!theOutputArg.numValue) {
+        error_exit("Output file name is required, provide --output/-o parameter");
+	}
+	const char* outputFileName = theOutputArg.values[0];
+	std::string filterOutputFilename;
+	if (!theFilterOutputArg.numValue) {
+		filterOutputFilename = std::string(outputFileName) + ".filter";
+	} else {
+        filterOutputFilename = theFilterOutputArg.values[0];
+	}
+
+    std::ofstream filter_output_fs;
+
+    filter_output_fs.open(filterOutputFilename);
+    if (!filter_output_fs) {
+        error_exit("Failed to open filter file",
+            filterOutputFilename + " : " + std::strerror(errno));
+    }
+
+	std::ofstream output_fs;
+    output_fs.open(outputFileName);
+    if (!output_fs) {
+        error_exit("Failed to open output file",
+            std::string(outputFileName) + " : " + std::strerror(errno));
+    }
+    
+    at::XmlPrettyPrint(filter_output_fs, l_filter_document);
+    filter_output_fs.close();
+
+	at::XmlPrettyPrint(output_fs, l_document);
+    output_fs.close();
+
+	return 0;
 }
 
 int create_vcproj_pre2008(MacroDefinitionMap& macro_defs) {
@@ -577,21 +901,10 @@ int create_vcproj_pre2008(MacroDefinitionMap& macro_defs) {
         error_exit( "failed to parse the template project file", e.what() );
     }
 
+    substitue_nodes(macro_defs, l_document, "VisualStudioProject");
+
     // Get a pointer to the root element, i.e. the VisualStudioProject.
     at::PtrView< at::XmlElement* > l_rootElement = l_document->DocumentElement();
-    if ( ! l_rootElement || l_rootElement->TagName() != "VisualStudioProject" )
-    {
-        error_exit( "the template file does not look like a VisualStudioProject XML document" );
-    }
-
-    // Collect the list of all the Element nodes and, since we're using the pretty printer,
-    // clean them up from blank Text nodes (which basically are formatting components).
-    at::XmlNodeList elt_list = l_rootElement->GetElementsByTagName( "*" );
-	clean_nodes(elt_list);
-
-    // Go again through all the Element nodes and update their attributes by replacing all
-    // occurrences of macro names by the corresponding macro definition.
-    std::for_each( elt_list.begin(), elt_list.end(), ElementAttributeUpdater( macro_defs ) );
 
     // Get the Filter elements - they are the children of the Files element - and build the map
     // that gives the list of Filter elements for a given file extension. File extensions for a
@@ -605,7 +918,7 @@ int create_vcproj_pre2008(MacroDefinitionMap& macro_defs) {
     {
         at::FilePath l_src_path( theSrcDirArg.values[ i ] );
         l_src_path.Clean();
-        scan_source_directory( l_src_path , filter_map );
+        scan_source_directory( l_src_path, filter_map, processElement2008);
     }
 
     // Print the template back.

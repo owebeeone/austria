@@ -73,7 +73,7 @@ namespace at
          *  @brief  The type of this node.
          *  @return XmlNode::PROCESSING_INSTRUCTION_NODE.
          */
-        virtual unsigned short Type() const;
+        virtual XmlNode::NodeType Type() const;
 
         /**
          *  @brief  Duplicates this processing instruction.

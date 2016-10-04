@@ -30,7 +30,7 @@ namespace at
         return l_name;
     }
 
-    unsigned short XmlDocument::Type() const
+    XmlNode::NodeType XmlDocument::Type() const
     {
         return DOCUMENT_NODE;
     }
@@ -121,6 +121,10 @@ namespace at
         {
             l_clone->m_rootElement = dynamic_cast< XmlElement* >( m_rootElement->Clone( true ).Get() );
         }
+
+        if (m_properties) {
+            l_clone->m_properties = new XmlDocumentProperties(*l_clone->m_properties);
+        }
         return l_clone;
     }
 
@@ -142,5 +146,18 @@ namespace at
     void XmlDocument::Accept( XmlNodeVisitor& i_op ) const
     {
         i_op.VisitDocument( this );
+    }
+
+
+    PtrDelegate< const XmlDocumentProperties* > XmlDocument::getProperties() const {
+        return m_properties;
+    }
+
+    PtrDelegate< XmlDocumentProperties* > XmlDocument::getProperties() {
+        return m_properties;
+    }
+
+    void XmlDocument::setProperties(PtrDelegate< XmlDocumentProperties* > properties) {
+        m_properties = properties;
     }
 };
