@@ -572,12 +572,71 @@ win32/projects/%/vcproj : $(INL_VCPROJ_FORCE_BUILD)
 		$(MAKE) $(*).vcproj \
 	)
 
+.PHONY : win32_projects
+win32_projects: $(MXS_WIN32_PROJECTS)
+
+.PHONY : win32/projects/%/vcxproj_lib
+win32/projects/%/vcxproj_lib : $(INL_VCXPROJ_FORCE_BUILD)
+	( \
+		INS_MSVS_BUILD_TYPE=LIBRARY ; export INS_MSVS_BUILD_TYPE ;\
+		INS_MSVS_TEST_PROJECT=FALSE ; export INS_MSVS_TEST_PROJECT ;\
+		$(MAKE) $(dir $(@))vcxproj \
+	)
+
+.PHONY : win32/projects/%/vcxproj_exe
+win32/projects/%/vcxproj_exe : $(INL_VCXPROJ_FORCE_BUILD)
+	( \
+		INS_MSVS_BUILD_TYPE=CONSOLE ; export INS_MSVS_BUILD_TYPE ;\
+		INS_MSVS_TEST_PROJECT=FALSE ; export INS_MSVS_TEST_PROJECT ;\
+		$(MAKE) $(dir $(@))vcxproj \
+	)
+
+.PHONY : win32/projects/%/vcxproj_test
+win32/projects/%/vcxproj_test : $(INL_VCXPROJ_FORCE_BUILD)
+	( \
+		INS_MSVS_BUILD_TYPE=CONSOLE ; export INS_MSVS_BUILD_TYPE ;\
+		INS_MSVS_TEST_PROJECT=TRUE ; export INS_MSVS_TEST_PROJECT ;\
+		$(MAKE) $(dir $(@))vcxproj \
+	)
+
+
+.PHONY : win32/projects/%/vcxproj
+win32/projects/%/vcxproj : $(INL_VCXPROJ_FORCE_BUILD)
+	if [ \! -d win32 ]; then \
+		mkdir -p win32 ; \
+		cp Makefile.xsi win32 ; \
+		echo "include Makefile.xsi" > win32/Makefile ; \
+	fi
+	#	
+	if [ \! -d win32/projects ]; then \
+		mkdir -p win32/projects ; \
+		cp Makefile.xsi win32/projects ; \
+		echo "include Makefile.xsi" > win32/projects/Makefile ; \
+	fi
+	#		
+	if [ \! -d $(dir $(@)) ]; then \
+		mkdir -p $(dir $(@)) ; \
+		mkdir -p $(dir $(@)) ; \
+		cp Makefile.xsi $(dir $(@)) ; \
+		echo "include Makefile.xsi" > $(dir $(@))Makefile ; \
+	fi
+	#		
+	( cd $(dir $(@)) ; $(MAKE) build_type/$(*).vcxproj_type )
+	( \
+		cd $(dir $(@)) ; \
+		MXI_REALARCH=$(MXI_ARCH); export MXI_REALARCH; \
+		MXI_ARCH=win32; export MXI_ARCH; \
+		$(MAKE) $(*).vcxproj \
+	)
+
 
 ifeq ($(MXI_ARCH),win32)
 ING_DEFAULT_CXXLIBS=$(MXS_GEN_LIBFILES)
 INS_CXXLIBS=wininet.lib ws2_32.lib
 IN_MSVS_USE_ATL=2
 IN_MSVS_USE_MFC=0
+IN_MSVSX_USE_ATL=false
+IN_MSVSX_USE_MFC=false
 endif
 
 .PHONY: vcproj_incpath
@@ -607,6 +666,14 @@ vcproj_force_build $(INL_VCPROJ_FORCE_BUILD) :
 
 .PHONY : vcproj_force_build_phony
 vcproj_force_build_phony :
+	true
+
+.PHONY : $(INL_VCXPROJ_FORCE_BUILD) vcxproj_force_build
+vcxproj_force_build $(INL_VCXPROJ_FORCE_BUILD) :
+	true
+
+.PHONY : vcxproj_force_build_phony
+vcxproj_force_build_phony :
 	true
 
 MXS_GENERAL_CODE_PATH=$(if $(filter-out TRUE, $(MXS_MSVS_TEST_PROJECT)),../../../code ../../code .,../../../test ../../test)
@@ -678,6 +745,11 @@ ifeq ($(wildcard $(MXS_TOOLS)*),)
 	rm -f lib_devel_$(*) lib_release_$(*)
 	rm -f libfiles_devel_$(*) libfiles_release_$(*)
 
+
+%.vcxproj : $(INL_VCXPROJ_FORCE_BUILD)
+	echo "m4 vcxproj template is not implemented." 1>&2
+    exit 1
+
 else
 
 ifeq ($(MXI_RELATIVE_ROOT),)
@@ -709,6 +781,32 @@ endif
 	    $(MXS_GENERAL_CODE_PATH:%=-S "%") \
 	    -o "$(@)"
 
+
+MXS_MSVS_VCXPROJ_FILT_TEMPLATE:=$(MXI_ROOT)/make/win32/vcxproj_filter.template
+ifeq ($(MXS_MSVS_BUILD_TYPE),CONSOLE)
+MXS_MSVS_VCXPROJ_TEMPLATE:=$(MXI_ROOT)/make/win32/vcxproj_exe.template
+else
+MXS_MSVS_VCXPROJ_TEMPLATE:=$(MXI_ROOT)/make/win32/vcxproj_lib.template
+endif
+ifeq ($(MXI_REALARCH),win32)
+MXS_MSVS_VCXPROJ_TEMPLATE:=$(shell cygpath -m "$(MXS_MSVS_VCXPROJ_TEMPLATE)")
+MXS_MSVS_VCXPROJ_FILT_TEMPLATE:=$(shell cygpath -m "$(MXS_MSVS_VCXPROJ_FILT_TEMPLATE)")
+endif
+
+%.vcxproj : $(INL_VCXPROJ_FORCE_BUILD)
+	@$(MXS_TOOLS) create_vcxproj \
+	    -R "$(MXI_RELATIVE_ROOT)" \
+	    -T "$(MXS_MSVS_VCXPROJ_TEMPLATE)" \
+	    -F "$(MXS_MSVS_VCXPROJ_FILT_TEMPLATE)" \
+	    -D "VC_PROJ_NAME=$(*)" \
+	    -D "VC_GUID=$(shell if [ \! -f $(*).uuid ]; then uuidgen > $(*).uuid; fi; cat $(*).uuid; )" \
+	    -D "VC_USE_ATL=$(IN_MSVS_USE_ATL)" \
+	    -D "VC_USE_MFC=$(IN_MSVS_USE_MFC)" \
+	    -D "VC_USEPRECOMPILEDHEADER=$(if $(IN_USEPRECOMPILEDHEADER),$(IN_USEPRECOMPILEDHEADER),NotUsing)" \
+	    $(MXS_MXS_TOOL_OVERRIDE) \
+	    $(MXS_GENERAL_CODE_PATH:%=-S "%") \
+	    -o "$(@)"
+
 endif
 
 MXS_LOAD_FOREIGN_MAKEFILE=$(wildcard $(INL_LOAD_FOREIGN_MAKEFILE))
@@ -719,6 +817,11 @@ endif
 
 .PHONY: build_type/%.vcproj_type
 build_type/%.vcproj_type :
+	$(MAKE) build_defs_by_type/$(*)
+
+
+.PHONY: build_type/%.vcxproj_type
+build_type/%.vcxproj_type :
 	$(MAKE) build_defs_by_type/$(*)
 
 build_defs_by_type/% :

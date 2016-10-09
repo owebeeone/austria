@@ -496,6 +496,7 @@ MIN_BASE_TARGET(install,INSTALL,,`targets that install previously built files')
 MIN_BASE_TARGET(uninstall,UNINSTALL,,`targets that remove from installation')
 MIN_BASE_TARGET(cvsadd_all,CVSADD_ALL,`( $(CVS) add *; true)',`add all files to CVS - do this after a distclean')
 MIN_BASE_TARGET(rebuild_vcproj,REBUILD_VCPROJ,,`Recreate visual studio project files')
+MIN_BASE_TARGET(rebuild_vcxproj,REBUILD_VCXPROJ,,`Recreate visual studio 2008 project files')
 
 # define base variables
 MIN_BASE_OPTION_VARIABLE(BUILDDIR,`Directory where all built files are placed')
@@ -517,7 +518,8 @@ MIN_BASE_VARIABLE(INCL_EXCLUDE_PATTERNS,`Include directories not to be added to 
 MIN_BASE_TRANSFORMED(MXS_LIBS,LIBS_OPTS,`Popt',`-l$(Popt)',`-l options for linking CLIBS')
 MIN_BASE_FILE_LIST(SUBMAKEFILES,/Makefile,`',SUBMAKEFDIRS,`',`List of Makefiles in directories to be built')
 MIN_BASE_VARIABLE(SUBMAKEDIRS,`List of directories to be built')
-MIN_BASE_TRANSFORMED(MXS_ARCH_FILT_SUBMAKEDIRS,WIN32_PROJECTS,`Dir',`win32/projects/$(Dir)/$(Dir).vcproj',`List of Visual C++ project files')
+MIN_BASE_TRANSFORMED(MXS_ARCH_FILT_SUBMAKEDIRS_DEP,WIN32_PROJECTS,`Dir',`win32/projects/$(Dir)/$(Dir).vcproj',`List of Visual C++ project files')
+MIN_BASE_TRANSFORMED(MXS_ARCH_FILT_SUBMAKEDIRS,WIN32_PROJECTS,`Dir',`win32/projects/$(Dir)/$(Dir).vcxproj',`List of Visual C++ 2008 project files')
 MIN_BASE_FILE_LIST(CXXFILES,$(MXS_CPP_EXTENSION),.o,CXXOBJS,`$(MXS_BUILDPREFIX)',`Files with $(MXS_CPP_EXTENSION) extension - creates MXS_CXXOBJS')
 MIN_BASE_FILE_LIST(CFILES,.c,.o,COBJS,`$(MXS_BUILDPREFIX)',`Files with .c - creates MXS_COBJS')
 MIN_BASE_OPTION_VARIABLE(PREBUILD_SUFFIX,`Suffix for pre-built bundles')
@@ -601,7 +603,8 @@ MIN_BASE_OPTION_VARIABLE(MSDEV32_BUILD_COMMAND,`The full win32 dsp build command
 MIN_BASE_FILE_LIST_XFORM(MSDEV32_DSPFILE,.dsp,.$(MXS_MSDEV32_RESULT_EXTENSION),MSDEV32_RESULT,`$(MXS_BUILDPREFIX)',`MSDEV dsp files - creates MSDEV32_RESULT')
 MIN_BASE_OPTION_VARIABLE(MSDEV_ARG,`MSDEV option - e.g. /REBUILD')
 MIN_BASE_OPTION_VARIABLE(MSVS_BUILD_TYPE,`set to one of LIBRARY, CONSOLE, WINDOWS')
-MIN_BASE_OPTION_VARIABLE(MSVS_PROJECT_NAME,`This is the name of the %.vcproj name - e.g MSVS_PROJECT_NAME=sys for sys.vcproj ')
+MIN_BASE_OPTION_VARIABLE(MSVS_PROJ_FILE_SUFFIX,`set to vcxproj or vcproj')
+MIN_BASE_OPTION_VARIABLE(MSVS_PROJECT_NAME,`This is the name of the %.vcxproj name - e.g MSVS_PROJECT_NAME=sys for sys.vcxproj ')
 MIN_BASE_OPTION_VARIABLE(MSVS_TEST_PROJECT,`when test to TRUE forces the creation of a test .vcproj file.')
 MIN_BASE_OPTION_VARIABLE(OFFICIAL_BUILD,`Official build flag')
 MIN_BASE_OPTION_VARIABLE(RELEASE_BUILD,`Release build')
@@ -661,6 +664,12 @@ mxs_version:
 #
 
 ING_DEFAULT_TARGETS_REBUILD_VCPROJ=$(if $(MXS_MSVS_PROJECT_NAME),force_rebuild_vcproj/$(MXS_MSVS_PROJECT_NAME),)
+
+#
+# The default vcxproj rebuild target depends on IN*_MSVS_PROJECT_NAME being set
+#
+
+ING_DEFAULT_TARGETS_REBUILD_VCXPROJ=$(if $(MXS_MSVS_PROJECT_NAME),force_rebuild_vcxproj/$(MXS_MSVS_PROJECT_NAME),)
 
 #
 # MOZ_TOOLS
@@ -779,6 +788,7 @@ ING_DEFAULT_MSDEV32_BUILD_OPTION="$(MXS_MSDEV32_MODULE_NAME) - $(MXS_MSDEV32_BUI
 ING_DEFAULT_MSDEV32_RESULT_EXTENSION=lib
 ING_DEFAULT_MSDEV32_BUILD_TYPE=$(if $(MXS_RELEASE_BUILD),Win32 Release,Win32 Debug)
 ING_DEFAULT_DEVENV_BUILD_TYPE=$(if $(MXS_RELEASE_BUILD),Release,Debug)
+ING_DEFAULT_MSVS_PROJ_FILE_SUFFIX=vcxproj
 
 ifeq ($(ING_DEFAULT_DEVENV_CMD),)
 ING_DEFAULT_DEVENV_CMD=$(if $(shell which devenv 2>/dev/null),devenv,vcexpress.exe)
@@ -1342,11 +1352,11 @@ ifneq ($(MXS_MSVS_PROJECT_NAME),)
 $(MXS_BUILDPREFIX)$(IN_OUTPUTFILE) : devenv_build
 
 .PHONY : devenv_build
-devenv_build : $(MXS_MSVS_PROJECT_NAME).vcproj
+devenv_build : $(MXS_MSVS_PROJECT_NAME).$(MXS_MSVS_PROJ_FILE_SUFFIX)
 	if [ -f $(MXS_BUILDDIR)/BuildLog.htm ]; then \
 		mv -f $(MXS_BUILDDIR)/BuildLog.htm $(MXS_BUILDDIR)/BuildLogLast.htm ; \
 	fi
-	if cmd /c $(MXS_DEVENV_CMD) /useenv $(MXS_MSVS_PROJECT_NAME).vcproj /build $(MXS_DEVENV_BUILD_TYPE); then \
+	if cmd /c $(MXS_DEVENV_CMD) /useenv $< /build $(MXS_DEVENV_BUILD_TYPE); then \
 	   true; \
         else \
            if [ -f $(MXS_BUILDDIR)/BuildLog.htm ]; then \
@@ -1427,6 +1437,13 @@ force_rebuild_vcproj/% :
 		INL_VCPROJ_FORCE_BUILD=vcproj_force_build_phony; \
 		export INL_VCPROJ_FORCE_BUILD; \
 		$(MAKE) $(*).vcproj \
+	)
+
+force_rebuild_vcxproj/% :
+	( \
+		INL_VCXPROJ_FORCE_BUILD=vcxproj_force_build_phony; \
+		export INL_VCXPROJ_FORCE_BUILD; \
+		$(MAKE) $(*).vcxproj \
 	)
 
 #

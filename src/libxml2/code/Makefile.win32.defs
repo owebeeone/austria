@@ -10,7 +10,7 @@ PACKAGEBUILD_CMD=\
 PACKAGEBUILD_INSTALL=( \
 	cd win32; \
 	MAKEFLAGS= MAKELEVEL= MAKE_MODE= $(MAKE_PROG) install; \
-	echo "file place holder for auto creation of include path" > ../../install/include/__place_holder__.h; \
+	echo "file place holder for auto creation of include path" > ../../install/include/libxml2/__place_holder__.h; \
 )
 
 LIBXML2_DEBUG_OPTION=$(if $(MXS_RELEASE_BUILD),debug=no cruntime=/MD,debug=yes cruntime=/MDd)

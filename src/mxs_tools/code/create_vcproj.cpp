@@ -15,14 +15,6 @@
 
 #include "mxs_tools.h"
 
-enum {
-#ifdef NDEBUG
-	debugBuild = false,
-#else
-	debugBuild = true
-#endif
-};
-
 // ================================================================================================
 // Command Line Options
 
@@ -38,6 +30,14 @@ static ost::CommandOptionNoArg theDebugArg(
     "debug", "d",  "Debug mode.",
     false, &command_option_list
     );
+
+inline bool IsDebugOn() {
+	return theDebugArg.numSet;
+}
+#else
+inline bool IsDebugOn() {
+	return false;
+}
 #endif
 
 static ost::CommandOptionArg theTemplateFileArg(
@@ -735,7 +735,7 @@ int create_vcproj(int argc, char** argv, bool force_vcxproj)
 		define_macro(theMacroDefineArg.values[i], macro_defs);
 	}
 
-	if (debugBuild && theDebugArg.numSet)
+	if (IsDebugOn())
 	{
 		std::cerr << "Macro Definition Table\n"
 			<< "----------------------\n"
@@ -826,7 +826,7 @@ int create_vcxproj_2008(MacroDefinitionMap& macro_defs) {
 	clean_nodes(filter_nodes);
 	std::for_each(filter_nodes.begin(), filter_nodes.end(), XFilterMapBuilder(filter_map));
 
-	if (debugBuild && theDebugArg.numSet) {
+	if (IsDebugOn()) {
 		std::cerr << "Filter map\n"
 			<< "----------------------\n";
 		for (auto i = filter_map.begin(); i != filter_map.end(); ++i) {
@@ -860,7 +860,7 @@ int create_vcxproj_2008(MacroDefinitionMap& macro_defs) {
 	const char* outputFileName = theOutputArg.values[0];
 	std::string filterOutputFilename;
 	if (!theFilterOutputArg.numValue) {
-		filterOutputFilename = std::string(outputFileName) + ".filter";
+		filterOutputFilename = std::string(outputFileName) + ".filters";
 	} else {
         filterOutputFilename = theFilterOutputArg.values[0];
 	}

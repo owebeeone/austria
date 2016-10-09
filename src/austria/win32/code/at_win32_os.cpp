@@ -8,9 +8,11 @@
 // 	http://www.gnu.org/copyleft/lesser.txt
 // 
 /**
- * at_gx86_os.cpp.i
+ * at_win32_os.cpp
  *
  */
+
+#include "at_os.h"
 
 #pragma warning( push )
 #pragma warning( disable : 4548)
