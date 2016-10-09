@@ -1,4 +1,5 @@
 IN_MSVS_BUILD_TYPE=CONSOLE
 IN_MSVS_PROJECT_NAME=mxs_tools
 IN_MSVS_TEST_PROJECT=FALSE
+IN_MSVS_LIBS=austria.lib cmdoptns.lib dbghelp.lib libxml2_a.lib ws2_32.lib
 IN_OUTPUTFILE=mxs_tools.exe
