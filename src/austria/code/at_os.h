@@ -171,54 +171,9 @@ public:
 
     static const unsigned s_cpu_count;
 
-    
-    
-#if defined(WIN32) || defined(_WIN32)
-        #define os_assert(A)    ::ExitProcess(-2)
-        #define os_abort(A)     ::ExitProcess(-2)
-#else
-        #define os_assert(A)    assert(A)
-        #define os_abort(A)     abort(A)
-#endif
-
-
 #if defined(WIN32) || defined(_WIN32)
 
-#ifdef I_DONT_WANT_ANNOYING_WARNINGS
-// Disable annoying warnings
-// conversion from '__w64 int' to 'at::SizeMem', possible loss of data
-#pragma warning (disable:4244)
-// no override available for virtual member function
-#pragma warning (disable:4266)
-// conversion from 'size_t' to 'int', possible loss of data
-#pragma warning (disable:4267)
-// conversion from 'int' to 'UINT', signed/unsigned mismatch
-#pragma warning (disable:4245)
-// local variable is initialized but not referenced
-#pragma warning (disable:4189)
-// unreferenced inline function has been removed
-#pragma warning (disable:4514)
-// conversion from 'int' to 'unsigned short', possible loss of data
-#pragma warning (disable:4242)
-// assignment within conditional expression
-#pragma warning (disable:4706)
-// qualifier applied to reference type; ignored
-#pragma warning (disable:4181)
-// enumerate 'xxx' in switch of enum 'xxxx' is not handled
-#pragma warning (disable:4062)
-// '!=' : signed/unsigned mismatch
-#pragma warning (disable:4389)
-// '<' : signed/unsigned mismatch
-#pragma warning (disable:4018)
-// '>=' : expression is always true
-#pragma warning (disable:4296)
-// no function prototype given: converting '()' to '(void)'
-#pragma warning (disable:4255)
-// 'fnmatch' : uses old-style declarator
-#pragma warning (disable:4131)
-// truncation from 'at::AtomicExchangeablePointer' to 'LONG'
-#pragma warning (disable:4302)
-#endif
+#include "at_win32_pragmas.h"
 
 #define AT_OS_CPP_I             "at_win32_os.cpp.i"
 #define AT_ATOMIC_H             "at_win32_atomic.h"
@@ -226,11 +181,11 @@ public:
 #define AT_THREAD_CCP_I         "at_win32_thread_cpp.i"
 #define AT_STACK_TRACE_CPP_I    "at_win32_stack_trace_cpp.i"
 #define AT_FILE_H               "at_win32_file.h"
-#define AT_FILE_CPP_I           "at_win32_file.cpp"
+#define AT_FILE_CPP_I           "at_win32_empty.i"
 #define AT_DIR_H                "at_win32_dir.h"
-#define AT_AIO_I                "at_win32_aio.cpp"
-#define AT_DIR_CPP_I            "at_win32_dir.cpp"
-#define AT_ID_GEN_CPP_I         "at_win32_id_generator.cpp"
+#define AT_AIO_I                "at_win32_empty.i"
+#define AT_DIR_CPP_I            "at_win32_empty.i"
+#define AT_ID_GEN_CPP_I         "at_win32_empty.i"
 
 // Gx86 uses DIR there is no such thing on Win32
 #define DIR void

@@ -128,9 +128,9 @@ namespace at
         {
             switch ( const char c = *l_itr )
             {
-            case '\'':
-                m_os << "&apos;";
-                break;
+			case '\'':
+				m_os << "&apos;";
+				break;
             case '"':
                 m_os << "&quot;";
                 break;

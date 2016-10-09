@@ -22,7 +22,6 @@
  *
  */
 
-#define I_DONT_WANT_ANNOYING_WARNINGS
 
 // This needs to be defined to Use QueueUserAPC
 #define _WIN32_WINNT 0x0501   

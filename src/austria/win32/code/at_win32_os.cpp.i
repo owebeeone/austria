@@ -8,9 +8,9 @@
 // 	http://www.gnu.org/copyleft/lesser.txt
 // 
 /**
- * at_gx86_os.cpp.i
+ * at_win32_os.cpp.i
  *
  */
 
+ // See at_win32_os.cpp
 
-#include "at_win32_os.cpp"

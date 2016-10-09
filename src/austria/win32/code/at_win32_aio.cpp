@@ -7,6 +7,8 @@
  */
 
 #include "at_aio.h"
+
+#include "at_win32_pragmas.h"
 #include "at_twinmt_basic.h"
 
 #include <winsock2.h>

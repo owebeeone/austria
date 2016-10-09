@@ -15,6 +15,7 @@
 #ifndef x_at_types_h_x
 #define x_at_types_h_x 1
 
+#include "at_os.h"
 #include "at_exports.h"
 #include "at_operators.h"
 #include "at_assert.h"
@@ -627,7 +628,6 @@ class AUSTRIA_EXPORT TimeStamp
     {
         return AddSubtractOps< TimeStamp, TimeInterval >::operator-( i_rhs );
     }
-
 
 };
 

@@ -785,24 +785,30 @@ endif
 MXS_MSVS_VCXPROJ_FILT_TEMPLATE:=$(MXI_ROOT)/make/win32/vcxproj_filter.template
 ifeq ($(MXS_MSVS_BUILD_TYPE),CONSOLE)
 MXS_MSVS_VCXPROJ_TEMPLATE:=$(MXI_ROOT)/make/win32/vcxproj_exe.template
-else
+else ifeq ($(MXS_MSVS_BUILD_TYPE),LIBRARY)
 MXS_MSVS_VCXPROJ_TEMPLATE:=$(MXI_ROOT)/make/win32/vcxproj_lib.template
+else
+MXS_MSVS_VCXPROJ_TEMPLATE=$(error IN_MSVS_BUILD_TYPE not defined or unknown - $(MXS_MSVS_BUILD_TYPE))
 endif
 ifeq ($(MXI_REALARCH),win32)
-MXS_MSVS_VCXPROJ_TEMPLATE:=$(shell cygpath -m "$(MXS_MSVS_VCXPROJ_TEMPLATE)")
-MXS_MSVS_VCXPROJ_FILT_TEMPLATE:=$(shell cygpath -m "$(MXS_MSVS_VCXPROJ_FILT_TEMPLATE)")
+MXI_MSVS_VCXPROJ_TEMPLATE=$(shell cygpath -m "$(MXS_MSVS_VCXPROJ_TEMPLATE)")
+MXI_MSVS_VCXPROJ_FILT_TEMPLATE=$(shell cygpath -m "$(MXS_MSVS_VCXPROJ_FILT_TEMPLATE)")
+else
+MXI_MSVS_VCXPROJ_TEMPLATE=$(MXS_MSVS_VCXPROJ_TEMPLATE)
+MXI_MSVS_VCXPROJ_FILT_TEMPLATE=$(MXS_MSVS_VCXPROJ_FILT_TEMPLATE)
 endif
 
 %.vcxproj : $(INL_VCXPROJ_FORCE_BUILD)
 	@$(MXS_TOOLS) create_vcxproj \
 	    -R "$(MXI_RELATIVE_ROOT)" \
-	    -T "$(MXS_MSVS_VCXPROJ_TEMPLATE)" \
-	    -F "$(MXS_MSVS_VCXPROJ_FILT_TEMPLATE)" \
+	    -T "$(MXI_MSVS_VCXPROJ_TEMPLATE)" \
+	    -F "$(MXI_MSVS_VCXPROJ_FILT_TEMPLATE)" \
 	    -D "VC_PROJ_NAME=$(*)" \
 	    -D "VC_GUID=$(shell if [ \! -f $(*).uuid ]; then uuidgen > $(*).uuid; fi; cat $(*).uuid; )" \
-	    -D "VC_USE_ATL=$(IN_MSVS_USE_ATL)" \
-	    -D "VC_USE_MFC=$(IN_MSVS_USE_MFC)" \
+	    -D "VC_USE_ATL=$(IN_MSVSX_USE_ATL)" \
+	    -D "VC_USE_MFC=$(IN_MSVSX_USE_MFC)" \
 	    -D "VC_USEPRECOMPILEDHEADER=$(if $(IN_USEPRECOMPILEDHEADER),$(IN_USEPRECOMPILEDHEADER),NotUsing)" \
+		$(MXS_MSVS_PROJ_DEFINES) \
 	    $(MXS_MXS_TOOL_OVERRIDE) \
 	    $(MXS_GENERAL_CODE_PATH:%=-S "%") \
 	    -o "$(@)"
