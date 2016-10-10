@@ -804,13 +804,19 @@ else
 MXI_MSVS_LIBS=$(foreach lib,$(MXS_MSVS_LIBS),$(lib);)
 endif
 
+GUID_GEN=$(shell if [ \! -f $(1).uuid ]; then uuidgen > $(1).uuid; fi; cat $(1).uuid; )
+
 %.vcxproj : $(INL_VCXPROJ_FORCE_BUILD)
 	@$(MXS_TOOLS) create_vcxproj \
 	    -R "$(MXI_RELATIVE_ROOT)" \
 	    -T "$(MXI_MSVS_VCXPROJ_TEMPLATE)" \
 	    -F "$(MXI_MSVS_VCXPROJ_FILT_TEMPLATE)" \
 	    -D "VC_PROJ_NAME=$(*)" \
-	    -D "VC_GUID=$(shell if [ \! -f $(*).uuid ]; then uuidgen > $(*).uuid; fi; cat $(*).uuid; )" \
+	    -D "VC_GUID=$(call GUID_GEN,$(*))" \
+	    -D "VC_GUID_SOURCE=$(call GUID_GEN,$(*).source)" \
+	    -D "VC_GUID_HEADER=$(call GUID_GEN,$(*).header)" \
+	    -D "VC_GUID_RESOURCE=$(call GUID_GEN,$(*).resource)" \
+	    -D "VC_GUID_GENERATED=$(call GUID_GEN,$(*).generated)" \
 	    -D "VC_USE_ATL=$(IN_MSVSX_USE_ATL)" \
 	    -D "VC_USE_MFC=$(IN_MSVSX_USE_MFC)" \
 	    -D "VC_USEPRECOMPILEDHEADER=$(if $(IN_USEPRECOMPILEDHEADER),$(IN_USEPRECOMPILEDHEADER),NotUsing)" \

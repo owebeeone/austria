@@ -320,8 +320,11 @@ struct XFilterMapBuilder : public std::unary_function< at::XmlNodeList::const_re
 			{
 				auto extensions = l_filter_elt->GetElementsByTagName("Extensions");
 
+				if (extensions.size() == 0) {
+					return;
+				}
 				if (extensions.size() != 1) {
-					error_exit("filter file must contain only one Extensions element");
+					error_exit("filter file must contain no more than one Extensions element");
 				}
 
 				auto extensions_node = extensions.front();
@@ -392,6 +395,8 @@ std::shared_ptr< AddFileElementBase > processElement2008(const at::FilePath& i_r
 
 const char CL_COMPILE[] = "ClCompile";
 const char CL_INCLUDE[] = "ClInclude";
+const char MIDL_PROC[] = "Midl";
+const char RESOURCE_PROC[] = "ResourceCompile";
 const char NONE_PROC[] = "None";
 
 const std::unordered_map<std::string, std::string>& FILE_TYPE_TO_TAG_MAP =
@@ -405,7 +410,9 @@ const std::unordered_map<std::string, std::string>& FILE_TYPE_TO_TAG_MAP =
 		{ "hxx", CL_INCLUDE },
 		{ "hh", CL_INCLUDE },
         { "i", CL_INCLUDE },
-        { "inc", CL_INCLUDE }, });
+        { "inc", CL_INCLUDE },
+		{ "midl", MIDL_PROC },
+		{ "rc", RESOURCE_PROC }, });
 
 // Map from extension file to type.
 std::string findNodeType(const std::string& extension) {
@@ -480,7 +487,7 @@ struct AddFileElementVcxProj : AddFileElementBase
             const std::string& nodeType,
             const std::string& nodeTypeName,
             DocumentProcessor& processor) {
-        at::Ptr< at::XmlElement* > item_group = processor.findOrCreateNode(nodeTypeName);
+        at::Ptr< at::XmlElement* > item_group = processor.findOrCreateNode(nodeType);
         at::Ptr< at::XmlElement* > l_file_elt = processor.GetDocument()->CreateElement(nodeType);
         l_file_elt->SetAttribute("Include", m_relpath_str);
         item_group->AppendChild(l_file_elt);
@@ -808,6 +815,7 @@ int create_vcxproj_2008(MacroDefinitionMap& macro_defs) {
 	{
 		error_exit("failed to parse the filter template project file", e.what());
 	}
+	substitue_nodes(macro_defs, l_filter_document, "Project");
 
 	// Get a pointer to the root element, i.e. the VisualStudioProject.
 	at::PtrView< at::XmlElement* > l_rootFilterElement = l_filter_document->DocumentElement();
