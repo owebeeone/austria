@@ -54,7 +54,7 @@ typedef std::string String;
 #include <getopt.h>
 #endif
 
-#ifndef WIN32
+#if !defined(_WIN32) && !defined(_WIN64)
 #include <unistd.h>
 #endif
 

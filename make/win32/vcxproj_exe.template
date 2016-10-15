@@ -107,6 +107,7 @@
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
 	  <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <AdditionalIncludeDirectories>VC_DEVEL_INCLPATH;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <SuppressStartupBanner>false</SuppressStartupBanner>
     </ClCompile>
     <Link>
       <AdditionalDependencies>VC_MSVS_LIBS%(AdditionalDependencies)</AdditionalDependencies>
@@ -129,12 +130,13 @@
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
 	  <RuntimeTypeInfo>true</RuntimeTypeInfo>
-      <AdditionalIncludeDirectories>VC_DEVEL_INCLPATH;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>VC_DEVEL64_INCLPATH;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <SuppressStartupBanner>false</SuppressStartupBanner>
     </ClCompile>
     <Link>
       <AdditionalDependencies>VC_MSVS_LIBS%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)VC_PROJ_NAME.exe</OutputFile>
-      <AdditionalLibraryDirectories>VC_DEVEL_LIBPATH;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>VC_DEVEL64_LIBPATH;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)VC_PROJ_NAME.pdb</ProgramDatabaseFile>
       <SubSystem>Console</SubSystem>
@@ -154,6 +156,7 @@
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
 	  <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <AdditionalIncludeDirectories>VC_RELEASE_INCLPATH;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <SuppressStartupBanner>false</SuppressStartupBanner>
     </ClCompile>
     <Link>
       <AdditionalDependencies>VC_MSVS_LIBS%(AdditionalDependencies)</AdditionalDependencies>
@@ -162,9 +165,9 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)VC_PROJ_NAME.pdb</ProgramDatabaseFile>
       <SubSystem>Console</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
-      <TargetMachine>MachineX86</TargetMachine>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -179,18 +182,19 @@
 	  <MinimalRebuild>true</MinimalRebuild>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
 	  <RuntimeTypeInfo>true</RuntimeTypeInfo>
-      <AdditionalIncludeDirectories>VC_RELEASE_INCLPATH;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>VC_RELEASE64_INCLPATH;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <SuppressStartupBanner>false</SuppressStartupBanner>
     </ClCompile>
     <Link>
       <AdditionalDependencies>VC_MSVS_LIBS%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)VC_PROJ_NAME.exe</OutputFile>
-      <AdditionalLibraryDirectories>VC_RELEASE_LIBPATH;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>VC_RELEASE64_LIBPATH;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)VC_PROJ_NAME.pdb</ProgramDatabaseFile>
       <SubSystem>Console</SubSystem>
+      <TargetMachine>MachineX64</TargetMachine>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
-      <TargetMachine>MachineX86</TargetMachine>
     </Link>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

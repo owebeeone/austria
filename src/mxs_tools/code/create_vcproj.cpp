@@ -719,9 +719,13 @@ int create_vcproj(int argc, char** argv, bool force_vcxproj)
 	{
 		read_cache_info(cache_dir / "work.win32", root_dir, "VC_DEVEL_", macro_defs);
 		read_cache_info(cache_dir / "release.win32", root_dir, "VC_RELEASE_", macro_defs);
+		read_cache_info(cache_dir / "work.winx64", root_dir, "VC_DEVEL64_", macro_defs);
+		read_cache_info(cache_dir / "release.winx64", root_dir, "VC_RELEASE64_", macro_defs);
 	}
 	macro_defs["VC_DEVEL_BUILDDIR"] = "work.win32";
 	macro_defs["VC_RELEASE_BUILDDIR"] = "release.win32";
+	macro_defs["VC_DEVEL64_BUILDDIR"] = "work.winx64";
+	macro_defs["VC_RELEASE64_BUILDDIR"] = "release.winx64";
 	macro_defs["VC_USE_ATL"] = "2";
 	macro_defs["VC_USE_MFC"] = "0";
 	macro_defs["VC_USEPRECOMPILEDHEADER"] = "0";

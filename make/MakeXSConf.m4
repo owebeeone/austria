@@ -141,9 +141,14 @@ endif
 endif
 endif
 
+MXI_BUILDARCH=$(MXI_REALARCH)
+export MXI_BUILDARCH
+
 ifneq ($(findstring CYGWIN,$(BUILDM_UNAME_S)),)
 MXI_REALARCH=win32
 export MXI_REALARCH
+MXI_BUILDARCH=$(if $(ING_DEFAULT_MSVS_X64_BUILD),winx64,win32)
+export MXI_BUILDARCH
 endif
 
 endif #ifeq ($(BUILDM_UNAME_S),Darwin)
@@ -152,11 +157,11 @@ endif #ifeq ($(BUILD_UNAME_P),sparc)
 endif #ifeq ($(MXI_ARCH),)
 
 ifeq ($(MXI_ARCH),)
-MXI_ARCH=$(MXI_REALARCH)
+MXI_ARCH=$(MXI_BUILDARCH)
 endif
 
 # Special defines for yasql
-BUILDM_SUPPORTED_ARCHS=gx86_32 gx86_64 mipsl mipsb sspc win32 ppc sparc darwin
+BUILDM_SUPPORTED_ARCHS=gx86_32 gx86_64 mipsl mipsb sspc win32 winx64 ppc sparc darwin
 
 #
 # Pick the build architecture

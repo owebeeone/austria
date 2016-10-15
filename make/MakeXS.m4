@@ -614,6 +614,7 @@ MIN_BASE_OPTION_VARIABLE(MIDL_INCLUDE_PATH,`The default include path for midl in
 MIN_BASE_VARIABLE(MSVS_PROJ_DEFINES,`Additional vcxproj defines.')
 MIN_BASE_OPTION_VARIABLE(MSVS_ADDITIONAL_OPTIONS,`Additional options.')
 MIN_BASE_OPTION_VARIABLE(MSVS_LIBS,`Additional library files.')
+MIN_BASE_OPTION_VARIABLE(MSVS_X64_BUILD,`Perform a x64 bit build.')
 
 define(`doxygen_configs',`(`PROJECT_NAME',`PROJECT_NUMBER',`OUTPUT_DIRECTORY',`BIN_ABSPATH',`EXT_DOC_PATHS',`INPUT',`INCLUDE_PATH',`HAVE_DOT')')
 
@@ -625,6 +626,9 @@ MIN_BASE_OPTION_VARIABLE(DOX_BASE_CONFIG_SCRIPT,`This script takes creates a dox
 MIN_BASE_OPTION_VARIABLE(DOX_SUBDIR,`The subdirectory that is selected for doxygen scanning.')
 
 MIN_BASE_OPTION_VARIABLE(FILE_BROWSER,`The command line tool to launch a browser.')
+
+# Basic functions.
+# Returns 1 if parameters are equal, empty otherwise.
 
 IN4_APPLICATION_VARIABLES()
 #
@@ -647,6 +651,10 @@ M4X_IN_TARGS_DESC_D()dnl
 
 M4X_IN_VARS_DEFS_D()dnl
 #
+
+# Function for use in $(if) on string equality.
+IFEQ=$(if $(1:$2=),,1)
+
 
 #
 # all is the default target !
@@ -785,11 +793,13 @@ MXS_ALL_CFILES=$(wildcard *.c)
 #
 #
 
+ING_DEFAULT_MSVS_X64_BUILD=1
+MXI_MSVS_BUILD_TYPE=$(if $(MXS_MSVS_X64_BUILD),x64,Win32)
 MXS_MSDEV32_DSPFILE=$(wildcard *.dsp)
 MXS_MSDEV32_MODULE_NAME=$(basename $(MXS_MSDEV32_DSPFILE))
 ING_DEFAULT_MSDEV32_BUILD_OPTION="$(MXS_MSDEV32_MODULE_NAME) - $(MXS_MSDEV32_BUILD_TYPE)"
 ING_DEFAULT_MSDEV32_RESULT_EXTENSION=lib
-ING_DEFAULT_MSDEV32_BUILD_TYPE=$(if $(MXS_RELEASE_BUILD),Win32 Release,Win32 Debug)
+ING_DEFAULT_MSDEV32_BUILD_TYPE=$(if $(MXS_RELEASE_BUILD),$(MXI_MSVS_BUILD_TYPE) Release,$(MXI_MSVS_BUILD_TYPE) Debug)
 ING_DEFAULT_DEVENV_BUILD_TYPE=$(if $(MXS_RELEASE_BUILD),Release,Debug)
 ING_DEFAULT_MSVS_PROJ_FILE_SUFFIX=vcxproj
 ING_DEFAULT_MSVS_ADDITIONAL_OPTIONS=
@@ -805,6 +815,34 @@ ING_DEFAULT_MSDEV32_BUILD_COMMAND=\
 	$(MSDEV) $(MXS_MSDEV32_DSPFILE) /MAKE $(MXS_MSDEV32_BUILD_OPTION) $(MXS_MSDEV_ARG); \
 	if test \! -f $(MXS_MSDEV32_RESULT); then exit 1; fi
 
+# Returns x64 for winx64 or x86 for win32.
+MXF_MSCL_MACHINE_TYPE=$(if $(call IFEQ,$(1),winx64),x64,x86)
+MXI_MSCL_MACHINE_TYPE=$(call MXF_MSCL_MACHINE_TYPE,$(MXI_ARCH))
+
+# Returns 1 if the cl compiler is appropriate for the passed in arch (winx64 or win32).
+MXF_MSCL_IS_CORRECT=$(shell if cl /? 2>&1 | head --lines=1 | grep -q $(call MXF_MSCL_MACHINE_TYPE,$(1)); then echo 1; fi)
+
+# Function returns relative path the vcvars*.bat file for given arcj (winx64 or win32).
+MXF_MSVS_VCVARS=$(if $(call IFEQ,$(1),winx64),amd64\vcvars64,vcvars32)
+MXI_MSVS_VCVARS=$(call MXF_MSVS_VCVARS,$(MXI_ARCH))
+
+# Evals to VSINSTALLDIR or error if not set.
+MXI_VSINSTALLDIR=$(if $(VSINSTALLDIR),$(VSINSTALLDIR),$(error VSINSTALLDIR us not defined))
+
+# Fuction to determine path to vsvars*.bat for arch passed in first arg (winx64 or win32)
+MXF_VCVARS_PATH=$(MXI_VSINSTALLDIR)VC\bin\$(call MXF_MSVS_VCVARS, $1)
+MXI_VCVARS_PATH=$(call MXF_VCVARS_PATH,$(MXI_ARCH))
+
+# True if pre 2008 vcproj is used.
+MXI_IS_VCPROJ=$(call IFEQ,$(MXS_MSVS_PROJ_FILE_SUFFIX),vcproj)
+
+# The vcvars command for this arch.
+MXI_VCVARS_FIX_CMD_FOR_ARCH=$(if $(MXI_IS_VCPROJ),,$(call MXF_VCVARS_PATH,$(MXI_ARCH)))
+
+# If the arch is already correct, evals to empty, otherwise to vcvars command for this arch.
+MXI_VCVARS_FIX_CMD=$(if $(call MXF_MSCL_IS_CORRECT,$(MXI_ARCH)),,$(MXI_VCVARS_FIX_CMD_FOR_ARCH))
+
+
 #
 # Standard definitions for many useful commands.
 # 
@@ -812,12 +850,12 @@ IN4_APPLICATION_DEFINES()
 
 ifeq ($(MXI_ARCH),win32)
 ING_DEFAULT_FILE_BROWSER=explorer
-else
-ifeq ($(MXI_ARCH),gx86)
-ING_DEFAULT_FILE_BROWSER=konqueror
+else ifeq ($(MXI_ARCH),winx64)
+ING_DEFAULT_FILE_BROWSER=explorer
+else ifeq ($(MXI_ARCH),gx86)
+ING_DEFAULT_FILE_BROWSER=nautilus
 else
 ING_DEFAULT_FILE_BROWSER=mozilla
-endif
 endif
 
 MXS_ARCH_FILT_SUBMAKEDIRS=$(filter-out $(BUILDM_SUPPORTED_ARCHS),$(MXS_SUBMAKEDIRS))
@@ -1355,16 +1393,22 @@ ifneq ($(MXS_MSVS_PROJECT_NAME),)
 
 $(MXS_BUILDPREFIX)$(IN_OUTPUTFILE) : devenv_build
 
+
+MXI_VCXPROJ_BUILD_QUAL=$(if $(call IFEQ,$(MXI_ARCH),win32),^|Win32,^|x64)
+MXI_BUILD_TYPE_QUAL=$(if $(MXI_IS_VCPROJ),,$(MXI_VCXPROJ_BUILD_QUAL))
+
+
 .PHONY : devenv_build
 devenv_build : $(MXS_MSVS_PROJECT_NAME).$(MXS_MSVS_PROJ_FILE_SUFFIX)
 	if [ -f $(MXS_BUILDDIR)/BuildLog.htm ]; then \
 		mv -f $(MXS_BUILDDIR)/BuildLog.htm $(MXS_BUILDDIR)/BuildLogLast.htm ; \
 	fi
-	if cmd /c $(MXS_DEVENV_CMD) /useenv $< /build $(MXS_DEVENV_BUILD_TYPE); then \
-	   true; \
-        else \
-           if [ -f $(MXS_BUILDDIR)/BuildLog.htm ]; then \
-		tail -3 $(MXS_BUILDDIR)/BuildLog.htm | head -1 | iconv -f utf-16 -t utf-8 | grep " 0 error(s)" ; \
+	rm -f $(MXS_BUILDDIR)/build.log
+	-mkdir -p $(MXS_BUILDDIR)
+	echo '$(MXI_VCVARS_FIX_CMD) $(MXS_DEVENV_CMD) $< /build $(MXS_DEVENV_BUILD_TYPE)$(MXI_BUILD_TYPE_QUAL) /out $(MXS_BUILDDIR)/build.log' > $(MXS_BUILDDIR)/build.bat
+	if ! cmd /c $(MXS_BUILDDIR)\\build; then \
+           if [ -f $(MXS_BUILDDIR)/build.log ]; then \
+		tail -30 $(MXS_BUILDDIR)/build.log | grep " 0 error(s)" ; \
 	   else \
 		true; \
 	   fi \

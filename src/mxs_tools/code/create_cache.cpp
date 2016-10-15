@@ -106,12 +106,10 @@ static ost::CommandOptionNoArg help_opt(
     false, &command_option_list
     );
 
-#ifndef NDEBUG
 static ost::CommandOptionNoArg debug_opt(
     "debug", "d",  "Debug mode.",
     false, &command_option_list
     );
-#endif
 
 static ost::CommandOptionNoArg show_config_opt(
     "show-tool-config", "s",  "Show tool configuration and exit immediately.",
@@ -169,12 +167,10 @@ static void set_root_dir()
             error_exit( "invalid directory", root_dir.String() );
         }
     }
-#ifndef NDEBUG
     if ( debug_opt.numSet )
     {
         std::cerr << "Root Directory: " << root_dir << std::endl;
     }
-#endif
 }
 
 // ================================================================================================
@@ -230,6 +226,7 @@ static void set_lib_file_patterns()
         add_arg( lib_file_patterns, "gx86_32:*.a" );
         add_arg( lib_file_patterns, "gx86_64:*.a" );
         add_arg( lib_file_patterns, "win32:*.lib" );
+		add_arg( lib_file_patterns, "winx64:*.lib");
         add_arg( lib_file_patterns, "mipsl:*.a;mipsb:*.a" );
         add_arg( lib_file_patterns, "ppc:*.a;sspc:*.a" );
         add_arg( lib_file_patterns, "sparc:*.a" );
@@ -243,6 +240,34 @@ static void set_lib_file_patterns()
     {
         error_exit( "no library file name pattern specified" );
     }
+}
+
+// ================================================================================================
+// Equivalence Include Directory Patterns
+
+static NamePatternMap equiv_dir_patterns;
+
+static ost::CommandOptionArg equiv_dir_pattern_arg(
+	"equivalence-name-patterns", 0, "Include directory equivalence.",
+	false, &command_option_list
+);
+
+static ost::CommandOptionNoArg no_dflt_equiv_dir_pattern_opt(
+	"no-default-equivalence-name-patterns", 0, "No default include directory equivalence.",
+	false, &command_option_list
+);
+
+static void set_equiv_file_patterns()
+{
+	if (!no_dflt_equiv_dir_pattern_opt.numSet)
+	{
+		add_arg(equiv_dir_patterns, "win32:winx64");
+		add_arg(equiv_dir_patterns, "winx64:win32");
+	}
+	for (int i = 0; i < equiv_dir_pattern_arg.numValue; ++i)
+	{
+		add_arg(equiv_dir_patterns, equiv_dir_pattern_arg.values[i]);
+	}
 }
 
 // ================================================================================================
@@ -281,6 +306,7 @@ static void set_excl_dir_opts ()
         excl_dir_path_patterns.insert( "*/CVS" );
         excl_dir_path_patterns.insert( "*/RCS" );
         excl_dir_path_patterns.insert( "*/.svn" );
+		excl_dir_path_patterns.insert( "*/.git*");
         excl_dir_path_patterns.insert( "*ACE_wrappers/apps" );
         excl_dir_path_patterns.insert( "*ACE_wrappers/ASNMP" );
         excl_dir_path_patterns.insert( "*ACE_wrappers/PACE" );
@@ -352,7 +378,7 @@ static void set_architectures()
 {
     if ( ! no_dflt_arch_opt.numSet )
     {
-        add_arg( architectures, "gx86_32,gx86_64,win32,sparc,darwin" );
+        add_arg( architectures, "gx86_32,gx86_64,win32,winx64,sparc,darwin" );
         add_arg( architectures, "mipsl,mipsb,ppc,sspc" );
     }
     for ( int i = 0; i < build_arch_arg.numValue; ++i )
@@ -431,6 +457,12 @@ static void create_info_map()
             l_info.m_key = l_key;
             l_info.m_spec_dir_patterns.insert( ( at::FilePath( "*" ) / *l_arch_i ).String() );
             l_info.m_spec_dir_patterns.insert( ( at::FilePath( "*" ) / l_key ).String() );
+			auto equivs = equiv_dir_patterns.find(*l_arch_i);
+			if (equivs != equiv_dir_patterns.end()) {
+				for (auto value : equivs->second) {
+					l_info.m_spec_dir_patterns.insert( (at::FilePath("*") / value).String() );
+				}
+			}
             l_info.m_lib_name_patterns = lib_file_patterns[ *l_arch_i ];
         }
     }
@@ -653,12 +685,10 @@ static void scan_directory( const at::FilePath&    i_dirpath,
 
     if ( is_directory_excluded( i_dirpath ) )
     {
-#ifndef NDEBUG
         if ( debug_opt.numSet )
         {
             std::cerr << root_dir / i_dirpath << " excluded\n";
         }
-#endif
         return;
     }
 
@@ -680,12 +710,10 @@ static void scan_directory( const at::FilePath&    i_dirpath,
 
     if ( directory_has_cache( i_dirpath ) )
     {
-#ifndef NDEBUG
         if ( debug_opt.numSet )
         {
             std::cerr << "Found cache in " << root_dir / i_dirpath << std::endl;
         }
-#endif
         read_cache( i_dirpath, l_builds, l_excl_builds );
     }
 
@@ -693,12 +721,10 @@ static void scan_directory( const at::FilePath&    i_dirpath,
 
     if ( l_builds.empty() )
     {
-#ifndef NDEBUG
         if ( debug_opt.numSet )
         {
             std::cerr << root_dir / i_dirpath << " skipped\n";
         }
-#endif
         return;
     }
 
@@ -739,12 +765,11 @@ static void scan_directory( const at::FilePath&    i_dirpath,
         }
         while ( l_dir_iter.Next() );
     }
-#ifndef NDEBUG
+
     if ( debug_opt.numSet )
     {
         std::cerr << root_dir / i_dirpath << " scanned\n";
     }
-#endif
     // Finally scan the collected sub-drectories
 
     const FilePathVec::const_iterator l_dirs_end = l_dirs.end();
@@ -794,6 +819,7 @@ int create_cache( int argc, char** argv )
     set_root_dir();
     set_header_file_patterns();
     set_lib_file_patterns();
+	set_equiv_file_patterns();
     set_excl_dir_opts();
     set_build_types();
     set_architectures();
@@ -831,12 +857,10 @@ int create_cache( int argc, char** argv )
     // Generate the cache files
     create_cache( l_info_in );
 
-#ifndef NDEBUG
     if ( debug_opt.numSet )
     {
         std::cerr << std::endl << ContForm<BuildInfoPtrVec>( l_info_in, "\n" ) << std::endl;
     }
-#endif
 
     return 0;
 }

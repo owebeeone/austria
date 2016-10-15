@@ -1,0 +1,20 @@
+
+DIR_NAME=ActivePerl-5.24.0.2400-MSWin32-x64-300558
+ZIP_FILE=$(DIR_NAME).zip
+ZIP_URL=http://downloads.activestate.com/ActivePerl/releases/5.24.0.2400/$(ZIP_FILE)
+EXE_NAME=perl.exe
+
+IN_FILES_CLEAN=$(DIR_NAME) EXE_PATH
+IN_TARGETS_ALL=EXE_PATH
+
+
+$(ZIP_FILE) :
+	wget $(ZIP_URL)
+
+
+EXE_PATH: $(ZIP_FILE)
+	rm -rf $(DIR_NAME)
+	unzip -x $(ZIP_FILE)
+	dirname "$$(find $(DIR_NAME) -name $(EXE_NAME))" > EXE_PATH
+	if ! [ -e $$(cat EXE_PATH)/$(EXE_NAME) ]; then rm EXE_PATH; echo "$(EXE_NAME) not found"; exit 1; fi
+
