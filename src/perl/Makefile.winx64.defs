@@ -17,4 +17,9 @@ EXE_PATH: $(ZIP_FILE)
 	unzip -x $(ZIP_FILE)
 	dirname "$$(find $(DIR_NAME) -name $(EXE_NAME))" > EXE_PATH
 	if ! [ -e $$(cat EXE_PATH)/$(EXE_NAME) ]; then rm EXE_PATH; echo "$(EXE_NAME) not found"; exit 1; fi
+	touch $(DIR_NAME)/perl/lib/auto/DBI/mxs_excl_incl
+	touch $(DIR_NAME)/perl/lib/CORE/mxs_excl_incl
+	touch $(DIR_NAME)/perl/lib/CORE/arpa/mxs_excl_incl
+	touch $(DIR_NAME)/perl/lib/CORE/sys/mxs_excl_incl
+	touch $(DIR_NAME)/perl/lib/Encode/mxs_excl_incl
 

@@ -8,10 +8,10 @@
 #include "at_id_generator.h"
 #include "at_factory.h"
 
+#include "openssl/bio.h"
 #include "openssl/rsa.h"
 #include "openssl/engine.h"
 #include "openssl/rand.h"
-#include "openssl/bio.h"
 #include "openssl/pem.h"
 #include "openssl/err.h"
 
@@ -138,7 +138,7 @@ class BioMethodWrapper
 	{
         if (a == NULL) return(0);
         
-        delete ( (BioMethodWrapperContext *)a->ptr );
+        delete ( (BioMethodWrapperContext *) BIO_get_data(a) );
 
         return(1);
 	}
@@ -147,7 +147,7 @@ class BioMethodWrapper
     {
         if (out == NULL) return(0);
         
-        BioMethodWrapperContext * ctx=(BioMethodWrapperContext *)b->ptr;
+        BioMethodWrapperContext * ctx=(BioMethodWrapperContext *) BIO_get_data(b);
     
         if ( ctx == NULL ) return(0);
         
@@ -158,7 +158,7 @@ class BioMethodWrapper
     static int austria_write(BIO *b, const char *in, int inl)
     {    
         if ((in == NULL) || (inl <= 0)) return(0);
-        BioMethodWrapperContext * ctx=(BioMethodWrapperContext *)b->ptr;
+        BioMethodWrapperContext * ctx=(BioMethodWrapperContext *) BIO_get_data(b);
 
         if ( ctx == NULL ) return(0);
         
@@ -171,7 +171,7 @@ class BioMethodWrapper
     
     static long austria_ctrl( BIO *b, int cmd, long num, void * ptr )
     {
-        BioMethodWrapperContext * ctx = (BioMethodWrapperContext *)b->ptr;
+        BioMethodWrapperContext * ctx = (BioMethodWrapperContext *) BIO_get_data(b);
     
         if ( ctx == NULL ) return(0);
         
@@ -192,12 +192,12 @@ class BioMethodWrapper
             
             case BIO_CTRL_GET_CLOSE:
             {
-                return (long)b->shutdown;
+                return BIO_get_shutdown(b);
             }
 
             case BIO_CTRL_SET_CLOSE:
             {
-                b->shutdown=(int)num;
+				BIO_set_shutdown(b, num);
                 return 0;
             }
         
@@ -245,7 +245,7 @@ class BioMethodWrapper
     static int austria_gets(BIO *b, char *buf, int size)
 	{
     
-        BioMethodWrapperContext * ctx=(BioMethodWrapperContext *)b->ptr;
+        BioMethodWrapperContext * ctx=(BioMethodWrapperContext *) BIO_get_data(b);
         
         if ( ctx == NULL ) return(0);
 
@@ -277,11 +277,11 @@ class BioMethodWrapperImpl
 
     typedef typename w_traits::value_type   value_type;
 
-    static const BIO_METHOD s_methods_buffer;
+    static const BIO_METHOD & s_methods_buffer;
 
-    static BIO_METHOD * BIO_methods()
+    static const BIO_METHOD * BIO_methods()
     {
-        return const_cast<BIO_METHOD *>(&s_methods_buffer);
+        return &s_methods_buffer;
     }
 
     static int austria_new( BIO *bi )
@@ -289,10 +289,10 @@ class BioMethodWrapperImpl
         BioMethodWrapperContext * ctx = t_traits::NewBioMethodWrapperContext();
     
         if (ctx == NULL) return(0);
-    
-        bi->init=1;
-        bi->ptr=(char*)(ctx);
-        bi->flags=0;
+
+		BIO_set_init(bi, 1);
+		BIO_set_data(bi, ctx);
+		BIO_set_flags(bi, 0);
         return(1);
     }
 
@@ -328,21 +328,27 @@ class BioMethodWrapperImpl
 
 // ======== s_methods_buffer ==========================================
 
-template <typename w_traits>
-const BIO_METHOD BioMethodWrapperImpl<w_traits>::s_methods_buffer =
-{
-    (t_traits::s_bio_type|0x0200),
-    t_traits::s_bio_name,
-    BioMethodWrapperImpl<w_traits>::austria_write,
-    BioMethodWrapperImpl<w_traits>::austria_read,
-    BioMethodWrapperImpl<w_traits>::austria_puts,
-    BioMethodWrapperImpl<w_traits>::austria_gets,
-    BioMethodWrapperImpl<w_traits>::austria_ctrl,
-    BioMethodWrapperImpl<w_traits>::austria_new,
-    BioMethodWrapperImpl<w_traits>::austria_free,
-    BioMethodWrapperImpl<w_traits>::austria_callback_ctrl,
-};
+namespace {
 
+template <typename w_traits>
+const BIO_METHOD * createBioMethod(int bio_type, const char * bio_name) {
+	BIO_METHOD * bm = BIO_meth_new((bio_type | 0x0200), bio_name);
+	BIO_meth_set_write(bm, BioMethodWrapperImpl<w_traits>::austria_write);
+	BIO_meth_set_read(bm, BioMethodWrapperImpl<w_traits>::austria_read);
+	BIO_meth_set_puts(bm, BioMethodWrapperImpl<w_traits>::austria_puts);
+	BIO_meth_set_gets(bm, BioMethodWrapperImpl<w_traits>::austria_gets);
+	BIO_meth_set_ctrl(bm, BioMethodWrapperImpl<w_traits>::austria_ctrl);
+	BIO_meth_set_create(bm, BioMethodWrapperImpl<w_traits>::austria_new);
+	BIO_meth_set_destroy(bm, BioMethodWrapperImpl<w_traits>::austria_free);
+	BIO_meth_set_callback_ctrl(bm, BioMethodWrapperImpl<w_traits>::austria_callback_ctrl);
+	return bm;
+}
+
+} // anon namespace
+
+template <typename w_traits>
+const BIO_METHOD & BioMethodWrapperImpl<w_traits>::s_methods_buffer = 
+	* createBioMethod<w_traits>(t_traits::s_bio_type, t_traits::s_bio_name);
 
 
 // ======== BioMethodStdString ========================================
@@ -364,7 +370,7 @@ class BioMethodStdString
     {
     }
 
-    int  method_write( BIO *h, const char *buf,int num, BioMethodWrapperContext * o_context )
+    int  method_write( BIO *h, const char *buf, int num, BioMethodWrapperContext * o_context )
     {
         m_string.append( buf, buf + num );
         return num;
@@ -377,13 +383,15 @@ class BioMethodStdString
         int l_length = m_string.length();
         int l_left = l_length - o_context->m_readpos;
 
-        if ( l_left <= 0 )
+
+		if (l_left == 0)
+		{
+			return 0;
+		}
+        if ( l_left < 0 )
         {
-            if ( h->num )
-            {
-                BIO_set_retry_read(h);
-                return h->num;
-            }
+			BIO_set_retry_read(h);
+			return -1;
         }
 
         if ( l_left < size )
@@ -567,14 +575,16 @@ class BioMethodAtBuffer
         int l_length = l_breg.m_allocated;
         int l_left = l_length - o_context->m_readpos;
 
-        if ( l_left <= 0 )
-        {
-            if ( h->num )
-            {
-                BIO_set_retry_read(h);
-                return h->num;
-            }
-        }
+
+		if (l_left == 0)
+		{
+			return 0;
+		}
+		if (l_left < 0)
+		{
+			BIO_set_retry_read(h);
+			return -1;
+		}
 
         if ( l_left < size )
         {
@@ -798,14 +808,14 @@ class OsslCtxWrap
      * m_context is the POD context that has defined initializer
      * finalizers
      */
-    t_Context                                   m_context;
+    t_Context                           * const m_context;
 
     /**
      * OsslCtxWrap constructor
      *
      */
     OsslCtxWrap()
-      : m_context() // clears out the bits - may be overkill
+      : m_context(t_Traits::NewContext())
     {
         t_Traits::Initializer( m_context );
     }
@@ -813,6 +823,7 @@ class OsslCtxWrap
     ~OsslCtxWrap()
     {
         t_Traits::Finalizer( m_context );
+		t_Traits::DeleteContext(m_context);
     }
 
 
@@ -827,7 +838,6 @@ class OsslCtxWrap
     void ReInitialize()
     {
         t_Traits::Finalizer( m_context );
-        m_context = t_Context(); // clears out bits - may be overkill
         t_Traits::Initializer( m_context );
     }    
 
@@ -2029,9 +2039,9 @@ class OsslEVP_CIPHER_CTX
      * @return nothing
      */
 
-    static void Initializer( EVP_CIPHER_CTX & o_ctx )
+    static void Initializer( EVP_CIPHER_CTX * o_ctx )
     {
-        EVP_CIPHER_CTX_init( & o_ctx );
+        EVP_CIPHER_CTX_init( o_ctx );
     }
 
     // ======== Finalizer =============================================
@@ -2042,11 +2052,18 @@ class OsslEVP_CIPHER_CTX
      * @return nothing
      */
 
-    static void Finalizer( EVP_CIPHER_CTX & o_ctx )
+    static void Finalizer( EVP_CIPHER_CTX * o_ctx )
     {
-        EVP_CIPHER_CTX_cleanup( & o_ctx );
+        EVP_CIPHER_CTX_cleanup( o_ctx );
     }
-    
+
+	static t_Context * NewContext() {
+		return EVP_CIPHER_CTX_new();
+	}
+
+	static void DeleteContext(t_Context *o_ctx) {
+		EVP_CIPHER_CTX_free(o_ctx);
+	}
 };
 
 // ======== EVPEncDecFunctions ========================================
@@ -2140,7 +2157,8 @@ struct EVP_Context
     )
       : m_evp_cipher( i_evp_cipher )
     {
-        EVP_CipherInit_ex( & m_context, m_evp_cipher, 0, 0, 0, 1 );
+
+        EVP_CipherInit_ex( m_context, m_evp_cipher, 0, 0, 0, 1 );
     }
 
     // ======== ReInitialize ==========================================
@@ -2155,7 +2173,7 @@ struct EVP_Context
     void ReInitialize()
     {
         OsslCtxWrap<OsslEVP_CIPHER_CTX>::ReInitialize();
-        EVP_CipherInit_ex( & m_context, m_evp_cipher, 0, 0, 0, 1 );
+        EVP_CipherInit_ex( m_context, m_evp_cipher, 0, 0, 0, 1 );
     }    
 
 
@@ -2193,7 +2211,7 @@ struct EVP_Context
 
     int BlockSize()
     {
-        return m_evp_cipher->block_size;
+		return EVP_CIPHER_block_size( m_evp_cipher );
     }    
 
     /**
@@ -2406,7 +2424,7 @@ class Cipher_OsslEVP_Base
         m_ctx.ReInitialize();
         std::size_t l_length = m_key.length();
 
-        if ( ! EVP_CIPHER_CTX_set_key_length( & m_ctx.m_context, l_length ) )
+        if ( ! EVP_CIPHER_CTX_set_key_length( m_ctx.m_context, l_length ) )
         {
             AT_ThrowDerivBase(
                 at::Cipher_BadKey,
@@ -2528,7 +2546,7 @@ class Cipher_OsslEVP_Base
         
         std::size_t l_length = m_key.length();
 
-        if ( ! EVP_CIPHER_CTX_set_key_length( & m_ctx.m_context, l_length ) )
+        if ( ! EVP_CIPHER_CTX_set_key_length( m_ctx.m_context, l_length ) )
         {
             AT_ThrowDerivBase(
                 at::Cipher_BadKey,
@@ -2720,14 +2738,14 @@ class Cipher_OsslEVP_Base
         
         m_state = DataAdded;
         m_funcs->m_init_ex(
-            & m_ctx.m_context,
+            m_ctx.m_context,
             m_ctx.m_evp_cipher,
             0,
             (const unsigned char*) m_key.c_str(),
             (const unsigned char*) m_iv.c_str()
         );
 
-        EVP_CIPHER_CTX_set_padding( & m_ctx.m_context, 0 );
+        EVP_CIPHER_CTX_set_padding( m_ctx.m_context, 0 );
 
     }
 
@@ -2802,7 +2820,7 @@ class Cipher_OsslEVP_Base
                 int l_out_sz; // bytes written to output buffer goes here
         
                 int l_ret = m_funcs->m_final_ex(
-                    & m_ctx.m_context,
+                    m_ctx.m_context,
                     ( unsigned char * ) ( l_output.m_mem + l_output.m_allocated ),
                     & l_out_sz
                 );
@@ -2891,7 +2909,7 @@ class Cipher_OsslEVP_Base
         int l_out_sz; // bytes written to output buffer goes here
 
         int l_ret = m_funcs->m_update(
-            & m_ctx.m_context,
+            m_ctx.m_context,
             ( unsigned char * ) ( l_output.m_mem + l_output.m_allocated ),
             & l_out_sz,
             ( unsigned char * ) ( i_region.m_mem ),

@@ -179,7 +179,7 @@ public:
 #define AT_ATOMIC_H             "at_win32_atomic.h"
 #define AT_THREAD_H             "at_win32_thread.h"
 #define AT_THREAD_CCP_I         "at_win32_thread_cpp.i"
-#define AT_STACK_TRACE_CPP_I    "at_win32_stack_trace_cpp.i"
+#define AT_STACK_TRACE_CPP_I    "at_null_header.h"
 #define AT_FILE_H               "at_win32_file.h"
 #define AT_FILE_CPP_I           "at_win32_empty.i"
 #define AT_DIR_H                "at_win32_dir.h"

@@ -8,9 +8,6 @@ PERL_PATH=$(if $(PERL_PATH_A),$(PERL_PATH_A),$(error perl not found))
 PERL_PATH_WIN=$(shell cygpath -w -a "$(PERL_PATH)")
 
 
-OSSL_BUILD_SEL=
-OSSL_BUILD_OPT=do_win64a
-
 OSSL_CONFIG=$(if $(MXS_RELEASE_BUILD),VC-WIN64A,debug-VC-WIN64A)
 
 OSSL_BAT_VCVARS=$(abspath $(MXS_EX_EXTRACTS)/build_vcvars.bat)
@@ -51,3 +48,4 @@ PACKAGEBUILD_INSTALL= \
 	$(OSSL_MAKE_FIX) cmd /c '$(OSSL_BAT_VCVARS_WIN)' '$(OSSL_BAT_INSTALL_WIN)' && \
 	echo "file place holder for auto creation of include path" > $$INSTALLDIR/include/__place_holder__.h && \
 	touch $$INSTALLDIR/include/openssl/mxs_excl_incl
+

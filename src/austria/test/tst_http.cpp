@@ -11,6 +11,7 @@
 #include "at_net_helpers.h"
 
 #include <time.h>
+#include <algorithm>
 #include <list>
 
 using namespace at;

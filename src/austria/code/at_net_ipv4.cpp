@@ -15,9 +15,11 @@
 #include <cerrno>
 #include <cassert>
 
-#ifndef WIN32
+#if !defined(_WIN32) && !defined(_WIN64)
     #include <netdb.h>
     #include <netinet/in.h>
+#else
+#include <winsock2.h>
 #endif
 
 using namespace at;

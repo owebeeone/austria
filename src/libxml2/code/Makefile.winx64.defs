@@ -1,0 +1,63 @@
+
+IN_EX_TGZ_EXTRACT_CMD=tar --exclude result -xzf ../$^
+#IN_EX_VERS_STR=2.6.22
+MAKE_PROG=nmake
+
+#PACKAGEBUILD_CMD=\
+#	cd win32; \
+#	MAKEFLAGS= MAKELEVEL= MAKE_MODE= $(MAKE_PROG)
+#
+#PACKAGEBUILD_INSTALL=( \
+#	cd win32; \
+#	MAKEFLAGS= MAKELEVEL= MAKE_MODE= $(MAKE_PROG) install; \
+#	echo "file place holder for auto creation of include path" > ../../install/include/libxml2/__place_holder__.h; \
+#)
+
+LIBXML2_DEBUG_OPTION=$(if $(MXS_RELEASE_BUILD),debug=no cruntime=/MD,debug=yes cruntime=/MDd)
+
+#PACKAGECONFIGURE=( \
+#	cd win32; \
+#	echo -n "@SET INSTPATH=" > configure_tmp.bat; \
+#	cygpath -w $$PACKAGE_ROOT/install >>configure_tmp.bat; \
+#	echo "cscript configure.js iconv=no $(LIBXML2_DEBUG_OPTION) prefix=%INSTPATH%" >>configure_tmp.bat; \
+#	cmd /c configure_tmp.bat && \
+#	touch $$PACKAGE_ROOT/$(MXS_EX_MODULE_NAME)/mxs_excl_incl ; \
+#)
+
+LXML2_BAT_VCVARS=$(abspath $(MXS_EX_EXTRACTS)/build_vcvars.bat)
+LXML2_BAT_VCVARS_WIN=$(shell cygpath -w -a $(LXML2_BAT_VCVARS))
+LXML2_BAT_CONFIG=$(abspath $(MXS_EX_EXTRACTS)/build_config.bat)
+LXML2_BAT_CONFIG_WIN=$(shell cygpath -w -a $(LXML2_BAT_CONFIG))
+LXML2_BAT_BUILD=$(abspath $(MXS_EX_EXTRACTS)/build_build.bat)
+LXML2_BAT_BUILD_WIN=$(shell cygpath -w -a $(LXML2_BAT_BUILD))
+LXML2_BAT_INSTALL=$(abspath $(MXS_EX_EXTRACTS)/build_install.bat)
+LXML2_BAT_INSTALL_WIN=$(shell cygpath -w -a $(LXML2_BAT_INSTALL))
+
+LXML2_VCVARS=$(if $(MXI_VCVARS_FIX_CMD),"$(MXI_VCVARS_FIX_CMD)",echo vars OK)
+LXML2_SET_PATH='cd win32'
+LXML2_INSTALL_DIR=$(MXS_EX_EXTRACTS)/install
+LXML2_INSTALL_DIR_WIN=$(shell cygpath -w -a "$(LXML2_INSTALL_DIR)")
+
+LXML2_MAKE_FIX=MAKEFLAGS= MAKELEVEL= MAKE_MODE= 
+
+PACKAGECONFIGURE= \
+	echo '$(LXML2_VCVARS) && %1' > $(LXML2_BAT_VCVARS) && \
+	echo $(LXML2_SET_PATH) > $(LXML2_BAT_CONFIG)&& \
+	echo "cscript configure.js iconv=no $(LIBXML2_DEBUG_OPTION) prefix=$(shell cygpath -w -a $(MXS_BUILDDIR)/install)" >> $(LXML2_BAT_CONFIG) && \
+	echo $(LXML2_SET_PATH) > $(LXML2_BAT_BUILD) && \
+	echo nmake >> $(LXML2_BAT_BUILD) && \
+	echo $(LXML2_SET_PATH) > $(LXML2_BAT_INSTALL) && \
+	echo nmake install >> $(LXML2_BAT_INSTALL) && \
+	$(LXML2_MAKE_FIX) cmd /c '$(LXML2_BAT_VCVARS_WIN)' '$(LXML2_BAT_CONFIG_WIN)' && \
+	touch $$PACKAGE_ROOT/$(MXS_EX_MODULE_NAME)/mxs_excl_incl
+
+PACKAGEBUILD_CMD= \
+	$(LXML2_MAKE_FIX) cmd /c '$(LXML2_BAT_VCVARS_WIN)' '$(LXML2_BAT_BUILD_WIN)'
+
+PACKAGEBUILD_INSTALL= \
+	INSTALLDIR=$(abspath $(LXML2_INSTALL_DIR)) && \
+	if [ -d $$INSTALLDIR ]; then rm -rf $$INSTALLDIR; fi && \
+	mkdir -p $$INSTALLDIR ; \
+	$(LXML2_MAKE_FIX) cmd /c '$(LXML2_BAT_VCVARS_WIN)' '$(LXML2_BAT_INSTALL_WIN)' && \
+	echo "file place holder for auto creation of include path" > ../install/include/libxml2/__place_holder__.h;
+

@@ -18,12 +18,13 @@
 //
 // This implements the Windows stack trace
 
+#include "at_os.h"
 #include "at_stack_trace.h"
 #include "at_types.h"
 #include "at_lifetime_mt.h"
 #include "at_thread.h"
 
-#define _WIN32_WINNT 0x0501
+#define _WIN32_WINNT 0x0600
 #include <WTypes.h>
 #include <WinBase.h>
 
@@ -332,6 +333,34 @@ PtrDelegate<StackIterator *> StackTrace_Win32::Begin() const
  * @return A pointer to a new stack trace.
  */
 
+
+#if defined(_WIN64)
+
+PtrDelegate< StackTrace * > NewStackTrace()
+{
+	PVOID               l_addresses[1024];
+	USHORT				l_count;
+
+	l_count = CaptureStackBackTrace(
+		0u,
+		(unsigned) CountElements(l_addresses),
+		l_addresses,
+		nullptr
+	);
+	Ptr< StackTrace *> retval;
+	
+	if (sizeof(l_addresses[0]) == sizeof(DWORD64)) {
+		retval = new StackTrace_Win32((DWORD64 *) l_addresses, l_count);
+	} else {
+		std::vector<DWORD64> dw_addresses(
+			(unsigned long *) l_addresses,
+			(unsigned long *) (&l_addresses[l_count]));
+		retval = new StackTrace_Win32(&dw_addresses[0], l_count);
+	}
+	return retval;
+}
+
+#else
 static DWORD s_image_type = 
     ( sizeof( void * ) <= 4 ) ? IMAGE_FILE_MACHINE_I386 : IMAGE_FILE_MACHINE_AMD64;
 
@@ -354,13 +383,12 @@ PtrDelegate< StackTrace * > NewStackTrace()
 	
 	AT_Assert( l_result );
 
-	// The l_context.Eip value is bogus - grab it from the CPU.
+	// The l_context.Ebp value is bogus - grab it from the CPU.
 	int l_ebp;
 	__asm
 	{
 		mov l_ebp, ebp		; Get first argument
 	}
-
 	// 
 	l_stack_frame.AddrPC.Offset = l_context.Eip;
 	l_stack_frame.AddrPC.Mode = AddrModeFlat;
@@ -395,6 +423,8 @@ PtrDelegate< StackTrace * > NewStackTrace()
 	Ptr< StackTrace *> retval = new StackTrace_Win32( l_addresses + 1, l_frame_num -1 );
 	return retval;
 }
+#endif
+
 
 }; // namespace at
 

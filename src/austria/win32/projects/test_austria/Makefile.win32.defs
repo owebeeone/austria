@@ -2,7 +2,9 @@ IN_MSVS_BUILD_TYPE=CONSOLE
 IN_MSVS_PROJECT_NAME=test_austria
 IN_MSVS_TEST_PROJECT=TRUE
 
-IN_CXXLIBS=austria.lib wininet.lib ws2_32.lib DbgHelp.lib Rpcrt4.lib libxml2_a.lib libeay32.lib
+IN_MSVS_LIBS=austria.lib wininet.lib ws2_32.lib DbgHelp.lib Rpcrt4.lib libxml2_a.lib libeay32.lib ole32.lib User32.lib Advapi32.lib Gdi32.lib
+
+#IN_CXXLIBS=austria.lib wininet.lib ws2_32.lib DbgHelp.lib Rpcrt4.lib libxml2_a.lib libeay32.lib
 IN_OUTPUTFILE=test_austria.exe
 
 IN_MXS_TOOL_OVERRIDE=-D "VC_DEVEL_LIBRARIES=$(IN_CXXLIBS)" -D "VC_RELEASE_LIBRARIES=$(IN_CXXLIBS)"
