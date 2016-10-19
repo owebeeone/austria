@@ -1016,7 +1016,7 @@ AT_TestArea(Net, "Network Interface Tests");
 
     AT_RegisterTest(UDPBasic, Net);
 
-    AT_DefineTestLevel(TCPBasic, Net, "TCP Network Test",UnitTestTraits::TestSuccess,0)
+    AT_DefineTestLevel(TCPBasic, Net, "TCP Network Test",UnitTestTraits::TestSuccess, 0)
     {
         void Run()
         {
@@ -1127,7 +1127,7 @@ AT_TestArea(Net, "Network Interface Tests");
 
     AT_RegisterTest(TCPBasic, Net);
 
-    AT_DefineTestLevel(TCPFail, Net, "TCP test for things that should fail",UnitTestTraits::TestSuccess,0)
+    AT_DefineTestLevel(TCPFail, Net, "TCP test for things that should fail",UnitTestTraits::TestSuccess, 11)
     {
         void Run()
         {

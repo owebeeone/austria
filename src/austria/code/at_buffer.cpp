@@ -179,8 +179,8 @@ class Buffer_Basic
     ) {
         if ( i_new_size > m_region.m_max_available )
         {
-			i_new_size = NextChunkSize(i_new_size);
-            DoRealloc( i_new_size );
+			int i_new_chunk_size = NextChunkSize(i_new_size);
+            DoRealloc(i_new_chunk_size);
         }
 
         m_region.m_allocated = i_new_size;

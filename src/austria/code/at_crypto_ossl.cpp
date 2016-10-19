@@ -2745,7 +2745,7 @@ class Cipher_OsslEVP_Base
             (const unsigned char*) m_iv.c_str()
         );
 
-        EVP_CIPHER_CTX_set_padding( m_ctx.m_context, 0 );
+        EVP_CIPHER_CTX_set_padding( m_ctx.m_context, 1 );
 
     }
 

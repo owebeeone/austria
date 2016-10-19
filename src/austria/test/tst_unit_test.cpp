@@ -128,7 +128,10 @@ class TEST_DestructorFailFixture
 
 };
 
-AT_DefineTestExpect( DestructorFailTest, UnitTest, "This unit test should fail in the destructor", UnitTestTraits::TestDestructorFailure ),
+AT_DefineTestLevel( DestructorFailTest, UnitTest,
+	"This unit test should fail in the destructor",
+	UnitTestTraits::TestDestructorFailure,
+	11 ),
 	public TEST_DestructorFailFixture
 {
 	void Run()
