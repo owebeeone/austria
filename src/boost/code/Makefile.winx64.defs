@@ -1,0 +1,41 @@
+
+
+BSTB_BAT_VCVARS=$(abspath $(MXS_EX_EXTRACTS)/build_vcvars.bat)
+BSTB_BAT_VCVARS_WIN=$(shell cygpath -w -a $(BSTB_BAT_VCVARS))
+BSTB_BAT_CONFIG=$(abspath $(MXS_EX_EXTRACTS)/build_config.bat)
+BSTB_BAT_CONFIG_WIN=$(shell cygpath -w -a $(BSTB_BAT_CONFIG))
+BSTB_BAT_BUILD=$(abspath $(MXS_EX_EXTRACTS)/build_build.bat)
+BSTB_BAT_BUILD_WIN=$(shell cygpath -w -a $(BSTB_BAT_BUILD))
+BSTB_BAT_INSTALL=$(abspath $(MXS_EX_EXTRACTS)/build_install.bat)
+BSTB_BAT_INSTALL_WIN=$(shell cygpath -w -a $(BSTB_BAT_INSTALL))
+
+BSTB_VCVARS=$(MXI_VCVARS_FIX_CMD_FOR_ARCH)
+BSTB_SET_PATH=''
+BSTB_INSTALL_DIR=$(MXS_EX_EXTRACTS)/install
+BSTB_INSTALL_DIR_WIN=$(shell cygpath -w -a "$(BSTB_INSTALL_DIR)")
+
+BSTB_B2_PARAMS=--without-python
+
+PACKAGECONFIGURE= \
+        echo '"$(BSTB_VCVARS)" && %1' > $(BSTB_BAT_VCVARS) && \
+        echo $(BSTB_SET_PATH) > $(BSTB_BAT_CONFIG)&& \
+        echo ".\\bootstrap" >> $(BSTB_BAT_CONFIG) && \
+        echo $(BSTB_SET_PATH) > $(BSTB_BAT_BUILD) && \
+        echo ".\\b2 $(BSTB_B2_PARAMS)" >> $(BSTB_BAT_BUILD) && \
+        echo $(BSTB_SET_PATH) > $(BSTB_BAT_INSTALL) && \
+        echo ".\\b2 install $(BSTB_B2_PARAMS) --prefix=$(BSTB_INSTALL_DIR_WIN)" >> $(BSTB_BAT_INSTALL) && \
+        $(BSTB_MAKE_FIX) cmd /c '$(BSTB_BAT_VCVARS_WIN)' '$(BSTB_BAT_CONFIG_WIN)' && \
+        touch $$PACKAGE_ROOT/$(MXS_EX_MODULE_NAME)/mxs_excl_incl
+
+
+PACKAGEBUILD_CMD= \
+        $(BSTB_MAKE_FIX) cmd /c '$(BSTB_BAT_VCVARS_WIN)' '$(BSTB_BAT_BUILD_WIN)'
+
+
+PACKAGEBUILD_INSTALL= \
+        INSTALLDIR=$(abspath $(BSTB_INSTALL_DIR)) && \
+        if [ -d $$INSTALLDIR ]; then rm -rf $$INSTALLDIR; fi && \
+        mkdir -p $$INSTALLDIR ; \
+        $(BSTB_MAKE_FIX) cmd /c '$(BSTB_BAT_VCVARS_WIN)' '$(BSTB_BAT_INSTALL_WIN)' && \
+        echo "file place holder for auto creation of include path" > $$(echo ../install/include/*)/__place_holder__.h;
+

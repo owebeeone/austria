@@ -539,6 +539,8 @@ MIN_BASE_OPTION_VARIABLE(EX_TBZ2_NAME,`The full name of the distributed file for
 MIN_BASE_OPTION_VARIABLE(EX_TBZ2_EXTRACT_CMD,`The command to extract for a TBZ2 file default "bunzip2 < ../$^ | tar xf -"')
 MIN_BASE_OPTION_VARIABLE(EX_ZIP_NAME,`The full name of the distributed file for TBZ2 files - including the suffix e.g. libxml2-2.6.8.zip')
 MIN_BASE_OPTION_VARIABLE(EX_ZIP_EXTRACT_CMD,`The command to extract for a ZIP file default "unzip -x ../$^"')
+MIN_BASE_OPTION_VARIABLE(EX_7Z_NAME,`The full name of the distributed file for 7Z files - including the suffix e.g. libxml2-2.6.8.7z')
+MIN_BASE_OPTION_VARIABLE(EX_7Z_EXTRACT_CMD,`The command to extract for a 7Z file default "7z x ../$^"')
 MIN_BASE_OPTION_VARIABLE(EX_DIST_NAME,`The actual distribution name for the EXTRACT_METHOD  e.g. EXTRACT_METHOD=TGZ then DIST_NAME=libxml2-2.6.8.tar.tgz')
 MIN_BASE_OPTION_VARIABLE(EX_EXTRACTS,`Directory where to extract distribution - usually MXS_BUILDDIR')
 MIN_BASE_OPTION_VARIABLE(EX_EXTRACTS_BUILD_DIR,`Directory where to build inside extracted directory - usually EX_MODULE_NAME')
@@ -754,6 +756,8 @@ ING_DEFAULT_EX_TBZ2_NAME=$(MXS_EX_DISTRO_NAME).tar.bz2
 ING_DEFAULT_EX_TBZ2_EXTRACT_CMD=tar xjf ../$^
 ING_DEFAULT_EX_ZIP_NAME=$(MXS_EX_DISTRO_NAME).zip
 ING_DEFAULT_EX_ZIP_EXTRACT_CMD=unzip -x ../$^
+ING_DEFAULT_EX_7Z_NAME=$(MXS_EX_DISTRO_NAME).7z
+ING_DEFAULT_EX_7Z_EXTRACT_CMD=7z x ../$^
 ING_DEFAULT_EX_DIST_NAME=$(MXS_EX_$(MXS_EX_EXTRACT_METHOD)_NAME)
 ING_DEFAULT_EX_EXTRACTS=$(MXS_BUILDDIR)
 ING_DEFAULT_EX_EXTRACTS_BUILD_DIR=$(MXS_EX_MODULE_NAME)
@@ -1246,6 +1250,19 @@ $(MXS_EX_EXTRACT_PREFIX)_ZIP : $(MXS_EX_DIST_NAME)
 	touch $(@)
 
 #
+# Extract and configure using 7Z
+#
+$(MXS_EX_EXTRACT_PREFIX)_7Z : $(MXS_EX_DIST_NAME)
+	rm -rf $(MXS_BUILDDIR)
+	mkdir -p $(MXS_BUILDDIR)
+	( cd $(MXS_BUILDDIR); $(MXS_EX_7Z_EXTRACT_CMD) )
+	( \
+		$(MXS_EX_BUILD_START); \
+		$(PACKAGECONFIGURE); \
+	)
+	touch $(@)
+
+#
 # User can provide other extract methods by including
 # $(MXS_EX_EXTRACT_PREFIX)_USER_METHOD rule
 #
@@ -1390,7 +1407,7 @@ $(MXS_STATIC_RELOCATABLE_NAME) : $(MXS_LINKOBJS) $(MXS_OBJDIR_DEP)
 endif
 
 ifneq ($(MXS_MSVS_PROJECT_NAME),)
-
+INS_TARGETS_ALL=$(MXS_BUILDPREFIX)$(IN_OUTPUTFILE)
 $(MXS_BUILDPREFIX)$(IN_OUTPUTFILE) : devenv_build
 
 
@@ -1405,7 +1422,7 @@ devenv_build : $(MXS_MSVS_PROJECT_NAME).$(MXS_MSVS_PROJ_FILE_SUFFIX)
 	fi
 	rm -f $(MXS_BUILDDIR)/build.log
 	-mkdir -p $(MXS_BUILDDIR)
-	echo '$(MXI_VCVARS_FIX_CMD) $(MXS_DEVENV_CMD) $< /build $(MXS_DEVENV_BUILD_TYPE)$(MXI_BUILD_TYPE_QUAL) /out $(MXS_BUILDDIR)/build.log' > $(MXS_BUILDDIR)/build.bat
+	echo '"$(MXI_VCVARS_FIX_CMD)" && $(MXS_DEVENV_CMD) $< /build $(MXS_DEVENV_BUILD_TYPE)$(MXI_BUILD_TYPE_QUAL) /out $(MXS_BUILDDIR)/build.log' > $(MXS_BUILDDIR)/build.bat
 	if ! cmd /c $(MXS_BUILDDIR)\\build; then \
            if [ -f $(MXS_BUILDDIR)/build.log ]; then \
 		tail -30 $(MXS_BUILDDIR)/build.log | grep " 0 error(s)" ; \
