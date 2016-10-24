@@ -14,7 +14,8 @@ BSTB_SET_PATH=''
 BSTB_INSTALL_DIR=$(MXS_EX_EXTRACTS)/install
 BSTB_INSTALL_DIR_WIN=$(shell cygpath -w -a "$(BSTB_INSTALL_DIR)")
 BSTB_VARIANT=$(if $(MXS_RELEASE_BUILD),release,debug)
-BSTB_B2_PARAMS=--without-python variant=$(BSTB_VARIANT)
+BSTB_ADDRESS_MODEL=$(if $(call IFEQ,$(MXI_ARCH),winx64),address-model=64,address-model=32)
+BSTB_B2_PARAMS=--without-python variant=$(BSTB_VARIANT) $(BSTB_ADDRESS_MODEL)
 
 PACKAGECONFIGURE= \
         echo '"$(BSTB_VCVARS)" && %1' > $(BSTB_BAT_VCVARS) && \
