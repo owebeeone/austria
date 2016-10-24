@@ -13,8 +13,8 @@ BSTB_VCVARS=$(MXI_VCVARS_FIX_CMD_FOR_ARCH)
 BSTB_SET_PATH=''
 BSTB_INSTALL_DIR=$(MXS_EX_EXTRACTS)/install
 BSTB_INSTALL_DIR_WIN=$(shell cygpath -w -a "$(BSTB_INSTALL_DIR)")
-
-BSTB_B2_PARAMS=--without-python
+BSTB_VARIANT=$(if $(MXS_RELEASE_BUILD),release,debug)
+BSTB_B2_PARAMS=--without-python variant=$(BSTB_VARIANT)
 
 PACKAGECONFIGURE= \
         echo '"$(BSTB_VCVARS)" && %1' > $(BSTB_BAT_VCVARS) && \
