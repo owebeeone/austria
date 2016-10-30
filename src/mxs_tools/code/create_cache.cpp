@@ -179,12 +179,12 @@ static void set_root_dir()
 static PatternSet header_file_patterns;
 
 static ost::CommandOptionArg header_file_pattern_arg(
-    "header-name-patterns", 0, "Define hearder file name patterns.",
+    "header-name-patterns", 0, "Define header file name patterns.",
     false, &command_option_list
     );
 
 static ost::CommandOptionNoArg no_dflt_header_file_pattern_opt(
-    "no-default-header-name-patterns", 0, "No default hearder file name patterns.",
+    "no-default-header-name-patterns", 0, "No default header file name patterns.",
     false, &command_option_list
     );
 

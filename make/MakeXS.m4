@@ -1053,23 +1053,25 @@ make_all_cache_files : root_mxs_cache
 	echo "MXS_GEN_LIBFILES=$(MXS_GEN_LIBFILES_X)" > $(MXI_ROOT)/make/$(MXS_BUILDPREFIX)Libfiles.$$PID && \
     mv -f $(MXI_ROOT)/make/$(MXS_BUILDPREFIX)Libfiles.$$PID $(MXI_ROOT)/make/$(MXS_BUILDPREFIX)Libfiles
 
+MXI_TOOLS_CACHE_ARGS=create_cache --header-name-patterns *.hpp --cache 
+
 .PHONY: root_mxs_cache
 root_mxs_cache :
 	-while [ "$(BC)/bin/pwd$(BC)" \!= "/" -a \! -f ./make/MakeXS.m4 ]; do \
 	    if [ -d ./mxs_cache ]; then \
-	        /bin/rm -rf ./mxs_cache/$(MXS_BUILDDIR); \
-	        $(MXS_TOOLS) create_cache --cache $(MXS_BUILDDIR); \
+	       /bin/rm -rf ./mxs_cache/$(MXS_BUILDDIR); \
+	        $(MXS_TOOLS) $(MXI_TOOLS_CACHE_ARGS) $(MXS_BUILDDIR); \
 	    fi; \
 	    cd ..; \
 	done; \
 	if [ -f ./make/MakeXS.m4 ]; then \
 	    /bin/rm -rf ./mxs_cache/$(MXS_BUILDDIR); \
-	    $(MXS_TOOLS) create_cache --cache $(MXS_BUILDDIR); \
+	    $(MXS_TOOLS) $(MXI_TOOLS_CACHE_ARGS) $(MXS_BUILDDIR); \
 	fi
 
 mxs_cache/% :
 	/bin/rm -rf $@
-	$(MXS_TOOLS) create_cache --cache $*
+	$(MXS_TOOLS) $(MXI_TOOLS_CACHE_ARGS) $*
 
 ifneq ($(MXS_DO_SKIP_REBUILD_INCLUDE_DIRS),1)
 
