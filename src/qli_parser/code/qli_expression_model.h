@@ -154,7 +154,7 @@ public:
 
   virtual ExprType evaluate(ExprContext* context) override {
     ExprType v1 = e1.exprAst->evaluate(context);
-    ExprType v2 = e1.exprAst->evaluate(context);
+    ExprType v2 = e2.exprAst->evaluate(context);
     return func(v1, v2);
   }
 

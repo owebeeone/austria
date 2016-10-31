@@ -3,6 +3,7 @@
 #if !defined(__QLI_QLI_EXPRESSION_PARSER_H__)
 #define __QLI_QLI_EXPRESSION_PARSER_H__
 
+#include "qli_expression_constants.h"
 #include <qli_expression_model.h>
 
 #include <string>
@@ -11,15 +12,15 @@
 #include <boost/phoenix/function.hpp>
 #include <boost/spirit/include/phoenix_operator.hpp>
 #include <boost/spirit/include/phoenix_object.hpp>
+#include <boost/phoenix/bind/bind_member_function.hpp>
 
 namespace qli { namespace parser {
 // Expression parser.
 
 namespace lex = boost::spirit::lex;
 namespace qi = boost::spirit::qi;
+namespace phoenix = boost::phoenix;
 
-// White space state.
-const std::string WS("WS");
 
 template <typename Lexer>
 struct ExpressionTokens
@@ -28,8 +29,8 @@ public:
   void add_token_definitions(lex::lexer<Lexer>* lexer)
   {
     // define the tokens to match
-    identifier = "[a-zA-Z_@][a-zA-Z0-9_]*";
-    constant = "[0-9]*\\.?[0-9]+";
+    identifier = IDENTIFIER_REGEX;
+    constant = CONSTANTS_REGEX;
 
     // associate the tokens and the token set with the lexer
     lexer->self += lex::token_def<>('(') | ')' | '+' | '-' | '*' | '/' | '[' | ']';
@@ -37,8 +38,7 @@ public:
     lexer->self += identifier;
 
     // define the whitespace to ignore spaces, tabs, newlines
-    lexer->self(WS)
-      = lex::token_def<>("[ \\t\\n\\r]+");
+    lexer->self(WS) = lex::token_def<>(SPACE_REGEX);
   }
 
   // The following two tokens have an associated attribute type, 'identifier'
@@ -153,18 +153,40 @@ DEF_FUNC(reference<qli::SymbolLookupExpr>, p_reference)
 #undef DEF_FUNC
 
 
+
+template <typename Iterator, typename Lexer>
+struct GrammmerWrapper {
+
+  typedef qi::in_state_skipper<Lexer> skipper_type;
+
+  GrammmerWrapper(qi::rule<Iterator, skipper_type>& final_term)
+    : grammar(final_term)
+  {}
+
+  GrammmerWrapper(const GrammmerWrapper&) = delete;
+  GrammmerWrapper operator=(const GrammmerWrapper&) = delete;
+
+  qi::grammar<Iterator, skipper_type> grammar;
+};
+
+
 template <typename Iterator, typename Lexer>
 struct ExpressionGrammar
-  : qi::grammar<Iterator, qi::in_state_skipper<Lexer> >
 {
+  typedef typename GrammmerWrapper<Iterator, Lexer>::skipper_type skipper_type;
+
   template <typename TokenDef>
   ExpressionGrammar(TokenDef const& tok)
-    : ExpressionGrammar::base_type(program)
   {
-
     using boost::spirit::_val;
 
-    program = expression;
+    program = expression
+      [bind(
+        [this](const Expression& expr) {
+            this->emit_expr(expr); 
+        }, 
+        _1)
+      ];
 
     expression =
       term[_val = _1]
@@ -189,33 +211,56 @@ struct ExpressionGrammar
       | '+' >> factor		[_val = p_plus(_1)]
       ;
 
-//    qi::on_error<qi::fail>(
-//      program,
-//      std::cout
-//      << val("Error! Expecting ")
-//      << _4                               // what failed?
-//      << val(" here: \"")
-//      << boost::phoenix::construct<std::string>(_3, _2)   // iterators to error-pos, end
-//      << val("\"")
-//      << std::endl
-//      );
-//
-//#ifdef BOOST_SPIRIT_DEBUG
-//#define DBUG(rule) {rule.name(#rule); qi::debug(rule);}
-//    DBUG(factor);
-//    DBUG(term);
-//    DBUG(expression);
-//    DBUG(program);
-//#endif
   }
 
-  typedef qi::in_state_skipper<Lexer> skipper_type;
-  qi::rule<Iterator, skipper_type> program;
+  void emit_expr(const Expression& expr) const {
+    ExprContext context;
+    std::cout << expr.exprAst->evaluate(&context) << std::endl;
+  }
+  void emit_val(int i) const {
+    std::cout << i << std::endl;
+  }
 
-  // The expression is the only rule having a return value.
+  void (ExpressionGrammar::*emit_expr_func)(const Expression& expr) const;// = &emit_expr;
+
+  qi::rule<Iterator, skipper_type> program;
 
   qi::rule<Iterator, Expression(), skipper_type>  expression, factor, term;
 };
+
+
+template <typename Iterator, typename Lexer>
+struct QliCommandBuilderFactory {
+
+
+  QliCommandBuilderFactory(
+    lex::lexer<Lexer>* lexer, 
+    ExpressionGrammar<Iterator, Lexer>& expression_grammer)
+    : lexer(lexer), expression_grammer(expression_grammer)
+  {
+  }
+
+  lex::lexer<Lexer>* const lexer;
+  ExpressionGrammar<Iterator, Lexer>& expression_grammer;
+};
+
+template <typename Iterator, typename Lexer>
+struct QliCommandBuilder {
+  QliCommandBuilder(
+    lex::lexer<Lexer>* lexer,
+    ExpressionGrammar<Iterator, Lexer>& expression_grammer)
+    : lexer(lexer), expression_grammer(expression_grammer)
+  {
+  }
+
+  lex::lexer<Lexer>* const lexer;
+  ExpressionGrammar<Iterator, Lexer>& expression_grammer;
+};
+
+template <typename Iterator, typename Lexer>
+void buildCR(const QliCommandBuilder<Iterator, Lexer>& builder) {
+  builder.newCommand();
+}
 
 struct ParserRunner {
   // iterator type used to expose the underlying input stream
@@ -250,20 +295,34 @@ struct ParserRunner {
   typedef lexer_type::iterator_type iterator_type;
 
   // this is the type of the grammar to parse
-  typedef ExpressionGrammar<iterator_type, lexer::lexer_def> grammer;
+  typedef ExpressionGrammar<iterator_type, lexer::lexer_def> expr_grammer;
 
-  Expression parse(const std::string& str)
+  typedef GrammmerWrapper<iterator_type, lexer::lexer_def> grammer_wrapper;
+
+  // Define vars.
+  lexer tokens;
+  ExpressionTokens<lexer_type> expr_tokens;
+
+  expr_grammer calc;                  // Our parser definition.
+  grammer_wrapper wrapper;            // The actual parser.
+
+  ParserRunner()
+    : calc(expr_tokens), wrapper(calc.program)
+  {
+    expr_tokens.add_token_definitions(&tokens);
+  }
+
+  bool parse(const std::string& str)
   {
 
     // now we use the types defined above to create the lexer and grammar
     // object instances needed to invoke the parsing process
     //example5_tokens tokens;                         // Our lexer
-
-    lexer tokens;
-    ExpressionTokens<lexer_type> expr_tokens;
-    expr_tokens.add_token_definitions(&tokens);
-
-    grammer calc(expr_tokens);                  // Our parser
+   
+    //lexer tokens;
+    //ExpressionTokens<lexer_type> expr_tokens;
+    //expr_tokens.add_token_definitions(&tokens);
+    //grammer calc(expr_tokens);                  // Our parser
 
 
     // At this point we generate the iterator pair used to expose the
@@ -278,23 +337,9 @@ struct ParserRunner {
     // be explicitly wrapped inside a state directive, switching the lexer 
     // state for the duration of skipping whitespace.
 
-    bool r = qi::phrase_parse(iter, end, calc, qi::in_state(WS)[tokens.self]);
+    bool r = qi::phrase_parse(iter, end, wrapper.grammar, qi::in_state(WS)[tokens.self]);
 
-    if (r && iter == end)
-    {
-      std::cout << "-------------------------\n";
-      std::cout << "Parsing succeeded\n";
-      std::cout << "-------------------------\n";
-    }
-    else
-    {
-      std::cout << "-------------------------\n";
-      std::cout << "Parsing failed\n";
-      std::cout << "-------------------------\n";
-    }
-
-    std::cout << "Bye... :-) \n\n";
-    return 0;
+    return (r && iter == end);
   }
 };
 
