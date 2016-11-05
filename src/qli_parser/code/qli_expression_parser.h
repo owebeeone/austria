@@ -22,11 +22,11 @@ namespace qi = boost::spirit::qi;
 namespace phoenix = boost::phoenix;
 
 
-template <typename Lexer>
 struct ExpressionTokens
 {
 public:
-  void add_token_definitions(lex::lexer<Lexer>* lexer)
+  template <typename Lexer>
+  ExpressionTokens(Lexer* lexer)
   {
     // define the tokens to match
     identifier = IDENTIFIER_REGEX;
@@ -38,7 +38,7 @@ public:
     lexer->self += identifier;
 
     // define the whitespace to ignore spaces, tabs, newlines
-    lexer->self(WS) = lex::token_def<>(SPACE_REGEX);
+    lexer->self(WS.state()) = lex::token_def<>(SPACE_REGEX);
   }
 
   // The following two tokens have an associated attribute type, 'identifier'
@@ -132,7 +132,6 @@ struct ArgType<Ret(Cls::*)(P0&, P1&)> {
 template <typename T>
 typename ArgType<T> deduce_params(T member);
 
-
 #define DEF_FUNC(member, name) \
 boost::phoenix::function<accessor< \
 decltype(deduce_params(&Expression::member)), \
@@ -169,64 +168,70 @@ struct GrammmerWrapper {
   qi::grammar<Iterator, skipper_type> grammar;
 };
 
+template <typename I, typename L>
+struct ParserWrapper {
+  typedef I Iterator;
 
-template <typename Iterator, typename Lexer>
+  typedef L LexerType;
+  typedef typename LexerType::lexer_def Lexer;
+  typedef qi::in_state_skipper<Lexer> skipper_type;
+  typedef qi::rule<Iterator, skipper_type> RootRuleType;
+
+  ParserWrapper() {}
+  ParserWrapper(const ParserWrapper&) = delete;
+  ParserWrapper operator=(const ParserWrapper&) = delete;
+
+  void init() {
+    grammar = new  qi::grammar<Iterator, skipper_type>(root);
+  }
+
+  RootRuleType root;
+  LexerType lexer;
+  qi::grammar<Iterator, skipper_type>* grammar;
+};
+
+template <typename PW>
 struct ExpressionGrammar
 {
-  typedef typename GrammmerWrapper<Iterator, Lexer>::skipper_type skipper_type;
+
+  typedef typename PW::skipper_type skipper_type;
+  typedef typename PW::Iterator Iterator;
+  typedef typename PW::Lexer Lexer;
 
   template <typename TokenDef>
   ExpressionGrammar(TokenDef const& tok)
   {
     using boost::spirit::_val;
 
-    program = expression
-      [bind(
-        [this](const Expression& expr) {
-            this->emit_expr(expr); 
-        }, 
-        _1)
-      ];
-
     expression =
-      term[_val = _1]
+      term                [_val = _1]
       >> *(('+' >> term		[_val = p_add(_val, _1)])
-        | ('-' >> term	[_val = p_sub(_val, _1)])
+        | ('-' >> term    [_val = p_sub(_val, _1)])
         )
       ;
 
     term =
-      factor[_val = _1]
+      factor              [_val = _1]
       >> *(('*' >> factor	[_val = p_mul(_val, _1)])
         | ('/' >> factor	[_val = p_div(_val, _1)])
         )
       ;
 
     factor =
-      tok.constant			[_val = p_literal(_1)]
+      tok.constant			  [_val = p_literal(_1)]
       | (tok.identifier >> '[' >> expression >> ']')[_val = p_func(_1, _2)]
       | tok.identifier		[_val = p_reference(_1)]
       | ('(' >> expression >> ')')[_val = _1]
-      | '-' >> factor		[_val = p_minus(_1)]
-      | '+' >> factor		[_val = p_plus(_1)]
+      | '-' >> factor		  [_val = p_minus(_1)]
+      | '+' >> factor		  [_val = p_plus(_1)]
       ;
 
   }
 
-  void emit_expr(const Expression& expr) const {
-    ExprContext context;
-    std::cout << expr.exprAst->evaluate(&context) << std::endl;
-  }
-  void emit_val(int i) const {
-    std::cout << i << std::endl;
-  }
-
-  void (ExpressionGrammar::*emit_expr_func)(const Expression& expr) const;// = &emit_expr;
-
-  qi::rule<Iterator, skipper_type> program;
-
   qi::rule<Iterator, Expression(), skipper_type>  expression, factor, term;
 };
+
+
 
 } } // namespace qli namespace parser
 

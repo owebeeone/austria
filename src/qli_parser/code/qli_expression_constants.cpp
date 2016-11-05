@@ -10,8 +10,10 @@ const std::string& CONSTANTS_REGEX = *new std::string("([0-9]*\\.?[0-9]+)|([0-9]
 const std::string& SPACE_REGEX = *new std::string("[ \\t\\n\\r]+");
 
 // States.
-const std::string& WS = *new std::string("WS");
-const std::string& BOL = *new std::string("BOL");
-const std::string& INITIAL = *new std::string("INITIAL");
-
+#define DEFINE_STATE(name) const LexerState& name(*new LexerStateValue(#name));
+DEFINE_STATE(WS)
+DEFINE_STATE(COMMENT)
+DEFINE_STATE(BOL)
+DEFINE_STATE(MID_LINE)
+DEFINE_STATE(INITIAL)
 } } // namespace qli namespace parser

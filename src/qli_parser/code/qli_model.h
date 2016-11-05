@@ -147,11 +147,13 @@ public:
   virtual QliResult run(Visitor<Const>* visitor) const {
     return runQli(this, visitor);
   }
-
+  void add(const std::shared_ptr<Instruction>& instruction) {
+    instructions->push_back(instruction);
+  }
 private:
   template <typename P, typename V>
   static QliResult runQli(P qliProgram, V visitor) {
-    for (auto v : qliProgram->instructions) {
+    for (auto v : *(qliProgram->instructions)) {
       try {
         v->doVisit(visitor);
       } catch (const QliException& exception) {
@@ -160,7 +162,9 @@ private:
     }
     return QliResult();
   }
-  std::list<std::shared_ptr<Instruction>> instructions;
+
+  typedef std::list<std::shared_ptr<Instruction> > IListType;
+  std::shared_ptr<IListType> instructions{ new IListType() };
 };
 
 } // namespace qli
