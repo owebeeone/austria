@@ -20,6 +20,11 @@ namespace qli { namespace parser {
 namespace lex = boost::spirit::lex;
 namespace phoenix = boost::phoenix;
 
+using boost::spirit::_1;
+using boost::spirit::_2;
+using boost::spirit::_val;
+using boost::phoenix::val;
+
 struct MatchingType {
 
 };
@@ -89,7 +94,8 @@ struct TokenStates {
   void add_token_definition(Lexer& lexer) const
   {
     for (auto state : startStates) {
-      lexer.self(state.state(), endState.state()) += token;
+      auto& defFunc = lexer.self(state.state(), endState.state());
+      defFunc += token;
     }
   }
 
@@ -116,7 +122,7 @@ struct Constants {
   const std::vector<LexerState> COMMAND_START = { MID_LINE, BOL };
   const std::vector<LexerState> BOL_ONLY = { BOL };
 
-  TokenStates<std::string> MATCH_ALL{ "[^\n]*", { COMMENT } };
+  TokenStates<std::string> MATCH_ALL{ "[^\n]*", { COMMENT }, INITIAL};
 };
 
 Constants& KVals() {
@@ -133,6 +139,10 @@ struct Syntax {
 
   TokenStates<> startToken;
   const std::string name;
+
+  static std::string nameToRegex(const std::string& name) {
+    return std::string("(?i:") + name + ")";
+  }
 
 //  typedef decltype(startToken.token [
 //    lex::_state = startToken.endState.state()]) StartRuleResultType;
@@ -172,18 +182,18 @@ public:
   typedef qi::rule<Iterator, RuleValueType(), skipper_type> IRuleType;
 
   SyntaxSpec(
-    const std::string& prefix_regex,
+    const std::string& name,
       const std::vector<LexerState>& startStates = COMMAND_START,
       const LexerState endState = INITIAL)
-    : SyntaxParsertWrapper<P>(prefix_regex, prefix_regex, startStates, endState)
+    : SyntaxParsertWrapper<P>(nameToRegex(name), name, startStates, endState)
   {}
 
   SyntaxSpec(
       const std::string& prefix_regex, 
-      const std::string& alt_name,
+      const std::string& name,
       const std::vector<LexerState>& startStates = COMMAND_START,
       const LexerState endState = INITIAL)
-    : SyntaxParsertWrapper<P>(prefix_regex, alt_name, startStates, endState)
+    : SyntaxParsertWrapper<P>(prefix_regex, name, startStates, endState)
   {}
 
   virtual void initialize(P& parserWrapper, ExpressionGrammar<P>& eg) = 0;
@@ -201,7 +211,7 @@ public:
         )
     ];
 
-    parserWrapper.root |= commandRule;
+    parserWrapper.root = commandRule;
   }
 
   IRuleType iRule;
@@ -215,7 +225,7 @@ public:
   {}
 
   virtual void initialize(P& parserWrapper, ExpressionGrammar<P>& eg) override {
-    iRule = startToken.token >> KVals().MATCH_ALL.token [
+    iRule = startToken.token >> -(KVals().MATCH_ALL.token [
       bind(
         [&](InstructionWrapper<IType>& result, const std::string& value) {
           result->comment = value;
@@ -223,7 +233,7 @@ public:
         _val, 
         _1
       )
-    ];
+    ]);
   }
 
 };
@@ -449,7 +459,7 @@ struct TestProg1 {
 
   TestProg1(PW& parserWrapper, ExpressionGrammar<PW>& eg) {
 
-    parserWrapper.root |= eg.expression
+    parserWrapper.root = eg.expression
       [bind(
         [this](const Expression& expr) {
           this->emit_expr(expr);
@@ -548,7 +558,7 @@ struct ParserRunner {
 
   expr_grammer calc;                  // Our parser definition.
 
-  TestProg1<parser_wrapper> testProg;
+  TestProg2<parser_wrapper> testProg;
 
   ParserRunner()
     : expr_tokens(&(wrapper.lexer)), calc(expr_tokens), testProg(wrapper, calc)
@@ -572,9 +582,7 @@ struct ParserRunner {
     // tokenized input stream.
     std::string::const_iterator it = str.begin();
     const char* startState = testProg.startState().state();
-    startState = nullptr;
-    //iterator_type iter = wrapper.lexer.begin(it, str.end(), startState);
-    iterator_type iter = wrapper.lexer.begin(it, str.end());
+    iterator_type iter = wrapper.lexer.begin(it, str.end(), startState);
     iterator_type end = wrapper.lexer.end();
 
     // Note how we use the lexer defined above as the skip parser. It must

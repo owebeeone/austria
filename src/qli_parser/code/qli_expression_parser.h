@@ -13,6 +13,7 @@
 #include <boost/spirit/include/phoenix_operator.hpp>
 #include <boost/spirit/include/phoenix_object.hpp>
 #include <boost/phoenix/bind/bind_member_function.hpp>
+#include <boost/spirit/include/lex_lexertl.hpp>
 
 namespace qli { namespace parser {
 // Expression parser.
@@ -33,7 +34,7 @@ public:
     constant = CONSTANTS_REGEX;
 
     // associate the tokens and the token set with the lexer
-    lexer->self += lex::token_def<>('(') | ')' | '+' | '-' | '*' | '/' | '[' | ']';
+    lexer->self = lex::token_def<>('(') | ')' | '+' | '-' | '*' | '/' | '[' | ']';
     lexer->self += constant;
     lexer->self += identifier;
 
@@ -226,6 +227,9 @@ struct ExpressionGrammar
       | '+' >> factor		  [_val = p_plus(_1)]
       ;
 
+    BOOST_SPIRIT_DEBUG_NODE(expression);
+    BOOST_SPIRIT_DEBUG_NODE(term);
+    BOOST_SPIRIT_DEBUG_NODE(factor);
   }
 
   qi::rule<Iterator, Expression(), skipper_type>  expression, factor, term;

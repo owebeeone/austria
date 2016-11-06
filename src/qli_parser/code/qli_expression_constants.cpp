@@ -1,3 +1,4 @@
+#include "qli_debug_header.h"
 
 #include "qli_expression_constants.h"
 
