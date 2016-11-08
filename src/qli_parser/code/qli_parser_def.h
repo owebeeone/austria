@@ -3,6 +3,7 @@
 #if !defined(__QLI_QLI_PARSER_DEF_H__)
 #define __QLI_QLI_PARSER_DEF_H__
 
+
 #include "qli_model.h"
 
 #include <boost/config/warning_disable.hpp>
@@ -16,6 +17,10 @@
 #include <tuple>
 #include <vector>
 
+#include <assert.h>
+
+#pragma warning( disable : 4503 )
+
 namespace qli { namespace parser {
 namespace lex = boost::spirit::lex;
 namespace phoenix = boost::phoenix;
@@ -28,16 +33,7 @@ using boost::phoenix::val;
 struct MatchingType {
 
 };
-
-struct QliRuleBuilder {
-  virtual void prefixRegex(const std::string& prefix, bool atBolOnly) = 0;
-
-};
-
-struct QliRule {
-  virtual void build(QliRuleBuilder* bulder) = 0;
-
-};
+extern const MatchingType& MatchAllArg;
 
 
 template <typename Itype>
@@ -66,83 +62,160 @@ struct InstructionWrapper {
   std::shared_ptr<Itype> instructionPtr;
 };
 
-extern const MatchingType& MatchAllArg;
+template <typename P>
+struct TokenStatesInitializer {
+  virtual ~TokenStatesInitializer() {}
 
+  virtual void initialize(P& wrapper) = 0;
+};
 
+template <typename P>
+struct TokenStatesCollection {
 
-#if 1
+  void initializeAll(P& wrapper) {
+    for (auto item : collection) {
+      item->initialize(wrapper);
+    }
+  }
 
-template <typename Attribute = boost::spirit::unused_type>
-struct TokenStates {
+  void add(TokenStatesInitializer<P>* item) {
+    collection.push_back(item);
+  }
+
+  std::vector<TokenStatesInitializer<P>*> collection;
+};
+
+template <typename P, typename Attribute = boost::spirit::unused_type>
+class TokenStates : public TokenStatesInitializer<P> {
+public:
+  typedef typename P::Lexer Lexer;
+  typedef typename P::Iterator Iterator;
+  typedef typename P::skipper_type skipper_type;
+
+  typedef qi::rule<Iterator, Attribute(), skipper_type> RuleType;
+
   TokenStates(
+    TokenStatesCollection<P>& tsi,
     const std::string& regex, 
     const std::initializer_list<LexerState> startStates,
     const LexerState& endState = INITIAL)
-    : token(regex), startStates(startStates), endState(endState) {
-    definitiions().push_back(this);
+    : regex(regex), endState(endState) {
+    construct(startStates);
+    tsi.add(this);
   }  
   
   TokenStates(
+    TokenStatesCollection<P>& tsi,
     const std::string& regex,
     const std::vector<LexerState>& startStates,
     const LexerState& endState = INITIAL)
-    : token(regex), startStates(startStates), endState(endState) {
-    definitiions().push_back(this);
+    : regex(regex), endState(endState) {
+    construct(startStates);
+    tsi.add(this);
   }
 
-  template <typename Lexer>
-  void add_token_definition(Lexer& lexer) const
-  {
+  RuleType& rule() const {
+    return tokenRules.back()->rule;
+  }
+
+  virtual void initialize(P& wrapper) override {
+    for (auto tokenRule : tokenRules) {
+      // Note: MSVC has trouble without first taking a reference.
+      auto& lexer_state = wrapper.lexer.self(tokenRule->startState.state(), endState.state());
+      lexer_state += tokenRule->token;
+    }
+  }
+
+private:
+  void construct(const std::vector<LexerState>& startStates) {
+    assert(!startStates.empty());
+
+    std::shared_ptr<TokenRule> prev_token_rule;
     for (auto state : startStates) {
-      auto& defFunc = lexer.self(state.state(), endState.state());
-      defFunc += token;
+      std::shared_ptr<TokenRule> tokenRule{ new TokenRule(regex, state) };
+      tokenRules.push_back(tokenRule);
+
+      if (prev_token_rule) {
+        // Concatenate previous.
+        tokenRule->rule = prev_token_rule->rule | tokenRule->token;
+      } else {
+        tokenRule->rule = tokenRule->token;
+      }
+
+      prev_token_rule = tokenRule;
     }
   }
 
-  template <typename Lexer>
-  static void add_all_token_definitions(Lexer& lexer)
-  {
-    for (auto ts : definitiions()) {
-      ts->add_token_definition(lexer);
-    }
-  }
+  // Each token_def may only be associated with the lexer once.
+  // To accomplish the goal of multiple states, a concatenation of
+  // rules are made to associate all the token_defs with a single term.
+  struct TokenRule {
+    TokenRule(const std::string& regex, LexerState& startState)
+      : token(regex), startState(startState) {}
+    lex::token_def<Attribute> token;
+    LexerState startState;
+    RuleType rule;
+  };
 
-  static std::vector<const TokenStates*>& definitiions() {
-    static std::vector<const TokenStates*> states;
-    return states;
-  }
-
-  lex::token_def<Attribute> token;
-  std::vector<LexerState> startStates;
-  LexerState endState;
+  const std::string regex;
+  const LexerState endState;
+  std::vector<std::shared_ptr<TokenRule>> tokenRules;
 };
 
-struct Constants {
+template <typename P>
+struct SharedTerms {
 
-  const std::vector<LexerState> COMMAND_START = { MID_LINE, BOL };
-  const std::vector<LexerState> BOL_ONLY = { BOL };
+  SharedTerms(P& pw) {
+    tsc.initializeAll(pw);
+  }
 
-  TokenStates<std::string> MATCH_ALL{ "[^\n]*", { COMMENT }, INITIAL};
+  TokenStatesCollection<P> tsc;
+
+  // MATCH_ALL starts at the COMMENT state only.
+  TokenStates<P, std::string> MATCH_ALL{tsc, "[^\n]*", { COMMENT }, INITIAL};
+
 };
 
-Constants& KVals() {
-  static Constants constants;
-  return constants;
-}
 
+template <typename P>
 struct Syntax {
-  Syntax(const std::string& prefix_regex, 
-         const std::string& alt_name,
-         const std::vector<LexerState>& startStates,
-         const LexerState endState)
-    : startToken(prefix_regex, startStates, endState), name(alt_name) {}
 
-  TokenStates<> startToken;
-  const std::string name;
+  typedef P Wrapper;
+  typedef typename P::skipper_type skipper_type;
+  typedef typename P::Iterator Iterator;
+  typedef typename P::RootRuleType RootRuleType;
+  typedef typename P::Lexer Lexer;
+
+  struct InitParams {
+    P& parserWrapper;
+    ExpressionGrammar<P>& eg;
+    const SharedTerms<P>& terms;
+  };
+
+  struct ProgramInitParams {
+    InitParams initParams;
+    QliProgram& program;
+  };
+
+
+  Syntax(
+      const std::string& prefix_regex, 
+      const std::string& alt_name,
+      const std::vector<LexerState>& startStates,
+      const LexerState endState)
+    : startToken(tsc, prefix_regex, startStates, endState), name(alt_name) {}
+
+  virtual ~Syntax() {}
+
+  virtual void initializeProg(ProgramInitParams& pip) = 0;
 
   static std::string nameToRegex(const std::string& name) {
     return std::string("(?i:") + name + ")";
   }
+
+  TokenStatesCollection<P> tsc;
+  TokenStates<P> startToken;
+  const std::string name;
 
 //  typedef decltype(startToken.token [
 //    lex::_state = startToken.endState.state()]) StartRuleResultType;
@@ -153,12 +226,8 @@ struct Syntax {
 };
 
 template <typename P>
-class SyntaxParsertWrapper : public Syntax {
+class SyntaxParsertWrapper : public Syntax<P> {
 public:
-  typedef P Wrapper;
-  typedef typename P::skipper_type skipper_type;
-  typedef typename P::Iterator Iterator;
-  typedef typename P::RootRuleType RootRuleType;
 
   SyntaxParsertWrapper(const std::string& prefix_regex,
     const std::string& alt_name,
@@ -166,8 +235,6 @@ public:
     const LexerState endState)
     : Syntax(prefix_regex, name, startStates, endState) {}
 
-  virtual void initialize(
-    P& parserWrapper, ExpressionGrammar<P>& eg, QliProgram& program) = 0;
 
   RootRuleType commandRule;
 };
@@ -196,22 +263,23 @@ public:
     : SyntaxParsertWrapper<P>(prefix_regex, name, startStates, endState)
   {}
 
-  virtual void initialize(P& parserWrapper, ExpressionGrammar<P>& eg) = 0;
+  virtual void initialize(InitParams& ip) = 0;
 
-  virtual void initialize(
-    P& parserWrapper, ExpressionGrammar<P>& eg, QliProgram& program) override {
-    initialize(parserWrapper, eg);
+  virtual void initializeProg(ProgramInitParams& pip) override {
+    tsc.initializeAll(pip.initParams.parserWrapper);
+    initialize(pip.initParams);
     // This rule extracts the instruction and adds it to the program.
+    QliProgram& program = pip.program;
     commandRule = iRule [
         bind(
-          [&program](RuleValueType& value) {
-            program.add(value.instructionPtr);
-          }, 
-          _1
+            [&program](RuleValueType& value) {
+              program.add(value.instructionPtr);
+            }, 
+            _1
         )
     ];
 
-    parserWrapper.root = commandRule;
+    pip.initParams.parserWrapper.root = commandRule;
   }
 
   IRuleType iRule;
@@ -221,11 +289,11 @@ template <typename P>
 class RemCommentSyntax : public SyntaxSpec<RemComment, P> {
 public:
   RemCommentSyntax()
-    : BaseType("REM", KVals().BOL_ONLY, COMMENT)
+    : BaseType("REM", { BOL }, COMMENT)
   {}
 
-  virtual void initialize(P& parserWrapper, ExpressionGrammar<P>& eg) override {
-    iRule = startToken.token >> -(KVals().MATCH_ALL.token [
+  virtual void initialize(InitParams& ip) override {
+    iRule = startToken.rule() >> -(ip.terms.MATCH_ALL.rule() [
       bind(
         [&](InstructionWrapper<IType>& result, const std::string& value) {
           result->comment = value;
@@ -354,49 +422,6 @@ public:
 };
 
 
-template <typename T>
-struct CommandImpl : public T {
-
-};
-/*
-struct LexSpecBase {
-  LexSpecBase(const SyntaxSpec<>& command) : command(command) {}
-
-  const SyntaxSpec<>& command;
-};
-
-template <typename T>
-struct LexSpec : LexSpecBase  {
-  LexSpec() : LexSpecBase(* new CommandImpl<T>() ) {}
-};
-
-inline std::vector<LexSpecBase> getCommands() {
-  static std::vector<LexSpecBase> commands = {
-    LexSpec<RemComment>(),
-    LexSpec<Circle>(),
-    LexSpec<VectorPosition>(),
-    LexSpec<QuoteComment>(),
-    LexSpec<NeedleOn>(),
-    LexSpec<NeedleOff>(),
-    LexSpec<NoOperation>(),
-    LexSpec<Label>(),
-    LexSpec<ClearSequence>(),
-    LexSpec<VectorMotion>(),
-    LexSpec<VectorSequenceEnd>(),
-    LexSpec<Begin>(),
-    LexSpec<AfterMove>(),
-    LexSpec<End>(),
-    LexSpec<WW>(),
-    LexSpec<AN>(),
-    LexSpec<AssignVariable>(),
-    LexSpec<EmptyLine>(),
-    LexSpec<UnicodeBom>()
-  };
-
-  return commands;
-}
-
-*/
 using COMMANDS = std::tuple<
   Circle,
   VectorPosition,
@@ -417,42 +442,6 @@ using COMMANDS = std::tuple<
   AssignVariable,
   EmptyLine,
   UnicodeBom>;
-
-//
-//template <typename Iterator, typename Lexer, typename ItypeType>
-//struct QliCommandBuilder {
-//  typedef typename GrammmerWrapper<Iterator, Lexer>::skipper_type skipper_type;
-//
-//  QliCommandBuilder(
-//    lex::lexer<Lexer>* lexer,
-//    ExpressionGrammar<Iterator, Lexer>& expression_grammer)
-//    : lexer(lexer), expression_grammer(expression_grammer)
-//  {
-//
-//  }
-//
-//  typedef InstructionWrapper<ItypeType> RuleValueType;
-//
-//  qi::rule<Iterator, RuleValueType(), skipper_type>  command;
-//  lex::lexer<Lexer>* const lexer;
-//  ExpressionGrammar<Iterator, Lexer>& expression_grammer;
-//};
-//
-//template <typename Iterator, typename Lexer>
-//struct QliProgramBuilder {
-//
-//  QliProgramBuilder(
-//    lex::lexer<Lexer>* lexer,
-//    ExpressionGrammar<Iterator, Lexer>& expression_grammer)
-//    : lexer(lexer), expression_grammer(expression_grammer)
-//  {
-//  }
-//
-//  lex::lexer<Lexer>* const lexer;
-//  ExpressionGrammar<Iterator, Lexer>& expression_grammer;
-//};
-
-#endif
 
 template <typename PW>
 struct TestProg1 {
@@ -478,39 +467,23 @@ struct TestProg1 {
   }
 };
 
-template<class F, class...Ts, std::size_t...Is>
-void for_each_in_tuple(std::tuple<Ts...> & tuple, F func, std::index_sequence<Is...>) {
-  using expander = int[];
-  (void)expander {
-    0, ((void)func(std::get<Is>(tuple)), 0)...
-  };
-}
-
-template<class F, class...Ts>
-void for_each_in_tuple(std::tuple<Ts...> & tuple, F func) {
-  for_each_in_tuple(tuple, func, std::make_index_sequence<sizeof...(Ts)>());
-}
-
 template <typename PW>
 struct TestProg2 {
 
-  TestProg2(PW& pw, ExpressionGrammar<PW>& eg) {
-    KVals();
-    // Initialize all token states with the lexer.
-    TokenStates<>::add_all_token_definitions(pw.lexer);
-    TokenStates<std::string>::add_all_token_definitions(pw.lexer);
+  TestProg2(PW& pw, ExpressionGrammar<PW>& eg) : sharedTerms(pw) {
 
-    for_each_in_tuple(allSyntax, [&](SyntaxParsertWrapper<PW>& item) {
-      item.initialize(pw, eg, qliProg);
-    });
+    Syntax<PW>::ProgramInitParams params{ {pw, eg, sharedTerms}, qliProg };
+
+    remComment.initializeProg(params);
   }
 
   LexerState startState() {
     return BOL;
   }
 
-  std::tuple<RemCommentSyntax<PW>> allSyntax;
   QliProgram qliProg;
+  SharedTerms<PW> sharedTerms;
+  RemCommentSyntax<PW> remComment;
 };
 
 struct ParserRunner {
