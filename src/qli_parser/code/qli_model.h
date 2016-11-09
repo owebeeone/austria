@@ -108,7 +108,8 @@ public:
   Expression radius;
   Expression start_angle;
   Expression angle_range;
-  Expression speed;
+  Expression start_speed;
+  Expression o;
 };
 
 class VectorPosition : public Instruction { public: VISITOR_FUNCS };

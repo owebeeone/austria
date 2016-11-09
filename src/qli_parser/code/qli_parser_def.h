@@ -35,7 +35,6 @@ struct MatchingType {
 };
 extern const MatchingType& MatchAllArg;
 
-
 template <typename Itype>
 struct InstructionWrapper {
   typedef InstructionWrapper value_type;
@@ -164,6 +163,7 @@ private:
 
 template <typename P>
 struct SharedTerms {
+  typedef typename P::RootRuleType RootRuleType;
 
   SharedTerms(P& pw) {
     tsc.initializeAll(pw);
@@ -173,7 +173,7 @@ struct SharedTerms {
 
   // MATCH_ALL starts at the COMMENT state only.
   TokenStates<P, std::string> MATCH_ALL{tsc, "[^\n]*", { COMMENT }, INITIAL};
-
+  TokenStates<P, std::string> SEMI{ tsc, ";", { COMMENT, BOL, MID_LINE, INITIAL }, MID_LINE };
 };
 
 
@@ -278,8 +278,24 @@ public:
             _1
         )
     ];
+  }
 
-    pip.initParams.parserWrapper.root = commandRule;
+  // Helper method for creating lambdas for filling in fields.
+  template <typename S, typename R>
+  inline auto field_lambda(R IType::* memberPtr) {
+    return [memberPtr](InstructionWrapper<IType>& result, const S& value) {
+      result->*memberPtr = value;
+    };
+  }
+
+  // Create a phoenix lambda for filling in fields.
+  template <typename S, typename R>
+  inline auto field_fill(R IType::* memberPtr) {
+    return bind(
+      field_lambda<S>(memberPtr),
+      _val,
+      _1
+    );
   }
 
   IRuleType iRule;
@@ -294,16 +310,47 @@ public:
 
   virtual void initialize(InitParams& ip) override {
     iRule = startToken.rule() >> -(ip.terms.MATCH_ALL.rule() [
-      bind(
-        [&](InstructionWrapper<IType>& result, const std::string& value) {
-          result->comment = value;
-        },
-        _val, 
-        _1
-      )
+      field_fill<std::string>(&IType::comment)
     ]);
   }
 
+};
+
+
+template <typename P>
+class CircleSyntax : public SyntaxSpec<Circle, P> {
+public:
+
+  CircleSyntax()
+    : BaseType("CR", { BOL, MID_LINE }, INITIAL)
+  {}
+
+  virtual void initialize(InitParams& ip) override {
+    iRule = startToken.rule() 
+      >> ip.eg.expression[
+        field_fill<Expression>(&IType::radius)
+      ]
+      >> ',' >> ip.eg.expression[
+        field_fill<Expression>(&IType::start_angle)
+      ]
+      >> ',' >> ip.eg.expression[
+        field_fill<Expression>(&IType::angle_range)
+      ] 
+      >> -(
+        '<' >> ip.eg.expression[
+          field_fill<Expression>(&IType::start_speed)
+        ]
+        >> -(
+          '>' >> ip.eg.expression[
+            field_fill<Expression>(&IType::o)
+          ]
+          )
+      );
+  }
+
+  //const Syntax& SYNTAX{ "CR", NumberArg('radius'), CommaNumberArg('start_angle'),
+  //CommaNumberArg('angle_range'), OptionalLtArg('speed'),
+  //OptionalGtArg('o') };
 };
 
 template <typename P>
@@ -348,13 +395,13 @@ public:
   //const Syntax& SYNTAX{ "VM", AxiiArg('axes') };
 };
 
-template <typename P>
-class CircleSyntax : public SyntaxSpec<Circle, P> {
-public:
-  //const Syntax& SYNTAX{ "CR", NumberArg('radius'), CommaNumberArg('start_angle'),
-  //CommaNumberArg('angle_range'), OptionalLtArg('speed'),
-  //OptionalGtArg('o') };
-};
+//template <typename P>
+//class CircleSyntax : public SyntaxSpec<Circle, P> {
+//public:
+//  //const Syntax& SYNTAX{ "CR", NumberArg('radius'), CommaNumberArg('start_angle'),
+//  //CommaNumberArg('angle_range'), OptionalLtArg('speed'),
+//  //OptionalGtArg('o') };
+//};
 
 template <typename P>
 class VectorPositionSyntax : public SyntaxSpec<VectorPosition, P> {
@@ -475,6 +522,12 @@ struct TestProg2 {
     Syntax<PW>::ProgramInitParams params{ {pw, eg, sharedTerms}, qliProg };
 
     remComment.initializeProg(params);
+    circle.initializeProg(params);
+
+    combo = remComment.commandRule | circle.commandRule;
+
+    params.initParams.parserWrapper.root =
+      -(combo >> *(sharedTerms.SEMI.rule() >> combo)) >> -sharedTerms.SEMI.rule();
   }
 
   LexerState startState() {
@@ -484,6 +537,8 @@ struct TestProg2 {
   QliProgram qliProg;
   SharedTerms<PW> sharedTerms;
   RemCommentSyntax<PW> remComment;
+  CircleSyntax<PW> circle;
+  typename PW::RootRuleType combo;
 };
 
 struct ParserRunner {

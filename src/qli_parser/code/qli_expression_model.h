@@ -49,14 +49,32 @@ public:
 private:
   void initialize() {
     variables.insert({ "SX", 1.0 });
-    variables["SY"] = 1.0;
-    variables["SZ"] = 1.0;
-    variables["SR"] = 0.0;
+    variables.insert({ "SY", 1.0 });
+    variables.insert({ "SZ", 1.0 });
+    variables.insert({ "SR", 0.0 });
 
-    UnaryFunc roudFunc = [](ExprType value) {
+    UnaryFunc roundFunc = [](ExprType value) {
       return std::round(value);
     };
-    unary_functions.insert({ "@RND", roudFunc });
+    unary_functions.insert({ "@RND", roundFunc });
+
+    UnaryFunc absFunc = [](ExprType value) {
+      return std::abs(value);
+    };
+    unary_functions.insert({ "@ABS", absFunc });
+
+    UnaryFunc intFunc = [](ExprType value) {
+      double intpart;
+      std::modf(value, &intpart);
+      return intpart;
+    };
+    unary_functions.insert({ "@INT", intFunc });
+
+    UnaryFunc fracFunc = [](ExprType value) {
+      double intpart;
+      return std::modf(value, &intpart);
+    };
+    unary_functions.insert({ "@FRAC", fracFunc });
   }
 
   std::vector<std::tuple<SourceLocation, EvalError, const std::string> > errors;
@@ -234,7 +252,7 @@ public:
   MinusUnaryExpr(const Expression& e1)
     : UnaryExpr(
       e1,
-      [](ExprType v1) {return -v1; }) {}
+      [](ExprType v1) { return -v1; }) {}
 };
 
 class PlusUnaryExpr : public UnaryExpr {
@@ -242,7 +260,7 @@ public:
   PlusUnaryExpr(const Expression& e1)
     : UnaryExpr(
       e1,
-      [](ExprType v1) {return +v1; }) {}
+      [](ExprType v1) { return +v1; }) {}
 };
 
 class SymbolLookupExpr : public ExprAst {

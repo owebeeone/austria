@@ -34,7 +34,8 @@ public:
     constant = CONSTANTS_REGEX;
 
     // associate the tokens and the token set with the lexer
-    lexer->self = lex::token_def<>('(') | ')' | '+' | '-' | '*' | '/' | '[' | ']';
+    lexer->self = lex::token_def<>('(') 
+        | ')' | '+' | '-' | '*' | '/' | '[' | ']' | ',' | '<' | '>';
     lexer->self += constant;
     lexer->self += identifier;
 
