@@ -62,14 +62,14 @@ struct InstructionWrapper {
 };
 
 template <typename P>
-struct TokenStatesInitializer {
-  virtual ~TokenStatesInitializer() {}
+struct Initializable {
+  virtual ~Initializable() {}
 
-  virtual void initialize(P& wrapper) = 0;
+  virtual void initialize(P& p) = 0;
 };
 
 template <typename P>
-struct TokenStatesCollection {
+struct InitializableCollection {
 
   void initializeAll(P& wrapper) {
     for (auto item : collection) {
@@ -77,15 +77,15 @@ struct TokenStatesCollection {
     }
   }
 
-  void add(TokenStatesInitializer<P>* item) {
+  void add(Initializable<P>* item) {
     collection.push_back(item);
   }
 
-  std::vector<TokenStatesInitializer<P>*> collection;
+  std::vector<Initializable<P>*> collection;
 };
 
 template <typename P, typename Attribute = boost::spirit::unused_type>
-class TokenStates : public TokenStatesInitializer<P> {
+class TokenStates : public Initializable<P> {
 public:
   typedef typename P::Lexer Lexer;
   typedef typename P::Iterator Iterator;
@@ -94,7 +94,7 @@ public:
   typedef qi::rule<Iterator, Attribute(), skipper_type> RuleType;
 
   TokenStates(
-    TokenStatesCollection<P>& tsi,
+    InitializableCollection<P>& tsi,
     const std::string& regex, 
     const std::initializer_list<LexerState> startStates,
     const LexerState& endState = INITIAL)
@@ -104,7 +104,7 @@ public:
   }  
   
   TokenStates(
-    TokenStatesCollection<P>& tsi,
+    InitializableCollection<P>& tsi,
     const std::string& regex,
     const std::vector<LexerState>& startStates,
     const LexerState& endState = INITIAL)
@@ -169,22 +169,18 @@ struct SharedTerms {
     tsc.initializeAll(pw);
   }
 
-  TokenStatesCollection<P> tsc;
+  InitializableCollection<P> tsc;
 
   // MATCH_ALL starts at the COMMENT state only.
-  TokenStates<P, std::string> MATCH_ALL{tsc, "[^\n]*", { COMMENT }, INITIAL};
-  TokenStates<P, std::string> SEMI{ tsc, ";", { COMMENT, BOL, MID_LINE, INITIAL }, MID_LINE };
+  TokenStates<P, std::string> MATCH_ALL{ tsc, "[^\n]*", { COMMENT }, INITIAL };
+  TokenStates<P> SEMI{ tsc, ";", { COMMENT, BOL, MID_LINE, INITIAL }, MID_LINE };
 };
 
 
 template <typename P>
-struct Syntax {
+struct SyntaxInitializeParams : public Initializable<P> {
 
-  typedef P Wrapper;
-  typedef typename P::skipper_type skipper_type;
-  typedef typename P::Iterator Iterator;
   typedef typename P::RootRuleType RootRuleType;
-  typedef typename P::Lexer Lexer;
 
   struct InitParams {
     P& parserWrapper;
@@ -195,45 +191,60 @@ struct Syntax {
   struct ProgramInitParams {
     InitParams initParams;
     QliProgram& program;
+    RootRuleType* previousRule;
   };
 
+};
+
+
+template <typename P>
+struct Syntax : public Initializable<typename SyntaxInitializeParams<P>::ProgramInitParams> {
+
+  typedef P Wrapper;
+  typedef typename P::skipper_type skipper_type;
+  typedef typename P::Iterator Iterator;
+  typedef typename P::RootRuleType RootRuleType;
+  typedef typename P::Lexer Lexer;
+
+  typedef typename SyntaxInitializeParams<P>::ProgramInitParams ProgramInitParams;
+  typedef typename SyntaxInitializeParams<P>::InitParams InitParams;
+  typedef InitializableCollection<ProgramInitParams> SyntaxCollection;
 
   Syntax(
+      SyntaxCollection& sc,
       const std::string& prefix_regex, 
       const std::string& alt_name,
       const std::vector<LexerState>& startStates,
       const LexerState endState)
-    : startToken(tsc, prefix_regex, startStates, endState), name(alt_name) {}
+    : startToken(tsc, prefix_regex, startStates, endState), name(alt_name) {
+    sc.add(this);
+  }
 
   virtual ~Syntax() {}
 
-  virtual void initializeProg(ProgramInitParams& pip) = 0;
+  virtual void initialize(ProgramInitParams& pip) override = 0;
 
   static std::string nameToRegex(const std::string& name) {
     return std::string("(?i:") + name + ")";
   }
 
-  TokenStatesCollection<P> tsc;
+  InitializableCollection<P> tsc;
   TokenStates<P> startToken;
   const std::string name;
 
-//  typedef decltype(startToken.token [
-//    lex::_state = startToken.endState.state()]) StartRuleResultType;
-
-  //auto start() {
-  //  return startToken.token [ /*lex::_state = startToken.endState.state()*/ lex::_val ];
-  //}
 };
 
 template <typename P>
 class SyntaxParsertWrapper : public Syntax<P> {
 public:
 
-  SyntaxParsertWrapper(const std::string& prefix_regex,
+  SyntaxParsertWrapper(
+    SyntaxCollection& sc, 
+    const std::string& prefix_regex,
     const std::string& alt_name,
     const std::vector<LexerState>& startStates,
     const LexerState endState)
-    : Syntax(prefix_regex, name, startStates, endState) {}
+    : Syntax(sc, prefix_regex, name, startStates, endState) {}
 
 
   RootRuleType commandRule;
@@ -249,35 +260,45 @@ public:
   typedef qi::rule<Iterator, RuleValueType(), skipper_type> IRuleType;
 
   SyntaxSpec(
-    const std::string& name,
+      SyntaxCollection& sc,
+      const std::string& name,
       const std::vector<LexerState>& startStates = COMMAND_START,
       const LexerState endState = INITIAL)
-    : SyntaxParsertWrapper<P>(nameToRegex(name), name, startStates, endState)
+    : SyntaxParsertWrapper<P>(sc, nameToRegex(name), name, startStates, endState)
   {}
 
   SyntaxSpec(
+      SyntaxCollection& sc,
       const std::string& prefix_regex, 
       const std::string& name,
       const std::vector<LexerState>& startStates = COMMAND_START,
       const LexerState endState = INITIAL)
-    : SyntaxParsertWrapper<P>(prefix_regex, name, startStates, endState)
+    : SyntaxParsertWrapper<P>(sc, prefix_regex, name, startStates, endState)
   {}
 
-  virtual void initialize(InitParams& ip) = 0;
+  virtual void initializeInstruction(InitParams& ip) = 0;
 
-  virtual void initializeProg(ProgramInitParams& pip) override {
+  virtual void initialize(ProgramInitParams& pip) override {
     tsc.initializeAll(pip.initParams.parserWrapper);
-    initialize(pip.initParams);
+    initializeInstruction(pip.initParams);
     // This rule extracts the instruction and adds it to the program.
     QliProgram& program = pip.program;
-    commandRule = iRule [
+    auto ruleDef = iRule [
         bind(
             [&program](RuleValueType& value) {
               program.add(value.instructionPtr);
             }, 
             _1
         )
-    ];
+      ];
+
+    // Cascade the rules together.
+    if (pip.previousRule == nullptr) {
+      commandRule = ruleDef;
+    } else {
+      commandRule = ruleDef | (*pip.previousRule);
+    }
+    pip.previousRule = &commandRule;
   }
 
   // Helper method for creating lambdas for filling in fields.
@@ -304,11 +325,11 @@ public:
 template <typename P>
 class RemCommentSyntax : public SyntaxSpec<RemComment, P> {
 public:
-  RemCommentSyntax()
-    : BaseType("REM", { BOL }, COMMENT)
+  RemCommentSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "REM", { BOL }, COMMENT)
   {}
 
-  virtual void initialize(InitParams& ip) override {
+  virtual void initializeInstruction(InitParams& ip) override {
     iRule = startToken.rule() >> -(ip.terms.MATCH_ALL.rule() [
       field_fill<std::string>(&IType::comment)
     ]);
@@ -316,16 +337,15 @@ public:
 
 };
 
-
 template <typename P>
 class CircleSyntax : public SyntaxSpec<Circle, P> {
 public:
 
-  CircleSyntax()
-    : BaseType("CR", { BOL, MID_LINE }, INITIAL)
+  CircleSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "CR", { BOL, MID_LINE }, INITIAL)
   {}
 
-  virtual void initialize(InitParams& ip) override {
+  virtual void initializeInstruction(InitParams& ip) override {
     iRule = startToken.rule() 
       >> ip.eg.expression[
         field_fill<Expression>(&IType::radius)
@@ -344,13 +364,10 @@ public:
           '>' >> ip.eg.expression[
             field_fill<Expression>(&IType::o)
           ]
-          )
+        )
       );
   }
 
-  //const Syntax& SYNTAX{ "CR", NumberArg('radius'), CommaNumberArg('start_angle'),
-  //CommaNumberArg('angle_range'), OptionalLtArg('speed'),
-  //OptionalGtArg('o') };
 };
 
 template <typename P>
@@ -519,12 +536,15 @@ struct TestProg2 {
 
   TestProg2(PW& pw, ExpressionGrammar<PW>& eg) : sharedTerms(pw) {
 
-    Syntax<PW>::ProgramInitParams params{ {pw, eg, sharedTerms}, qliProg };
+    Syntax<PW>::ProgramInitParams params{ {pw, eg, sharedTerms}, qliProg, nullptr};
 
-    remComment.initializeProg(params);
-    circle.initializeProg(params);
+    //remComment.initialize(params);
+    //circle.initialize(params);
 
-    combo = remComment.commandRule | circle.commandRule;
+    //combo = remComment.commandRule | circle.commandRule;
+
+    sc.initializeAll(params);
+    typename PW::RootRuleType& combo = *(params.previousRule);
 
     params.initParams.parserWrapper.root =
       -(combo >> *(sharedTerms.SEMI.rule() >> combo)) >> -sharedTerms.SEMI.rule();
@@ -536,9 +556,9 @@ struct TestProg2 {
 
   QliProgram qliProg;
   SharedTerms<PW> sharedTerms;
-  RemCommentSyntax<PW> remComment;
-  CircleSyntax<PW> circle;
-  typename PW::RootRuleType combo;
+  typename Syntax<PW>::SyntaxCollection sc;
+  RemCommentSyntax<PW> remComment{ sc };
+  CircleSyntax<PW> circle{ sc };
 };
 
 struct ParserRunner {
