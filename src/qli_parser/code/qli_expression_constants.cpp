@@ -6,7 +6,7 @@
 namespace qli { namespace parser {
 
 // Expression parser constants;
-const std::string& IDENTIFIER_REGEX = *new std::string("(@?[a-zA-Z_][a-zA-Z0-9_]*)");
+const std::string& IDENTIFIER_REGEX = *new std::string("([@\\^]?[a-zA-Z_][a-zA-Z0-9_]*)");
 const std::string& CONSTANTS_REGEX = *new std::string("([0-9]*\\.?[0-9]+)|([0-9]+\\.?[0-9]*)");
 const std::string& SPACE_REGEX = *new std::string("[ \\t\\n\\r]+");
 

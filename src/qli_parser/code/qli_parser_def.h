@@ -176,12 +176,13 @@ struct SharedTerms {
   TokenStates<P> SEMI{ 
     tsc,
     ";", 
-    { COMMENT, BOL, MID_LINE, INITIAL, COORD_SYSTEM },
+    { COMMENT, BOL, MID_LINE, INITIAL, COORD_SYSTEM, PLANES_STATE },
     MID_LINE 
   };
 
   // Matches a co-ordinate system.
-  TokenStates<P, std::string> COORD{ tsc, "[ST]", { COORD_SYSTEM }, INITIAL };
+  TokenStates<P, std::string> COORD{ tsc, 
+    "(?i:[ABCDEFGHST]+)", { COORD_SYSTEM }, INITIAL };
 
   // Matches XY, X,Y A,X etc.
   TokenStates<P, std::string> PLANES{ tsc,
@@ -210,7 +211,7 @@ struct SyntaxInitializeParams : public Initializable<P> {
 };
 
 
-template <typename P>
+template <typename P, typename Attribute = boost::spirit::unused_type>
 struct Syntax : public Initializable<typename SyntaxInitializeParams<P>::ProgramInitParams> {
 
   typedef P Wrapper;
@@ -242,13 +243,12 @@ struct Syntax : public Initializable<typename SyntaxInitializeParams<P>::Program
   }
 
   InitializableCollection<P> tsc;
-  TokenStates<P> startToken;
+  TokenStates<P, Attribute> startToken;
   const std::string name;
-
 };
 
-template <typename P>
-class SyntaxParsertWrapper : public Syntax<P> {
+template <typename P, typename Attribute = boost::spirit::unused_type>
+class SyntaxParsertWrapper : public Syntax<P, Attribute> {
 public:
 
   SyntaxParsertWrapper(
@@ -257,17 +257,17 @@ public:
     const std::string& alt_name,
     const std::vector<LexerState>& startStates,
     const LexerState endState)
-    : Syntax(sc, prefix_regex, name, startStates, endState) {}
+    : Syntax<P, Attribute>(sc, prefix_regex, name, startStates, endState) {}
 
 
   RootRuleType commandRule;
 };
 
-template <typename I, typename P>
-class SyntaxSpec : public SyntaxParsertWrapper<P> {
+template <typename I, typename P, typename Attribute = boost::spirit::unused_type>
+class SyntaxSpec : public SyntaxParsertWrapper<P, Attribute> {
 public:
   typedef I IType;  // Instruction type.
-  typedef SyntaxSpec<I, P> BaseType;
+  typedef SyntaxSpec<I, P, Attribute> BaseType;
 
   typedef InstructionWrapper<IType> RuleValueType;
   typedef qi::rule<Iterator, RuleValueType(), skipper_type> IRuleType;
@@ -277,7 +277,8 @@ public:
       const std::string& name,
       const std::vector<LexerState>& startStates = COMMAND_START,
       const LexerState endState = INITIAL)
-    : SyntaxParsertWrapper<P>(sc, nameToRegex(name), name, startStates, endState)
+    : SyntaxParsertWrapper<P, Attribute>(
+      sc, nameToRegex(name), name, startStates, endState)
   {}
 
   SyntaxSpec(
@@ -286,7 +287,8 @@ public:
       const std::string& name,
       const std::vector<LexerState>& startStates = COMMAND_START,
       const LexerState endState = INITIAL)
-    : SyntaxParsertWrapper<P>(sc, prefix_regex, name, startStates, endState)
+    : SyntaxParsertWrapper<P, Attribute>(
+      sc, prefix_regex, name, startStates, endState)
   {}
 
   virtual void initializeInstruction(InitParams& ip) = 0;
@@ -640,20 +642,20 @@ public:
   virtual void initializeInstruction(InitParams& ip) override {
     iRule = startToken.rule() 
       >> -(
-        (
+        -(
           ip.eg.expression[
             field_fill<Expression>(&IType::m)
           ]
         )
         >> -(
-          ',' >> ip.eg.expression[
+          ',' >> -(ip.eg.expression[
             field_fill<Expression>(&IType::n)
-          ]
+          ])
         )
         >> -(
-          ',' >> ip.eg.expression[
+          ',' >> -(ip.eg.expression[
             field_fill<Expression>(&IType::r)
-          ]
+          ])
         )
       );
   }
@@ -663,12 +665,49 @@ public:
 template <typename P>
 class AfterMoveSyntax : public SyntaxSpec<AfterMove, P> {
 public:
+  AfterMoveSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "AM", { BOL, MID_LINE }, COORD_SYSTEM)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    iRule = startToken.rule() >> -(ip.terms.COORD.rule()[
+      field_fill<std::string>(&IType::axis)
+    ]);
+  }
 //  const Syntax& SYNTAX{ "AM", AxiiArg('axes')};
 };
 
 template <typename P>
-class AssignVariableSyntax : public SyntaxSpec<AssignVariable, P> {
+class AssignVariableSyntax : public SyntaxSpec<AssignVariable, P, std::string> {
 public:
+
+  AssignVariableSyntax(SyntaxCollection& sc)
+    : BaseType(sc, IDENTIFIER_REGEX + "[ \\t]*=", "assign", { BOL, MID_LINE }, INITIAL)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    iRule = startToken.rule() [
+      bind(
+        [](InstructionWrapper<IType>& result, const std::string& value) {
+          // Remove the "[ \\t]*=" suffix. End must have at least '='.
+          for (auto end = value.end() - 1; end != value.begin();) {
+            --end;
+            switch (*end) {
+              case ' ': case '\t': continue;
+              default:
+                result->varname = std::string(value.begin(), end + 1);
+                return;
+            }
+          }
+          result->varname = value;
+        },
+        _val,
+        _1
+      )
+    ] >> -(ip.eg.expression[
+      field_fill<Expression>(&IType::rhs)
+    ]);
+  }
 //  const Syntax& SYNTAX{ "([A-Za-z0-9]+)=", MatchAllArg(), name = 'assign'};
 };
 
@@ -774,6 +813,9 @@ struct TestProg2 {
   ADD_SYNTAX(ANSyntax);
   ADD_SYNTAX(BeginSyntax);
   ADD_SYNTAX(EndSyntax);
+  ADD_SYNTAX(AfterMoveSyntax);
+  ADD_SYNTAX(AssignVariableSyntax);
+#undef ADD_SYNTAX
 };
 
 struct ParserRunner {

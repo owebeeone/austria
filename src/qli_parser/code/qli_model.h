@@ -214,8 +214,21 @@ public:
   Expression r;
 };
 
-class AfterMove : public Instruction { public: VISITOR_FUNCS };
-class AssignVariable : public Instruction { public: VISITOR_FUNCS };
+class AfterMove : public Instruction {
+public:
+  VISITOR_FUNCS
+
+  std::string axis;
+};
+
+class AssignVariable : public Instruction {
+public:
+  VISITOR_FUNCS
+    
+  std::string varname;
+  Expression rhs;
+};
+
 class EmptyLine : public Instruction { public: VISITOR_FUNCS };
 class UnicodeBom : public Instruction { public: VISITOR_FUNCS };
 
