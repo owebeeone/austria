@@ -22,16 +22,24 @@ struct LexerState {
   const LexerStateValue& value;
 };
 
+#define DECLARE_STATE(name) extern const LexerState& name;
+
 // White space state state.
-extern const LexerState& WS;
+DECLARE_STATE(WS)
 // After having matched a comment type.
-extern const LexerState& COMMENT;
+DECLARE_STATE(COMMENT)
 // Beginning of line state.
-extern const LexerState& BOL;
+DECLARE_STATE(BOL)
 // Beginning of a command not at BOL.
-extern const LexerState& MID_LINE;
+DECLARE_STATE(MID_LINE)
 // The "default" initial state;
-extern const LexerState& INITIAL;
+DECLARE_STATE(INITIAL)
+// Coordinate system. Usually after a CS BG or AM command.
+DECLARE_STATE(COORD_SYSTEM)
+// Selector for planes. Usually after a VM command.
+DECLARE_STATE(PLANES_STATE)
+
+#undef DECLARE_STATE
 
 } } // namespace qli namespace parser
 

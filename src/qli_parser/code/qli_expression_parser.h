@@ -33,9 +33,10 @@ public:
     identifier = IDENTIFIER_REGEX;
     constant = CONSTANTS_REGEX;
 
-    // associate the tokens and the token set with the lexer
+    // Tokens used by expression and some others used by BMC
     lexer->self = lex::token_def<>('(') 
-        | ')' | '+' | '-' | '*' | '/' | '[' | ']' | ',' | '<' | '>';
+        | ')' | '+' | '-' | '*' | '/' | '[' | ']' 
+        | ',' | '<' | '>' | '?';
     lexer->self += constant;
     lexer->self += identifier;
 

@@ -173,7 +173,19 @@ struct SharedTerms {
 
   // MATCH_ALL starts at the COMMENT state only.
   TokenStates<P, std::string> MATCH_ALL{ tsc, "[^\n]*", { COMMENT }, INITIAL };
-  TokenStates<P> SEMI{ tsc, ";", { COMMENT, BOL, MID_LINE, INITIAL }, MID_LINE };
+  TokenStates<P> SEMI{ 
+    tsc,
+    ";", 
+    { COMMENT, BOL, MID_LINE, INITIAL, COORD_SYSTEM },
+    MID_LINE 
+  };
+
+  // Matches a co-ordinate system.
+  TokenStates<P, std::string> COORD{ tsc, "[ST]", { COORD_SYSTEM }, INITIAL };
+
+  // Matches XY, X,Y A,X etc.
+  TokenStates<P, std::string> PLANES{ tsc,
+    "([a-zA-Z](,?[a-zA-Z])*)+", { PLANES_STATE }, INITIAL };
 };
 
 
@@ -320,6 +332,16 @@ public:
     );
   }
 
+  // Create a phoenix lambda for filling in field with a constant.
+  template <typename S, typename R>
+  inline auto field_fill_const(R IType::* memberPtr, const S& value) {
+    return bind(
+      field_lambda<S>(memberPtr),
+      _val,
+      val(value)
+    );
+  }
+
   IRuleType iRule;
 };
 
@@ -419,7 +441,7 @@ template <typename P>
 class NeedleOnSyntax : public SyntaxSpec<NeedleOn, P> {
 public:
   NeedleOnSyntax(SyntaxCollection& sc)
-    : BaseType(sc, "NO[ \t]+NEEDLE[ \t]+ON", "needle_on", { BOL, MID_LINE }, COMMENT)
+    : BaseType(sc, "NO[ \\t]+NEEDLE[ \\t]+ON", "needle_on", { BOL, MID_LINE }, COMMENT)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
@@ -435,7 +457,7 @@ template <typename P>
 class NeedleOffSyntax : public SyntaxSpec<NeedleOff, P> {
 public:
   NeedleOffSyntax(SyntaxCollection& sc)
-    : BaseType(sc, "NO[ \t]+NEEDLE[ \t]+OFF", "needle_off", { BOL, MID_LINE }, COMMENT)
+    : BaseType(sc, "NO[ \\t]+NEEDLE[ \\t]+OFF", "needle_off", { BOL, MID_LINE }, COMMENT)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
@@ -480,26 +502,85 @@ public:
 template <typename P>
 class ClearSequenceSyntax : public SyntaxSpec<ClearSequence, P> {
 public:
+  ClearSequenceSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "CS", { BOL, MID_LINE }, COORD_SYSTEM)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    iRule = startToken.rule() >> -(ip.terms.COORD.rule()[
+      field_fill<std::string>(&IType::axis)
+    ]);
+  }
 //  const Syntax& SYNTAX{ "CS" };
 };
 
 template <typename P>
 class VectorMotionSyntax : public SyntaxSpec<VectorMotion, P> {
 public:
+  VectorMotionSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "VM", { BOL, MID_LINE }, PLANES_STATE)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    iRule = startToken.rule() >> -(ip.terms.PLANES.rule()[
+      field_fill<std::string>(&IType::planes)
+    ]);
+  }
   //const Syntax& SYNTAX{ "VM", AxiiArg('axes') };
 };
 
-//template <typename P>
-//class CircleSyntax : public SyntaxSpec<Circle, P> {
-//public:
-//  //const Syntax& SYNTAX{ "CR", NumberArg('radius'), CommaNumberArg('start_angle'),
-//  //CommaNumberArg('angle_range'), OptionalLtArg('speed'),
-//  //OptionalGtArg('o') };
-//};
+template <typename P>
+class VectorSequenceEndSyntax : public SyntaxSpec<VectorSequenceEnd, P> {
+public:
+  VectorSequenceEndSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "VE", { BOL, MID_LINE }, INITIAL)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    veArg = '?';
+
+    iRule = startToken.rule() >> -(veArg[
+      //bind(
+      //  [](InstructionWrapper<IType>& result) {
+      //    result->arg = true;
+      //  },
+      //  _val
+      //)
+      field_fill_const(&IType::arg, true)
+    ]);
+  }
+
+  RootRuleType veArg;
+  //  const Syntax& SYNTAX{ "VE", QueryArg() };
+};
 
 template <typename P>
 class WWSyntax : public SyntaxSpec<WW, P> {
 public:
+  // Not sure what the correct syntax for this is as it's undocumented.
+  WWSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "WW([ \\t]*=?)", "WW", { BOL, MID_LINE }, INITIAL)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    iRule = startToken.rule() 
+      >> -(
+        ip.eg.expression[
+          field_fill<Expression>(&IType::unknown1)
+        ]
+      )
+      >> -(
+        ',' >> ip.eg.expression[
+          field_fill<Expression>(&IType::unknown2)
+        ]
+      )
+      >> -(
+        ',' >> ip.eg.expression[
+          field_fill<Expression>(&IType::unknown3)
+        ]
+      );
+  }
+
   //const Syntax& SYNTAX{ "WW", NumberArg('unk1'), CommaNumberArg('unk2'),
   //CommaNumberArg('unk3') };
 };
@@ -507,25 +588,75 @@ public:
 template <typename P>
 class ANSyntax : public SyntaxSpec<AN, P> {
 public:
+  // Not sure what the correct syntax for this is as it's undocumented.
+  ANSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "AN", { BOL, MID_LINE }, INITIAL)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    iRule = startToken.rule() 
+      >> -(
+        ip.eg.expression[
+          field_fill<Expression>(&IType::unknown1)
+        ]
+      )
+      >> -(
+        ',' >> ip.eg.expression[
+          field_fill<Expression>(&IType::unknown2)
+        ]
+      )
+      >> -(
+        ',' >> ip.eg.expression[
+          field_fill<Expression>(&IType::unknown3)
+        ]
+      );
+  }
   //const Syntax& SYNTAX{ "AN", NumberArg('unk1', required = False), CommaNumberArg('unk2', required = False),
   //CommaNumberArg('unk3', required = False) };
 };
 
 template <typename P>
-class VectorSequenceEndSyntax : public SyntaxSpec<VectorSequenceEnd, P> {
-public:
-//  const Syntax& SYNTAX{ "VE", QueryArg() };
-};
-
-template <typename P>
 class BeginSyntax : public SyntaxSpec<Begin, P> {
 public:
-//  const Syntax& SYNTAX{ "BG", AxiiArg('axes') };
+  BeginSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "BG", { BOL, MID_LINE }, COORD_SYSTEM)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    iRule = startToken.rule() >> -(ip.terms.COORD.rule()[
+      field_fill<std::string>(&IType::axis)
+    ]);
+  }
+  //  const Syntax& SYNTAX{ "BG", AxiiArg('axes') };
 };
 
 template <typename P>
 class EndSyntax : public SyntaxSpec<End, P> {
 public:
+  EndSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "EN", { BOL, MID_LINE }, INITIAL)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    iRule = startToken.rule() 
+      >> -(
+        (
+          ip.eg.expression[
+            field_fill<Expression>(&IType::m)
+          ]
+        )
+        >> -(
+          ',' >> ip.eg.expression[
+            field_fill<Expression>(&IType::n)
+          ]
+        )
+        >> -(
+          ',' >> ip.eg.expression[
+            field_fill<Expression>(&IType::r)
+          ]
+        )
+      );
+  }
 //  const Syntax& SYNTAX{ "EN", BitMaskArg('mask')};
 };
 
@@ -636,6 +767,13 @@ struct TestProg2 {
   ADD_SYNTAX(NeedleOffSyntax);
   ADD_SYNTAX(NoOperationSyntax);
   ADD_SYNTAX(LabelSyntax);
+  ADD_SYNTAX(ClearSequenceSyntax);
+  ADD_SYNTAX(VectorMotionSyntax);
+  ADD_SYNTAX(VectorSequenceEndSyntax);
+  ADD_SYNTAX(WWSyntax);
+  ADD_SYNTAX(ANSyntax);
+  ADD_SYNTAX(BeginSyntax);
+  ADD_SYNTAX(EndSyntax);
 };
 
 struct ParserRunner {

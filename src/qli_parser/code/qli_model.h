@@ -123,28 +123,28 @@ class NeedleOn : public Instruction {
 public:
   VISITOR_FUNCS
 
-    std::string comment;
+  std::string comment;
 };
 
 class NeedleOff : public Instruction {
 public:
   VISITOR_FUNCS
 
-    std::string comment;
+  std::string comment;
 };
 
 class NoOperation : public Instruction {
 public:
   VISITOR_FUNCS
 
-    std::string comment;
+  std::string comment;
 };
 
 class Label : public Instruction {
 public:
   VISITOR_FUNCS
 
-    std::string labelId;
+  std::string labelId;
 };
 
 class VectorPosition : public Instruction {
@@ -157,14 +157,64 @@ public:
   Expression o;
 };
 
-class ClearSequence : public Instruction { public: VISITOR_FUNCS };
-class VectorMotion : public Instruction { public: VISITOR_FUNCS };
-class VectorSequenceEnd : public Instruction { public: VISITOR_FUNCS };
-class Begin : public Instruction { public: VISITOR_FUNCS };
+class ClearSequence : public Instruction {
+public:
+  VISITOR_FUNCS
+
+  std::string axis;
+}; 
+
+class VectorMotion : public Instruction {
+public:
+  VISITOR_FUNCS
+
+  std::string planes;
+};
+
+
+class VectorSequenceEnd : public Instruction {
+public:
+  VISITOR_FUNCS
+  bool arg{ false };
+};
+
+// This is not a Galil documented function.
+class WW : public Instruction {
+public:
+  VISITOR_FUNCS
+
+  Expression unknown1;
+  Expression unknown2;
+  Expression unknown3;
+};
+
+// This is not a Galil documented function.
+class AN : public Instruction {
+public:
+  VISITOR_FUNCS
+
+  Expression unknown1;
+  Expression unknown2;
+  Expression unknown3;
+};
+
+class Begin : public Instruction {
+public:
+  VISITOR_FUNCS
+
+    std::string axis;
+};
+
+class End : public Instruction {
+public:
+  VISITOR_FUNCS
+
+  Expression m;
+  Expression n;
+  Expression r;
+};
+
 class AfterMove : public Instruction { public: VISITOR_FUNCS };
-class End : public Instruction { public: VISITOR_FUNCS };
-class WW : public Instruction { public: VISITOR_FUNCS };
-class AN : public Instruction { public: VISITOR_FUNCS };
 class AssignVariable : public Instruction { public: VISITOR_FUNCS };
 class EmptyLine : public Instruction { public: VISITOR_FUNCS };
 class UnicodeBom : public Instruction { public: VISITOR_FUNCS };
