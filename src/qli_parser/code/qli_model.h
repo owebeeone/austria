@@ -101,6 +101,13 @@ public:
   std::string comment;
 };
 
+class QuoteComment : public Instruction { 
+public: 
+  VISITOR_FUNCS 
+
+  std::string comment;
+};
+
 class Circle : public Instruction {
 public:
   VISITOR_FUNCS
@@ -112,12 +119,44 @@ public:
   Expression o;
 };
 
-class VectorPosition : public Instruction { public: VISITOR_FUNCS };
-class QuoteComment : public Instruction { public: VISITOR_FUNCS };
-class NeedleOn : public Instruction { public: VISITOR_FUNCS };
-class NeedleOff : public Instruction { public: VISITOR_FUNCS };
-class NoOperation : public Instruction { public: VISITOR_FUNCS };
-class Label : public Instruction { public: VISITOR_FUNCS };
+class NeedleOn : public Instruction {
+public:
+  VISITOR_FUNCS
+
+    std::string comment;
+};
+
+class NeedleOff : public Instruction {
+public:
+  VISITOR_FUNCS
+
+    std::string comment;
+};
+
+class NoOperation : public Instruction {
+public:
+  VISITOR_FUNCS
+
+    std::string comment;
+};
+
+class Label : public Instruction {
+public:
+  VISITOR_FUNCS
+
+    std::string labelId;
+};
+
+class VectorPosition : public Instruction {
+public:
+  VISITOR_FUNCS
+
+  Expression d1;
+  Expression d2;
+  Expression start_speed;
+  Expression o;
+};
+
 class ClearSequence : public Instruction { public: VISITOR_FUNCS };
 class VectorMotion : public Instruction { public: VISITOR_FUNCS };
 class VectorSequenceEnd : public Instruction { public: VISITOR_FUNCS };

@@ -185,6 +185,7 @@ struct SyntaxInitializeParams : public Initializable<P> {
   struct InitParams {
     P& parserWrapper;
     ExpressionGrammar<P>& eg;
+    ExpressionTokens& exprTokens;
     const SharedTerms<P>& terms;
   };
 
@@ -360,43 +361,119 @@ public:
         '<' >> ip.eg.expression[
           field_fill<Expression>(&IType::start_speed)
         ]
-        >> -(
-          '>' >> ip.eg.expression[
-            field_fill<Expression>(&IType::o)
-          ]
-        )
+      )
+      >> -(
+        '>' >> ip.eg.expression[
+          field_fill<Expression>(&IType::o)
+        ]
       );
   }
 
 };
 
 template <typename P>
+class VectorPositionSyntax : public SyntaxSpec<VectorPosition, P> {
+public:
+  VectorPositionSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "VP", { BOL, MID_LINE }, INITIAL)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    iRule = startToken.rule() 
+      >> ip.eg.expression[
+        field_fill<Expression>(&IType::d1)
+      ]
+      >> ',' >> ip.eg.expression[
+        field_fill<Expression>(&IType::d2)
+      ]
+      >> -(
+        '<' >> ip.eg.expression[
+          field_fill<Expression>(&IType::start_speed)
+        ]
+      )
+      >> -(
+        '>' >> ip.eg.expression[
+          field_fill<Expression>(&IType::o)
+        ]
+      );
+  }
+  //const Syntax& SYNTAX{ "VP", NumberArg('d1'), CommaNumberArg('d2'),
+  //OptionalLtArg('speed'), OptionalGtArg('o') };
+};
+
+template <typename P>
 class QuoteCommentSyntax : public SyntaxSpec<QuoteComment, P> {
 public:
-//  const Syntax& SYNTAX{ "'|\"", MatchAllArg, "quote" };  // A single ' or " to the end of line.
+  QuoteCommentSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "['\\\"]", "quote_comment", { BOL, MID_LINE }, COMMENT)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    iRule = startToken.rule() >> -(ip.terms.MATCH_ALL.rule()[
+      field_fill<std::string>(&IType::comment)
+    ]);
+  }
 };
 
 template <typename P>
 class NeedleOnSyntax : public SyntaxSpec<NeedleOn, P> {
 public:
+  NeedleOnSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "NO[ \t]+NEEDLE[ \t]+ON", "needle_on", { BOL, MID_LINE }, COMMENT)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    iRule = startToken.rule() >> -(ip.terms.MATCH_ALL.rule()[
+      field_fill<std::string>(&IType::comment)
+    ]);
+  }
+
 //  const Syntax& SYNTAX{ "NO NEEDLE ON", MatchAllArg, "needle_on" };
 };
 
 template <typename P>
 class NeedleOffSyntax : public SyntaxSpec<NeedleOff, P> {
 public:
+  NeedleOffSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "NO[ \t]+NEEDLE[ \t]+OFF", "needle_off", { BOL, MID_LINE }, COMMENT)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    iRule = startToken.rule() >> -(ip.terms.MATCH_ALL.rule()[
+      field_fill<std::string>(&IType::comment)
+    ]);
+  }
+
 //  const Syntax& SYNTAX{ "NO NEEDLE OFF", MatchAllArg, "needle_off" };
 };
 
 template <typename P>
 class NoOperationSyntax : public SyntaxSpec<NoOperation, P> {
 public:
+  NoOperationSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "NO", { BOL, MID_LINE }, COMMENT)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    iRule = startToken.rule() >> -(ip.terms.MATCH_ALL.rule()[
+      field_fill<std::string>(&IType::comment)
+    ]);
+  }
 //  const Syntax& SYNTAX{ "NO", MatchAllArg };
 };
 
 template <typename P>
 class LabelSyntax : public SyntaxSpec<Label, P> {
 public:
+  LabelSyntax(SyntaxCollection& sc)
+    : BaseType(sc, "#", "label", { BOL }, INITIAL)
+  {}
+
+  virtual void initializeInstruction(InitParams& ip) override {
+    iRule = startToken.rule() >> ip.exprTokens.identifier [
+      field_fill<std::string>(&IType::labelId)
+    ];
+  }
 //  const Syntax& SYNTAX{ '#', LabelArg("label"), "label" };
 };
 
@@ -419,13 +496,6 @@ public:
 //  //CommaNumberArg('angle_range'), OptionalLtArg('speed'),
 //  //OptionalGtArg('o') };
 //};
-
-template <typename P>
-class VectorPositionSyntax : public SyntaxSpec<VectorPosition, P> {
-public:
-  //const Syntax& SYNTAX{ "VP", NumberArg('d1'), CommaNumberArg('d2'),
-  //OptionalLtArg('speed'), OptionalGtArg('o') };
-};
 
 template <typename P>
 class WWSyntax : public SyntaxSpec<WW, P> {
@@ -510,7 +580,7 @@ using COMMANDS = std::tuple<
 template <typename PW>
 struct TestProg1 {
 
-  TestProg1(PW& parserWrapper, ExpressionGrammar<PW>& eg) {
+  TestProg1(PW& parserWrapper, ExpressionGrammar<PW>& eg, ExpressionTokens& exprTokens) {
 
     parserWrapper.root = eg.expression
       [bind(
@@ -534,9 +604,9 @@ struct TestProg1 {
 template <typename PW>
 struct TestProg2 {
 
-  TestProg2(PW& pw, ExpressionGrammar<PW>& eg) : sharedTerms(pw) {
+  TestProg2(PW& pw, ExpressionGrammar<PW>& eg, ExpressionTokens& exprTokens) : sharedTerms(pw) {
 
-    Syntax<PW>::ProgramInitParams params{ {pw, eg, sharedTerms}, qliProg, nullptr};
+    Syntax<PW>::ProgramInitParams params{ {pw, eg, exprTokens, sharedTerms}, qliProg, nullptr};
 
     //remComment.initialize(params);
     //circle.initialize(params);
@@ -557,8 +627,15 @@ struct TestProg2 {
   QliProgram qliProg;
   SharedTerms<PW> sharedTerms;
   typename Syntax<PW>::SyntaxCollection sc;
-  RemCommentSyntax<PW> remComment{ sc };
-  CircleSyntax<PW> circle{ sc };
+#define ADD_SYNTAX(C) C<PW> i ## C{ sc }
+  ADD_SYNTAX(RemCommentSyntax);
+  ADD_SYNTAX(QuoteCommentSyntax);
+  ADD_SYNTAX(CircleSyntax);
+  ADD_SYNTAX(VectorPositionSyntax);
+  ADD_SYNTAX(NeedleOnSyntax);
+  ADD_SYNTAX(NeedleOffSyntax);
+  ADD_SYNTAX(NoOperationSyntax);
+  ADD_SYNTAX(LabelSyntax);
 };
 
 struct ParserRunner {
@@ -609,7 +686,7 @@ struct ParserRunner {
   TestProg2<parser_wrapper> testProg;
 
   ParserRunner()
-    : expr_tokens(&(wrapper.lexer)), calc(expr_tokens), testProg(wrapper, calc)
+    : expr_tokens(&(wrapper.lexer)), calc(expr_tokens), testProg(wrapper, calc, expr_tokens)
   {
     wrapper.init();
   }
