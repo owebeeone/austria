@@ -2,6 +2,8 @@
 #if !defined(__QLI_QLI_EXPRESSION_MODEL_H__)
 #define __QLI_QLI_EXPRESSION_MODEL_H__
 
+#include "qli_diagnostic.h"
+
 #include <cmath>
 #include <functional>
 #include <memory>
@@ -14,14 +16,6 @@ namespace qli {
 using ExprType = double;
 using UnaryFunc = std::function<ExprType(ExprType)>;
 
-enum class EvalError {
-  FUNC_NOT_FOUND
-};
-
-class SourceLocation {
-public:
-
-};
 
 class ExprContext {
 public:
@@ -42,8 +36,8 @@ public:
     return &(iter->second);
   }
 
-  void report_error(SourceLocation location, EvalError error, const std::string detail) {
-    errors.push_back(std::make_tuple(location, error, detail));
+  void report_error(SourceLocation location, QliError error, const std::string detail) {
+    errors.push_back(Diagnostic{ location, error, detail });
   }
 
 private:
@@ -77,7 +71,7 @@ private:
     unary_functions.insert({ "@FRAC", fracFunc });
   }
 
-  std::vector<std::tuple<SourceLocation, EvalError, const std::string> > errors;
+  std::vector<Diagnostic> errors;
   std::unordered_map<std::string, ExprType> variables;
   std::unordered_map<std::string, UnaryFunc> unary_functions;
 };
@@ -293,7 +287,7 @@ public:
     if (func) {
       return (*func)(v1);
     }
-    context->report_error(sourceLocation, EvalError::FUNC_NOT_FOUND, identifier);
+    context->report_error(sourceLocation, QliError::FUNC_NOT_FOUND, identifier);
     return 0;
   }
 

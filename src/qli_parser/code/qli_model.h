@@ -4,6 +4,7 @@
 #define __QLI_QLI_MODEL_H__
 
 #include "qli_expression_model.h"
+#include "qli_diagnostic.h"
 
 #include <cmath>
 #include <functional>
@@ -31,8 +32,6 @@ class End;
 class WW;
 class AN;
 class AssignVariable;
-class EmptyLine;
-class UnicodeBom;
 
 class Const;
 class NonConst;
@@ -73,8 +72,6 @@ public:
   virtual void visit(typename SelectConst<WW, constness>::type* instruction) {}
   virtual void visit(typename SelectConst<AN, constness>::type* instruction) {}
   virtual void visit(typename SelectConst<AssignVariable, constness>::type* instruction) {}
-  virtual void visit(typename SelectConst<EmptyLine, constness>::type* instruction) {}
-  virtual void visit(typename SelectConst<UnicodeBom, constness>::type* instruction) {}
 };
 
 class Instruction {
@@ -82,6 +79,8 @@ public:
   virtual ~Instruction() {}
   virtual void doVisit(Visitor<NonConst>* visitor) = 0;
   virtual void doVisit(Visitor<Const>* visitor) const = 0;
+
+  SourceLocation source_location;
 };
 
 #define VISITOR_FUNCS \
@@ -229,9 +228,6 @@ public:
   Expression rhs;
 };
 
-class EmptyLine : public Instruction { public: VISITOR_FUNCS };
-class UnicodeBom : public Instruction { public: VISITOR_FUNCS };
-
 #undef VISITOR_FUNCS
 
 class QliResult {
@@ -240,6 +236,7 @@ public:
   QliResult(const QliException& exception) {}
 };
 
+// Contains a QLI program.
 class QliProgram {
 public:
   virtual ~QliProgram() {}
@@ -247,16 +244,23 @@ public:
   virtual QliResult run(Visitor<NonConst>* visitor) {
     return runQli(this, visitor);
   }
+
   virtual QliResult run(Visitor<Const>* visitor) const {
     return runQli(this, visitor);
   }
+
   void add(const std::shared_ptr<Instruction>& instruction) {
-    instructions->push_back(instruction);
+    instructions.push_back(instruction);
   }
+
+  void report_error(SourceLocation location, QliError error, const std::string detail) {
+    errors.push_back(Diagnostic{ location, error, detail });
+  }
+
 private:
   template <typename P, typename V>
-  static QliResult runQli(P qliProgram, V visitor) {
-    for (auto v : *(qliProgram->instructions)) {
+  static QliResult runQli(P* qliProgram, V visitor) {
+    for (auto v : qliProgram->instructions) {
       try {
         v->doVisit(visitor);
       } catch (const QliException& exception) {
@@ -266,8 +270,74 @@ private:
     return QliResult();
   }
 
+ public:
+  // The source file name (if generated from file).
+  std::string filename;
+ private:
+
+  std::vector<Diagnostic> errors;
   typedef std::list<std::shared_ptr<Instruction> > IListType;
-  std::shared_ptr<IListType> instructions{ new IListType() };
+  IListType instructions;
+};
+
+
+// Provides the QliParser methods to build a QliProgram.
+struct QliProgramBuilder {
+  virtual ~QliProgramBuilder() {}
+
+  // Fills the SourceLocation with the line and position details.
+  virtual void fill_source_location(SourceLocation& source_location) = 0;
+
+  // Adds an Instuction, also fills source location.
+  virtual void add(const std::shared_ptr<Instruction>& instruction) = 0;
+};
+
+
+struct QliProgramBuilderString : QliProgramBuilder {
+  typedef std::string::const_iterator base_iterator_type;
+  
+  QliProgramBuilderString(const std::string& filename)
+  {
+    qliProg->filename = filename;
+  }
+
+  void start_next_line(const std::string& line) {
+    ++current_line_number;
+    begin = last_position = current_position = line.begin();
+    end = line.end();
+  }
+
+  virtual void fill_source_location(SourceLocation& source_location) override {
+    // Fill the instruction source location.
+    source_location.line_number = current_line_number;
+    source_location.start_position = last_position - begin;
+    source_location.end_position = current_position - begin;
+  }
+
+  virtual void add(const std::shared_ptr<Instruction>& instruction) override {
+    fill_source_location(instruction->source_location);
+    // Set last position for the next instruction on current line.
+    last_position = current_position;
+
+    qliProg->add(instruction);
+  }
+
+  void parsing_failed() {
+    SourceLocation source_location;
+    fill_source_location(source_location);
+    qliProg->report_error(
+      source_location,
+      QliError::SYNTAX_ERROR,
+      std::string(last_position, current_position));
+  }
+
+  int current_line_number{ 0 };
+  base_iterator_type begin;
+  base_iterator_type last_position;
+  base_iterator_type current_position;
+  base_iterator_type end;
+
+  std::shared_ptr<QliProgram> qliProg{ new QliProgram() };
 };
 
 } // namespace qli

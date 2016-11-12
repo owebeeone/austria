@@ -27,7 +27,11 @@ namespace phoenix = boost::phoenix;
 
 using boost::spirit::_1;
 using boost::spirit::_2;
+using boost::spirit::_3;
+using boost::spirit::_4;
 using boost::spirit::_val;
+using boost::spirit::qi::on_error;
+using boost::spirit::qi::retry;
 using boost::phoenix::val;
 
 struct MatchingType {
@@ -173,8 +177,11 @@ struct SharedTerms {
 
   // MATCH_ALL starts at the COMMENT state only.
   TokenStates<P, std::string> MATCH_ALL{ tsc, "[^\n]*", { COMMENT }, INITIAL };
-  TokenStates<P> SEMI{ 
-    tsc,
+
+  // Semicolon terminates a command. This should match all states but we can't
+  // use "*" here because "*" only recognizes previously declared states and
+  // some of those are yet to be used.
+  TokenStates<P> SEMI{ tsc,
     ";", 
     { COMMENT, BOL, MID_LINE, INITIAL, COORD_SYSTEM, PLANES_STATE },
     MID_LINE 
@@ -204,7 +211,7 @@ struct SyntaxInitializeParams : public Initializable<P> {
 
   struct ProgramInitParams {
     InitParams initParams;
-    QliProgram& program;
+    std::shared_ptr<QliProgramBuilder>& program;
     RootRuleType* previousRule;
   };
 
@@ -297,11 +304,11 @@ public:
     tsc.initializeAll(pip.initParams.parserWrapper);
     initializeInstruction(pip.initParams);
     // This rule extracts the instruction and adds it to the program.
-    QliProgram& program = pip.program;
+    std::shared_ptr<QliProgramBuilder>& program = pip.program;
     auto ruleDef = iRule [
         bind(
             [&program](RuleValueType& value) {
-              program.add(value.instructionPtr);
+              program->add(value.instructionPtr);
             }, 
             _1
         )
@@ -711,77 +718,18 @@ public:
 //  const Syntax& SYNTAX{ "([A-Za-z0-9]+)=", MatchAllArg(), name = 'assign'};
 };
 
-template <typename P>
-class EmptyLineSyntax : public SyntaxSpec<EmptyLine, P> {
-public:
-//  const Syntax& SYNTAX{ "", name = 'empty'};
-};
 
-template <typename P>
-class UnicodeBomSyntax : public SyntaxSpec<UnicodeBom, P> {
-public:
-  // Some files contain a UTF8 BOM character which technically is illegal but some unicode
-  // conversions incorrectly insert them.Let's eat them and ignore them.
-//  const Syntax& SYNTAX{ "\xEF\xBB\xBF", name = 'unicode_bom', terminator = '' };
-};
-
-
-using COMMANDS = std::tuple<
-  Circle,
-  VectorPosition,
-  RemComment,
-  QuoteComment,
-  NeedleOn,
-  NeedleOff,
-  NoOperation,
-  Label,
-  ClearSequence,
-  VectorMotion,
-  VectorSequenceEnd,
-  Begin,
-  AfterMove,
-  End,
-  WW,
-  AN,
-  AssignVariable,
-  EmptyLine,
-  UnicodeBom>;
 
 template <typename PW>
-struct TestProg1 {
+struct QliParser {
 
-  TestProg1(PW& parserWrapper, ExpressionGrammar<PW>& eg, ExpressionTokens& exprTokens) {
+  QliParser(PW& pw, 
+    ExpressionGrammar<PW>& eg, 
+    ExpressionTokens& exprTokens
+  ) : sharedTerms(pw) {
 
-    parserWrapper.root = eg.expression
-      [bind(
-        [this](const Expression& expr) {
-          this->emit_expr(expr);
-        },
-        _1)
-      ];
-  }
-
-  void emit_expr(const Expression& expr) const {
-    ExprContext context;
-    std::cout << expr.exprAst->evaluate(&context) << std::endl;
-  }
-
-  LexerState startState() {
-    return INITIAL;
-  }
-};
-
-template <typename PW>
-struct TestProg2 {
-
-  TestProg2(PW& pw, ExpressionGrammar<PW>& eg, ExpressionTokens& exprTokens) : sharedTerms(pw) {
-
-    Syntax<PW>::ProgramInitParams params{ {pw, eg, exprTokens, sharedTerms}, qliProg, nullptr};
-
-    //remComment.initialize(params);
-    //circle.initialize(params);
-
-    //combo = remComment.commandRule | circle.commandRule;
+    Syntax<PW>::ProgramInitParams params{
+      {pw, eg, exprTokens, sharedTerms}, builder, nullptr};
 
     sc.initializeAll(params);
     typename PW::RootRuleType& combo = *(params.previousRule);
@@ -790,12 +738,10 @@ struct TestProg2 {
       -(combo >> *(sharedTerms.SEMI.rule() >> combo)) >> -sharedTerms.SEMI.rule();
   }
 
-  LexerState startState() {
-    return BOL;
-  }
+  std::shared_ptr<QliProgramBuilder> builder;
 
-  QliProgram qliProg;
   SharedTerms<PW> sharedTerms;
+
   typename Syntax<PW>::SyntaxCollection sc;
 #define ADD_SYNTAX(C) C<PW> i ## C{ sc }
   ADD_SYNTAX(RemCommentSyntax);
@@ -819,8 +765,8 @@ struct TestProg2 {
 };
 
 struct ParserRunner {
-  // iterator type used to expose the underlying input stream
-  typedef std::string::const_iterator base_iterator_type;
+  // Iterator type used to expose the underlying input stream.
+  typedef QliProgramBuilderString::base_iterator_type base_iterator_type;
 
   // This is the lexer token type to use. The second template parameter lists 
   // all attribute types used for token_def's during token definition (see 
@@ -844,9 +790,6 @@ struct ParserRunner {
 
   typedef lex::lexer<lexer_type> lexer;
 
-  // This is the token definition type (derived from the given lexer type).
-  //typedef example5_tokens<lexer_type> example5_tokens;
-
   // this is the iterator type exposed by the lexer 
   typedef lexer_type::iterator_type iterator_type;
 
@@ -855,7 +798,6 @@ struct ParserRunner {
   // this is the type of the grammar to parse
   typedef ExpressionGrammar<parser_wrapper> expr_grammer;
 
-
   // Define vars.
   //lexer tokens;
   parser_wrapper wrapper;            // The actual parser.
@@ -863,36 +805,31 @@ struct ParserRunner {
 
   expr_grammer calc;                  // Our parser definition.
 
-  TestProg2<parser_wrapper> testProg;
+  QliParser<parser_wrapper> qli_parser;
+
+  std::shared_ptr<QliProgramBuilderString> builder;
 
   ParserRunner()
-    : expr_tokens(&(wrapper.lexer)), calc(expr_tokens), testProg(wrapper, calc, expr_tokens)
+    : expr_tokens(&(wrapper.lexer)), 
+      calc(expr_tokens), 
+      qli_parser(wrapper, calc, expr_tokens)
   {
     wrapper.init();
   }
 
-  bool parse(const std::string& str)
+  // Starts a new QliProgramBuilderString
+  void startFile(const std::string filename) {
+    builder.reset(new QliProgramBuilderString(filename));
+    qli_parser.builder = builder;
+  }
+
+  bool parse_next_line(const std::string& str)
   {
-    // now we use the types defined above to create the lexer and grammar
-    // object instances needed to invoke the parsing process
-    //example5_tokens tokens;                         // Our lexer
+    builder->start_next_line(str);
 
-    //lexer tokens;
-    //ExpressionTokens<lexer_type> expr_tokens;
-    //expr_tokens.add_token_definitions(&tokens);
-    //grammer calc(expr_tokens);                  // Our parser
-
-
-    // At this point we generate the iterator pair used to expose the
-    // tokenized input stream.
-    std::string::const_iterator it = str.begin();
-    const char* startState = testProg.startState().state();
-    iterator_type iter = wrapper.lexer.begin(it, str.end(), startState);
+    iterator_type iter = wrapper.lexer.begin(
+      builder->current_position, builder->end, BOL.state());
     iterator_type end = wrapper.lexer.end();
-
-    // Note how we use the lexer defined above as the skip parser. It must
-    // be explicitly wrapped inside a state directive, switching the lexer 
-    // state for the duration of skipping whitespace.
 
     // Parsing is done based on the the token stream, not the character 
     // stream read from the input.
@@ -902,7 +839,12 @@ struct ParserRunner {
       *wrapper.grammar, 
       qi::in_state(WS.state())[wrapper.lexer.self]);
 
-    return (r && iter == end);
+    bool ok = (r && iter == end);
+
+    if (!ok) {
+      builder->parsing_failed();
+    }
+    return ok;
   }
 };
 
