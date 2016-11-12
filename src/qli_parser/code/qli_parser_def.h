@@ -5,6 +5,8 @@
 
 
 #include "qli_model.h"
+#include "qli_expression_constants.h"
+#include "qli_expression_parser.h"
 
 #include <boost/config/warning_disable.hpp>
 #include <boost/spirit/include/qi.hpp>
@@ -23,6 +25,7 @@
 
 namespace qli { namespace parser {
 namespace lex = boost::spirit::lex;
+namespace qi = boost::spirit::qi;
 namespace phoenix = boost::phoenix;
 
 using boost::spirit::_1;
@@ -772,6 +775,9 @@ struct ParserRunner {
   // QLI program builder.
   std::shared_ptr<QliProgramBuilderString> builder;
 
+  // Maximum number of errors in a single file before parse() gives up.
+  int max_errors{ 5 };
+
   ParserRunner()
     : expr_tokens(&(wrapper.lexer)), 
       expression_grammar(expr_tokens), 
@@ -781,7 +787,7 @@ struct ParserRunner {
   }
 
   // Starts a new QliProgramBuilderString
-  void startFile(const std::string filename) {
+  void startFile(const std::string& filename) {
     builder.reset(new QliProgramBuilderString(filename));
     qli_parser.builder = builder;
   }
@@ -816,10 +822,7 @@ struct ParserRunner {
     return ok;
   }
 
-  virtual int maxErrors() {
-    return 5;
-  }
-
+  // Parse a qli file.
   std::shared_ptr<QliProgram>& parse(
     std::istream& infile, const std::string& filename, std::ostream& err_out) {
     startFile(filename);
@@ -829,7 +832,7 @@ struct ParserRunner {
     while (std::getline(std::cin, line))
     {
       if (!parse_next_line(line)) {
-        if (builder->qliProg->errors.size() > maxErrors()) {
+        if (builder->qliProg->errors.size() > max_errors) {
           builder->add_too_many_errors();
         }
 
@@ -838,7 +841,7 @@ struct ParserRunner {
           ++next_error;
         }
 
-        if (builder->qliProg->errors.size() > maxErrors()) {
+        if (builder->qliProg->errors.size() > max_errors) {
           return builder->qliProg;
         }
       }

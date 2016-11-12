@@ -300,7 +300,7 @@ public:
 } // namespace qli
 
 namespace std {
-ostream& operator << (ostream& out, const qli::Expression& expr) {
+inline ostream& operator << (ostream& out, const qli::Expression& expr) {
 	out << "Expression";
 	return out;
 } // namespace std

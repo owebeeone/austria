@@ -271,7 +271,8 @@ public:
       << ":" << diag.source_location.end_position
       << ": " << diag.error_id.error_level
       << ": " << diag.error_id.description
-      << ": " << diag.detail;
+      << ": " << diag.detail
+      << "\n";
   }
 
 private:
