@@ -253,8 +253,25 @@ public:
     instructions.push_back(instruction);
   }
 
-  void report_error(SourceLocation location, QliError error, const std::string detail) {
+  bool has_errors() {
+    return !errors.empty();
+  }
+
+  void report_error(
+    SourceLocation location, const QliError& error, const std::string detail) {
     errors.push_back(Diagnostic{ location, error, detail });
+  }
+
+  void print_error(int error_index, std::ostream& err_out) {
+    const Diagnostic& diag = errors.at(error_index);
+    err_out
+      << filename
+      << ":" << diag.source_location.line_number
+      << ":" << diag.source_location.start_position
+      << ":" << diag.source_location.end_position
+      << ": " << diag.error_id.error_level
+      << ": " << diag.error_id.description
+      << ": " << diag.detail;
   }
 
 private:
@@ -273,9 +290,9 @@ private:
  public:
   // The source file name (if generated from file).
   std::string filename;
- private:
-
   std::vector<Diagnostic> errors;
+
+ private:
   typedef std::list<std::shared_ptr<Instruction> > IListType;
   IListType instructions;
 };
@@ -287,6 +304,9 @@ struct QliProgramBuilder {
 
   // Fills the SourceLocation with the line and position details.
   virtual void fill_source_location(SourceLocation& source_location) = 0;
+
+  // Set last position for the next instruction on current line.
+  virtual void set_last_position() = 0;
 
   // Adds an Instuction, also fills source location.
   virtual void add(const std::shared_ptr<Instruction>& instruction) = 0;
@@ -314,21 +334,28 @@ struct QliProgramBuilderString : QliProgramBuilder {
     source_location.end_position = current_position - begin;
   }
 
+  virtual void set_last_position() override {
+    last_position = current_position;
+  }
+
   virtual void add(const std::shared_ptr<Instruction>& instruction) override {
     fill_source_location(instruction->source_location);
-    // Set last position for the next instruction on current line.
-    last_position = current_position;
-
+    set_last_position();
     qliProg->add(instruction);
   }
 
-  void parsing_failed() {
+  void add_syntax_error() {
+    add_diag(QliError::SYNTAX_ERROR, std::string(last_position, current_position));
+  }
+
+  void add_too_many_errors() {
+    add_diag(QliError::TOO_MANY_ERRORS, "");
+  }
+
+  void add_diag(const QliError& error_id, const std::string& detail) {
     SourceLocation source_location;
     fill_source_location(source_location);
-    qliProg->report_error(
-      source_location,
-      QliError::SYNTAX_ERROR,
-      std::string(last_position, current_position));
+    qliProg->report_error(source_location, error_id, detail);
   }
 
   int current_line_number{ 0 };

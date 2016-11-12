@@ -318,7 +318,7 @@ public:
     };
   }
 
-  // Create a phoenix lambda for filling in fields.
+  // Create a phoenix lambda for filling in field with _1.
   template <typename S, typename R>
   inline auto field_fill(R IType::* memberPtr) {
     return bind(
@@ -415,8 +415,6 @@ public:
         ]
       );
   }
-  //const Syntax& SYNTAX{ "VP", NumberArg('d1'), CommaNumberArg('d2'),
-  //OptionalLtArg('speed'), OptionalGtArg('o') };
 };
 
 template <typename P>
@@ -445,8 +443,6 @@ public:
       field_fill<std::string>(&IType::comment)
     ]);
   }
-
-//  const Syntax& SYNTAX{ "NO NEEDLE ON", MatchAllArg, "needle_on" };
 };
 
 template <typename P>
@@ -461,8 +457,6 @@ public:
       field_fill<std::string>(&IType::comment)
     ]);
   }
-
-//  const Syntax& SYNTAX{ "NO NEEDLE OFF", MatchAllArg, "needle_off" };
 };
 
 template <typename P>
@@ -477,7 +471,6 @@ public:
       field_fill<std::string>(&IType::comment)
     ]);
   }
-//  const Syntax& SYNTAX{ "NO", MatchAllArg };
 };
 
 template <typename P>
@@ -492,7 +485,6 @@ public:
       field_fill<std::string>(&IType::labelId)
     ];
   }
-//  const Syntax& SYNTAX{ '#', LabelArg("label"), "label" };
 };
 
 template <typename P>
@@ -507,7 +499,6 @@ public:
       field_fill<std::string>(&IType::axis)
     ]);
   }
-//  const Syntax& SYNTAX{ "CS" };
 };
 
 template <typename P>
@@ -522,7 +513,6 @@ public:
       field_fill<std::string>(&IType::planes)
     ]);
   }
-  //const Syntax& SYNTAX{ "VM", AxiiArg('axes') };
 };
 
 template <typename P>
@@ -536,18 +526,11 @@ public:
     veArg = '?';
 
     iRule = startToken.rule() >> -(veArg[
-      //bind(
-      //  [](InstructionWrapper<IType>& result) {
-      //    result->arg = true;
-      //  },
-      //  _val
-      //)
       field_fill_const(&IType::arg, true)
     ]);
   }
 
   RootRuleType veArg;
-  //  const Syntax& SYNTAX{ "VE", QueryArg() };
 };
 
 template <typename P>
@@ -576,9 +559,6 @@ public:
         ]
       );
   }
-
-  //const Syntax& SYNTAX{ "WW", NumberArg('unk1'), CommaNumberArg('unk2'),
-  //CommaNumberArg('unk3') };
 };
 
 template <typename P>
@@ -607,8 +587,6 @@ public:
         ]
       );
   }
-  //const Syntax& SYNTAX{ "AN", NumberArg('unk1', required = False), CommaNumberArg('unk2', required = False),
-  //CommaNumberArg('unk3', required = False) };
 };
 
 template <typename P>
@@ -623,7 +601,6 @@ public:
       field_fill<std::string>(&IType::axis)
     ]);
   }
-  //  const Syntax& SYNTAX{ "BG", AxiiArg('axes') };
 };
 
 template <typename P>
@@ -653,7 +630,6 @@ public:
         )
       );
   }
-//  const Syntax& SYNTAX{ "EN", BitMaskArg('mask')};
 };
 
 template <typename P>
@@ -668,7 +644,6 @@ public:
       field_fill<std::string>(&IType::axis)
     ]);
   }
-//  const Syntax& SYNTAX{ "AM", AxiiArg('axes')};
 };
 
 template <typename P>
@@ -702,10 +677,7 @@ public:
       field_fill<Expression>(&IType::rhs)
     ]);
   }
-//  const Syntax& SYNTAX{ "([A-Za-z0-9]+)=", MatchAllArg(), name = 'assign'};
 };
-
-
 
 template <typename PW>
 struct QliParser {
@@ -751,6 +723,9 @@ struct QliParser {
 #undef ADD_SYNTAX
 };
 
+// Utility for running the parser.
+// Note: Creation of ParserRunner can be costly, create once and use many
+// times.
 struct ParserRunner {
   // Iterator type used to expose the underlying input stream.
   typedef QliProgramBuilderString::base_iterator_type base_iterator_type;
@@ -772,34 +747,35 @@ struct ParserRunner {
     base_iterator_type, boost::mpl::vector<double, std::string>
   > token_type;
 
-  // Here we use the lexertl based lexer engine.
+  // Use the lexertl based lexer engine.
   typedef lex::lexertl::lexer<token_type> lexer_type;
 
   typedef lex::lexer<lexer_type> lexer;
 
-  // this is the iterator type exposed by the lexer 
+  // Iterator type exposed by the lexer.
   typedef lexer_type::iterator_type iterator_type;
 
   typedef ParserWrapper<iterator_type, lexer> parser_wrapper;
 
-  // this is the type of the grammar to parse
-  typedef ExpressionGrammar<parser_wrapper> expr_grammer;
+  // The expression grammar used by rules using expressions.
+  typedef ExpressionGrammar<parser_wrapper> ExpressionGrammarType;
 
-  // Define vars.
-  //lexer tokens;
-  parser_wrapper wrapper;            // The actual parser.
-  ExpressionTokens/*<lexer_type>*/ expr_tokens;
+  // A wrapper for the parser and lexer used to build rules.
+  parser_wrapper wrapper;
 
-  expr_grammer calc;                  // Our parser definition.
-
+  // The tokens used by expressions.
+  ExpressionTokens expr_tokens;
+  // Rules for expressions.
+  ExpressionGrammarType expression_grammar;
+  // Rules builder for qli parser.
   QliParser<parser_wrapper> qli_parser;
-
+  // QLI program builder.
   std::shared_ptr<QliProgramBuilderString> builder;
 
   ParserRunner()
     : expr_tokens(&(wrapper.lexer)), 
-      calc(expr_tokens), 
-      qli_parser(wrapper, calc, expr_tokens)
+      expression_grammar(expr_tokens), 
+      qli_parser(wrapper, expression_grammar, expr_tokens)
   {
     wrapper.init();
   }
@@ -810,13 +786,19 @@ struct ParserRunner {
     qli_parser.builder = builder;
   }
 
+  // Parses one line of QLI program.
+  // The str parameter must contain the entire line and
+  // this must be called for each successive line.
   bool parse_next_line(const std::string& str)
   {
     builder->start_next_line(str);
 
     iterator_type iter = wrapper.lexer.begin(
-      builder->current_position, builder->end, BOL.state());
+      builder->current_position, builder->end, WS.state());
     iterator_type end = wrapper.lexer.end();
+    ++iter; // Clean initial white space.
+    builder->set_last_position();
+    iter.set_state(iter.map_state(BOL.state()));
 
     // Parsing is done based on the the token stream, not the character 
     // stream read from the input.
@@ -829,9 +811,40 @@ struct ParserRunner {
     bool ok = (r && iter == end);
 
     if (!ok) {
-      builder->parsing_failed();
+      builder->add_syntax_error();
     }
     return ok;
+  }
+
+  virtual int maxErrors() {
+    return 5;
+  }
+
+  std::shared_ptr<QliProgram>& parse(
+    std::istream& infile, const std::string& filename, std::ostream& err_out) {
+    startFile(filename);
+
+    int next_error = 0;
+    std::string line;
+    while (std::getline(std::cin, line))
+    {
+      if (!parse_next_line(line)) {
+        if (builder->qliProg->errors.size() > maxErrors()) {
+          builder->add_too_many_errors();
+        }
+
+        while (next_error < builder->qliProg->errors.size()) {
+          builder->qliProg->print_error(next_error, err_out);
+          ++next_error;
+        }
+
+        if (builder->qliProg->errors.size() > maxErrors()) {
+          return builder->qliProg;
+        }
+      }
+    }
+
+    return builder->qliProg;
   }
 };
 

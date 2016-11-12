@@ -9,11 +9,11 @@ namespace qli { namespace parser {
 const std::string& IDENTIFIER_REGEX = *new std::string("([@\\^]?[a-zA-Z_][a-zA-Z0-9_]*)");
 const std::string& CONSTANTS_REGEX = *new std::string("([0-9]*\\.?[0-9]+)|([0-9]+\\.?[0-9]*)");
 
-// The Unicode "signature" or BOM sequence is also considered ws \xEF\xBB\xBF
+// The Unicode "signature" or BOM sequence is also considered ws \xEF\xBB\xBF.
 const std::string& SPACE_REGEX = *new std::string("((\\xEF\\xBB\\xBF)|[ \\t\\n\\r])+");
 
 // States.
-#define DEFINE_STATE(name) const LexerState& name(*new LexerStateValue(#name));
+#define DEFINE_STATE(name) const LexerState name = { #name };
 DEFINE_STATE(WS)
 DEFINE_STATE(COMMENT)
 DEFINE_STATE(BOL)

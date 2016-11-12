@@ -36,7 +36,8 @@ public:
     return &(iter->second);
   }
 
-  void report_error(SourceLocation location, QliError error, const std::string detail) {
+  void report_error(
+    SourceLocation location, const QliError& error, const std::string detail) {
     errors.push_back(Diagnostic{ location, error, detail });
   }
 

@@ -9,20 +9,15 @@ extern const std::string& IDENTIFIER_REGEX;
 extern const std::string& CONSTANTS_REGEX;
 extern const std::string& SPACE_REGEX;
 
-struct LexerStateValue {
-  LexerStateValue(const char* state) : state(state) {}
-  const char* state;
-};
-
+// Lexer states are "const char*". These are wrapped for type safety.
 struct LexerState {
-  LexerState(const LexerStateValue& value) : value(value) {}
   const char* state() const {
-    return value.state;
+    return str;
   }
-  const LexerStateValue& value;
+  const char* const str;
 };
 
-#define DECLARE_STATE(name) extern const LexerState& name;
+#define DECLARE_STATE(name) extern const LexerState name;
 
 // White space state state.
 DECLARE_STATE(WS)
