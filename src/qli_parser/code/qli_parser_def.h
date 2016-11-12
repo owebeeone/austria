@@ -34,11 +34,7 @@ using boost::spirit::qi::on_error;
 using boost::spirit::qi::retry;
 using boost::phoenix::val;
 
-struct MatchingType {
-
-};
-extern const MatchingType& MatchAllArg;
-
+// Wraps a qli instruction for passing within the parser.
 template <typename Itype>
 struct InstructionWrapper {
   typedef InstructionWrapper value_type;
@@ -65,6 +61,7 @@ struct InstructionWrapper {
   std::shared_ptr<Itype> instructionPtr;
 };
 
+// A generic post construction initializer.
 template <typename P>
 struct Initializable {
   virtual ~Initializable() {}
@@ -72,6 +69,7 @@ struct Initializable {
   virtual void initialize(P& p) = 0;
 };
 
+// Collector for initializeables.
 template <typename P>
 struct InitializableCollection {
 
@@ -88,6 +86,7 @@ struct InitializableCollection {
   std::vector<Initializable<P>*> collection;
 };
 
+// Defines a token that can be have multiple start states.
 template <typename P, typename Attribute = boost::spirit::unused_type>
 class TokenStates : public Initializable<P> {
 public:
@@ -117,10 +116,12 @@ public:
     tsi.add(this);
   }
 
+  // The rule that encapsulates the given start states.
   RuleType& rule() const {
     return tokenRules.back()->rule;
   }
 
+  // Initialize this TokenState.
   virtual void initialize(P& wrapper) override {
     for (auto tokenRule : tokenRules) {
       // Note: MSVC has trouble without first taking a reference.
@@ -165,6 +166,7 @@ private:
   std::vector<std::shared_ptr<TokenRule>> tokenRules;
 };
 
+// Terminals that are used by multiple instructions.
 template <typename P>
 struct SharedTerms {
   typedef typename P::RootRuleType RootRuleType;
@@ -196,7 +198,7 @@ struct SharedTerms {
     "([a-zA-Z](,?[a-zA-Z])*)+", { PLANES_STATE }, INITIAL };
 };
 
-
+// Base class for syntax definitions. Exposes the initializer parameter classes.
 template <typename P>
 struct SyntaxInitializeParams : public Initializable<P> {
 
@@ -214,10 +216,9 @@ struct SyntaxInitializeParams : public Initializable<P> {
     std::shared_ptr<QliProgramBuilder>& program;
     RootRuleType* previousRule;
   };
-
 };
 
-
+// Base class for syntax definitions.
 template <typename P, typename Attribute = boost::spirit::unused_type>
 struct Syntax : public Initializable<typename SyntaxInitializeParams<P>::ProgramInitParams> {
 
@@ -245,6 +246,7 @@ struct Syntax : public Initializable<typename SyntaxInitializeParams<P>::Program
 
   virtual void initialize(ProgramInitParams& pip) override = 0;
 
+  // Creates a regex that ignores case.
   static std::string nameToRegex(const std::string& name) {
     return std::string("(?i:") + name + ")";
   }
@@ -252,26 +254,11 @@ struct Syntax : public Initializable<typename SyntaxInitializeParams<P>::Program
   InitializableCollection<P> tsc;
   TokenStates<P, Attribute> startToken;
   const std::string name;
-};
-
-template <typename P, typename Attribute = boost::spirit::unused_type>
-class SyntaxParsertWrapper : public Syntax<P, Attribute> {
-public:
-
-  SyntaxParsertWrapper(
-    SyntaxCollection& sc, 
-    const std::string& prefix_regex,
-    const std::string& alt_name,
-    const std::vector<LexerState>& startStates,
-    const LexerState endState)
-    : Syntax<P, Attribute>(sc, prefix_regex, name, startStates, endState) {}
-
-
   RootRuleType commandRule;
 };
 
 template <typename I, typename P, typename Attribute = boost::spirit::unused_type>
-class SyntaxSpec : public SyntaxParsertWrapper<P, Attribute> {
+class SyntaxSpec : public Syntax<P, Attribute> {
 public:
   typedef I IType;  // Instruction type.
   typedef SyntaxSpec<I, P, Attribute> BaseType;
@@ -284,7 +271,7 @@ public:
       const std::string& name,
       const std::vector<LexerState>& startStates = COMMAND_START,
       const LexerState endState = INITIAL)
-    : SyntaxParsertWrapper<P, Attribute>(
+    : Syntax<P, Attribute>(
       sc, nameToRegex(name), name, startStates, endState)
   {}
 
@@ -294,7 +281,7 @@ public:
       const std::string& name,
       const std::vector<LexerState>& startStates = COMMAND_START,
       const LexerState endState = INITIAL)
-    : SyntaxParsertWrapper<P, Attribute>(
+    : Syntax<P, Attribute>(
       sc, prefix_regex, name, startStates, endState)
   {}
 
