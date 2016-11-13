@@ -96,6 +96,11 @@ class AUSTRIA_EXPORT DirIterator
 
     virtual const DirEntry & GetEntry () const;
     
+    // Returns the directory being scanned.
+    const FilePath& DirName() const {
+      return m_dir_name;
+    }
+
     private:
 
     FileHandle m_handle;
@@ -232,6 +237,11 @@ class AUSTRIA_EXPORT Directory
     // ======== ~Directory =============================================
 
     virtual ~Directory ();
+
+    // Get the file path.
+    const FilePath& GetFilePath() const {
+      return m_dir_name;
+    }
 
     private:
 

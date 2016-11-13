@@ -89,7 +89,7 @@ namespace at
             {
                 throw FileErrorBasic ( error );
             }
-             else 
+            else 
             { 
                 return false; 
             } // end reached
@@ -118,18 +118,13 @@ namespace at
 
         const char *name = data.cFileName;
         // Check for and skip over Dot, Dot Dot
-        bool dotdot = false;
-        do
+        while (name[0] == '.' && (name[1] == '\0' || (name[1] == '.' && name[2] == '\0')))
         {
-            dotdot = name[0] == '.' && ( name[1] == '\0' || (name[1] =='.' && name[2] == '\0' ) );
-            if ( dotdot )
-            {
-                if ( Next () )
-                    name = m_dir_entry.m_entry_name.String ();
-                else
-                    return false; // no files!
-            }
-        } while ( dotdot );
+            if ( Next () )
+                name = m_dir_entry.m_entry_name.String ();
+            else
+                return false; // no files!
+        }
 
         // Save the first File
         m_dir_entry.m_entry_name = std::string ( name );

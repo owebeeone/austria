@@ -829,7 +829,7 @@ struct ParserRunner {
 
     int next_error = 0;
     std::string line;
-    while (std::getline(std::cin, line))
+    while (std::getline(infile, line))
     {
       if (!parse_next_line(line)) {
         if (builder->qliProg->errors.size() > max_errors) {
