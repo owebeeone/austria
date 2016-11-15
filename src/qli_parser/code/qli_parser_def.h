@@ -288,20 +288,52 @@ public:
       sc, prefix_regex, name, startStates, endState)
   {}
 
+  SyntaxSpec(const SyntaxSpec&) = delete;
+  SyntaxSpec& operator=(const SyntaxSpec&) = delete;
+
   virtual void initializeInstruction(InitParams& ip) = 0;
+
+  // Only used by WorkAroundMsvcOptimizerBug.
+  virtual SyntaxSpec* from() {
+    return this;
+  }
+
+  // Optimized (release) builds using MSVC Compiler Version 19.00.23918
+  // fail because the val() parameter results in providing a corrupted
+  // value to the calling lambda. This struct seems to work around
+  // the problem optimizations.
+  struct WorkAroundMsvcOptimizerBug {
+    WorkAroundMsvcOptimizerBug(SyntaxSpec* phis) : phis(phis) {}
+    
+    struct Pointer {
+      Pointer(SyntaxSpec* phis) : phis(phis->from()) {}
+      Pointer(const Pointer& other)
+        : phis(other.phis ? other.phis->from() : nullptr) {}
+      virtual Pointer& operator=(const Pointer& other) {
+        phis = other.phis ? other.phis->from() : nullptr;
+        return *this;
+      }
+      virtual ~Pointer() {}
+
+      virtual SyntaxSpec* operator->() const {
+        return phis;
+      }
+      SyntaxSpec* phis{ nullptr };
+    };
+
+    Pointer phis;
+  };
+
 
   virtual void initialize(ProgramInitParams& pip) override {
     tsc.initializeAll(pip.initParams.parserWrapper);
     initializeInstruction(pip.initParams);
+
     // This rule extracts the instruction and adds it to the program.
-    std::shared_ptr<QliProgramBuilder>& program = pip.program;
+    program = &(pip.program);
+
     auto ruleDef = iRule [
-        bind(
-            [&program](RuleValueType& value) {
-              program->add(value.instructionPtr);
-            }, 
-            _1
-        )
+        builder_adder_func(val(WorkAroundMsvcOptimizerBug(this)), _1)
       ];
 
     // Cascade the rules together.
@@ -341,6 +373,16 @@ public:
     );
   }
 
+  struct builder_adder {
+    void operator()(const WorkAroundMsvcOptimizerBug& waob, RuleValueType& value) const {
+      // std::cout << "name=" << waob.phis->name << " program=" << waob.phis->program << std::endl;
+      // std::cout << "name=" << waob.phis->name << " this=" << waob.phis.phis << std::endl;
+      (*(waob.phis->program))->add(value.instructionPtr);
+    }
+  };
+
+  std::shared_ptr<QliProgramBuilder>* program;
+  boost::phoenix::function<builder_adder> builder_adder_func;
   IRuleType iRule;
 };
 
@@ -661,7 +703,7 @@ public:
     iRule = startToken.rule() [
       bind(
         [](InstructionWrapper<IType>& result, const std::string& value) {
-          // Remove the "[ \\t]*=" suffix. End must have at least '='.
+          // Removes the "[ \\t]*=" suffix. End must have at least '='.
           for (auto end = value.end() - 1; end != value.begin();) {
             --end;
             switch (*end) {
