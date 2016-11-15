@@ -9,6 +9,28 @@
 #include <istream>
 #include <iostream>
 
+//
+// The qli::SyntaxChecker class provides a simple error reporter. The
+// code below shows how to syntax check a directory containing QLI files.
+//
+//int main() {
+//
+//  std::shared_ptr<qli::SyntaxChecker> sc{ new qli::SyntaxChecker() };
+//  std::shared_ptr<qli::FileCollector> files = qli::createFileCollector("*.[qQ][lL][iI]");
+//
+//  files->addFileSpec("<some path to dirs with qli files>");
+//
+//  std::shared_ptr<qli::FilesProcessor> processor =
+//    qli::createFilesProcessor(files, nullptr, nullptr, sc);
+//
+//  processor->processAllFiles();
+//
+//  std::cerr << "count = " << sc->processCount << "\n";
+//  std::cerr << "errors = " << sc->errorCount << "\n";
+//
+//  return 0;
+//}
+
 namespace qli {
 
 // Syntax checker for QLI files.

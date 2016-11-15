@@ -1,0 +1,39 @@
+#
+# ==================== DO NOT MODIFY THIS MAKEFILE ====================
+#
+#
+# Makefile is where you place local directory specific defines and
+# rules. Read the comment in the file $(MXI_ROOT)/make/MakeXS.  This
+# file contains a rich list of make variables that can be defined to
+# perform most required operations.
+#
+# This is a common Makefile.  This Makefile is identical for all
+# Makefile.xsi in the tree.  It performs the following features.
+# a) Detects the root of the tree and sets MXI_ROOT.
+# b) Includes the common include for make, MakeXS, which
+#	provides the standard set of targets (all, clean etc)
+# c) if an application Makefile exists, it is included
+#
+#
+#	If there are rules that should be considered before the MakeXS
+#	file is created, define the MXI_INITIALIZE macro to those targets.
+# 
+#
+
+ifeq ($(MXI_ROOT),)
+MXI_ROOT:=$(shell foo="`pwd`"; export foo; while [ "$$foo" \!= "/" -a \! -f "$$foo/make/MakeXS.m4" ]; do foo=`(cd "$$foo/.."; /bin/pwd)`; done ; echo $$foo)
+ifeq ($(MXI_ROOT),/)
+$(error MXI_ROOT is not defined or cannot be found)
+endif
+export MXI_ROOT
+endif
+
+include $(MXI_ROOT)/make/MakeXS
+
+$(MXI_ROOT)/make/MakeXS : $(MXI_INITIALIZE)
+	$(MAKE) -C $(MXI_ROOT)/make MakeXS
+
+#
+#
+# ==================== DO NOT MODIFY THIS MAKEFILE ====================
+
