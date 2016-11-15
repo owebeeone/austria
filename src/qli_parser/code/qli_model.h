@@ -297,6 +297,10 @@ public:
     errors.push_back(Diagnostic{ location, error, detail });
   }
 
+  int instruction_count() {
+    return instructions.size();
+  }
+
   void print_error(int error_index, std::ostream& err_out) {
     const Diagnostic& diag = errors.at(error_index);
     err_out
