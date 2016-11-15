@@ -1334,7 +1334,7 @@ class AUSTRIA_EXPORT Activity_ControlledSeated
 /**
  * AT_ActivityPerformBinder is a macro that implements a wrapper
  * class that can be used to aid inheriting an activity multiple
- * times in a single class to handle multiple evens.  A method
+ * times in a single class to handle multiple events.  A method
  * named Perform ## z_name is creaded that needs to be overriden
  * by an application.
  *

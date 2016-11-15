@@ -51,6 +51,19 @@ struct SelectConst<T, Const> {
 
 class QliException {};
 
+class QliResult {
+public:
+  QliResult() = default;
+  QliResult(const QliException& exception)
+    : exception(new QliException(exception)) {}
+
+  bool hasError() {
+    return exception.operator bool();
+  }
+
+  std::shared_ptr<const QliException> exception;
+};
+
 template <typename constness>
 class Visitor {
 public:
@@ -72,6 +85,33 @@ public:
   virtual void visit(typename SelectConst<WW, constness>::type* instruction) {}
   virtual void visit(typename SelectConst<AN, constness>::type* instruction) {}
   virtual void visit(typename SelectConst<AssignVariable, constness>::type* instruction) {}
+
+  // Called on termination.
+  virtual void result(const QliResult& result) {};
+};
+
+class QliProgram;
+
+// Provided by clients, one per file.
+class ProcessorResource {
+public:
+  virtual ~ProcessorResource() {}
+
+  virtual const std::string& filename() = 0;
+  virtual std::istream& inputStream() = 0;
+  virtual std::ostream& errorOutStream() = 0;
+
+  virtual void parseResult(const std::shared_ptr<QliProgram>& result) = 0;
+};
+
+// Provided by client to create context for processing a single file.
+template <typename constness>
+class VisitorFactory {
+ public:
+   virtual ~VisitorFactory() {}
+
+   virtual std::shared_ptr<Visitor<constness>> create(
+     std::shared_ptr<ProcessorResource> resource) = 0;
 };
 
 class Instruction {
@@ -230,11 +270,6 @@ public:
 
 #undef VISITOR_FUNCS
 
-class QliResult {
-public:
-  QliResult() = default;
-  QliResult(const QliException& exception) {}
-};
 
 // Contains a QLI program.
 class QliProgram {

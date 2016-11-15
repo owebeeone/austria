@@ -2,6 +2,8 @@
 #include "qli_parser.h"
 #include "qli_parser_def.h"
 
+#include "at_dir.h"
+
 #include <memory>
 
 namespace qli {

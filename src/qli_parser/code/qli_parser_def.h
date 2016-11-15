@@ -298,13 +298,14 @@ public:
     return this;
   }
 
-  // Optimized (release) builds using MSVC Compiler Version 19.00.23918
+  // Optimized (release) builds using MSVC Compiler Version 19.00.24215.1
   // fail because the val() parameter results in providing a corrupted
   // value to the calling lambda. This struct seems to work around
   // the problem optimizations.
   struct WorkAroundMsvcOptimizerBug {
     WorkAroundMsvcOptimizerBug(SyntaxSpec* phis) : phis(phis) {}
     
+#if 1 // Make 0 to show bug.
     struct Pointer {
       Pointer(SyntaxSpec* phis) : phis(phis->from()) {}
       Pointer(const Pointer& other)
@@ -320,6 +321,9 @@ public:
       }
       SyntaxSpec* phis{ nullptr };
     };
+#else
+    typedef SyntaxSpec* Pointer;
+#endif
 
     Pointer phis;
   };
