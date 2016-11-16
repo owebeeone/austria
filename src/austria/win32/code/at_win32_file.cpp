@@ -204,6 +204,11 @@ namespace at
                               MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH );
     }
 
+
+    std::unique_ptr<FileError> BaseFile::GetLastStaticError() {
+      return std::unique_ptr<FileError>(new FileErrorBasic(::GetLastError()));
+    }
+
     // ======== BaseFile::HardLink ======================================
     bool BaseFile::HardLink ( const FilePath & i_file_pathold, const FilePath & i_file_pathnew )
     {

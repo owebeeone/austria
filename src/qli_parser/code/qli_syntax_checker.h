@@ -82,6 +82,7 @@ class StlProcessorResource : public ProcessorResource {
   }
 
   virtual void parseResult(const std::shared_ptr<QliProgram>& result) override {
+    inputStream_.close();
     if (result->has_errors()) {
       ++syntaxChecker->errorCount;
     }

@@ -123,7 +123,9 @@ public:
     if (!argValues.testOnly) {
       if (!at::BaseFile::Rename(filename(), newFilename)) {
         ++syntaxChecker->renameFileErrors;
-        std::cerr << "Failed to rename to : " << newFilename.StlString() << "\n";
+        auto error = at::BaseFile::GetLastStaticError();
+        std::cerr << "Failed rename :" << error->What() 
+                  << " : " << newFilename.StlString() << "\n";
       }
     }
   }

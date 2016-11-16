@@ -51,6 +51,7 @@
 // External includes
 #include <string>
 #include <map>
+#include <memory>
 
 // Austria namespace
 namespace at
@@ -859,6 +860,8 @@ class AUSTRIA_EXPORT BaseFile
     static const int SeekEnd; 
 
     public:
+
+    static std::unique_ptr<FileError> GetLastStaticError();
 
     // ======== Exists ===============================================
     /**
