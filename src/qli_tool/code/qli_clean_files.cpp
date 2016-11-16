@@ -6,7 +6,7 @@
 #include "qli_syntax_checker.h"
 
 #include "at_factory.h"
-
+#include "at_file.h"
 #include "cmdoptns.h"
 
 #include <memory>
@@ -51,6 +51,15 @@ ost::CommandOptionCollect foldersOrFilesToCheckArg(
   false, &command_option_list
 );
 
+class NullBuffer : public std::streambuf
+{
+public:
+  int overflow(int c) { return c; }
+};
+
+NullBuffer null_buffer;
+std::ostream null_stream(&null_buffer);
+
 struct ArgValues {
 
   void outputVerbose() const {
@@ -72,6 +81,64 @@ struct ArgValues {
   std::vector<std::string> foldersOrFilesToCheck{
     foldersOrFilesToCheckArg.values, 
     foldersOrFilesToCheckArg.values + foldersOrFilesToCheckArg.numValue };
+};
+
+class CleanFilesCheckerBase : public qli::SyntaxCheckerBase {
+ public:
+  int renameFileErrors{ 0 };
+  const ArgValues* argValuesPtr;
+};
+
+class CleanFilesResource : public qli::StlProcessorResource<CleanFilesCheckerBase> {
+public:
+  typedef qli::StlProcessorResource<CleanFilesCheckerBase> BaseType;
+  CleanFilesResource(const std::string& filename, CleanFilesCheckerBase* syntaxChecker) 
+    : BaseType(filename, syntaxChecker)
+  { }
+
+  virtual void parseResult(const std::shared_ptr<qli::QliProgram>& result) override {
+    BaseType::parseResult(result);
+
+    if (result->has_errors()) {
+      processErrorResult(result);
+    }
+  }
+
+  virtual std::ostream& errorOutStream() override {
+    if (syntaxChecker->argValuesPtr->verbose) {
+      return std::cerr;
+    } else {
+      return null_stream;
+    }
+  }
+
+  virtual void processErrorResult(const std::shared_ptr<qli::QliProgram>& result) {
+    const ArgValues& argValues = *(syntaxChecker->argValuesPtr);
+
+    at::FilePath newFilename{ filename() + argValues.cleanedSuffix };
+    if (argValues.verbose || argValues.testOnly) {
+      std::cout << "renaming : " << filename() << " to\n"
+                << "\t " << newFilename << "\n";
+    }
+    if (!argValues.testOnly) {
+      if (!at::BaseFile::Rename(filename(), newFilename)) {
+        ++syntaxChecker->renameFileErrors;
+        std::cerr << "Failed to rename to : " << newFilename.StlString() << "\n";
+      }
+    }
+  }
+};
+
+class CleanFilesChecker : public qli::SyntaxChecker<CleanFilesCheckerBase> {
+ public:
+   CleanFilesChecker(const ArgValues* argValuesPtr) {
+     this->argValuesPtr = argValuesPtr;
+   }
+
+   virtual std::shared_ptr<qli::ProcessorResource> newProcessorResource(
+     const std::string& filename) override {
+     return std::shared_ptr<qli::ProcessorResource>(new CleanFilesResource(filename, this));
+   }
 };
 
 class CleanFilesImpl : public ToolInterface {
@@ -117,8 +184,7 @@ class CleanFilesImpl : public ToolInterface {
 
   int performFilesClean(const ArgValues& argValues) {
     argValues.outputVerbose();
-    std::shared_ptr<qli::SyntaxChecker<>> sc{ 
-      new qli::SyntaxChecker<>() };
+    std::shared_ptr<CleanFilesChecker> sc{ new CleanFilesChecker(&argValues) };
 
     std::shared_ptr<qli::FileCollector> files = qli::createFileCollector(
       argValues.qliMatchPattern);
@@ -135,6 +201,7 @@ class CleanFilesImpl : public ToolInterface {
     std::cerr << "count = " << sc->processCount << "\n";
     std::cerr << "errors = " << sc->errorCount << "\n";
     std::cerr << "open errors = " << sc->openErrorCount << "\n";
+    std::cerr << "rename errors = " << sc->renameFileErrors << "\n";
 
     return 0;
   }

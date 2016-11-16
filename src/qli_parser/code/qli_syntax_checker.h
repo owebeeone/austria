@@ -62,6 +62,7 @@ class StlProcessorResource : public ProcessorResource {
  public:
   StlProcessorResource(const std::string& filename, B* syntaxChecker)
     : syntaxChecker(syntaxChecker), filename_(filename) {
+    ++syntaxChecker->processCount;
     if (inputStream_.fail()) {
       ++syntaxChecker->openErrorCount;
       errorOutStream() << "failed to open \"" << filename << "\": " << strerror(errno) << "\n";
@@ -95,7 +96,6 @@ class StlProcessorResource : public ProcessorResource {
 template <typename B>
 inline std::shared_ptr<ProcessorResource> SyntaxChecker<B>::newProcessorResource(
   const std::string& filename) {
-  ++ processCount;
   return std::shared_ptr<ProcessorResource>(
     new StlProcessorResource<B>(filename, this));
 }
