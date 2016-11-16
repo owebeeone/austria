@@ -15,38 +15,58 @@
 //
 //int main() {
 //
-//  std::shared_ptr<qli::SyntaxChecker> sc{ new qli::SyntaxChecker() };
-//  std::shared_ptr<qli::FileCollector> files = qli::createFileCollector("*.[qQ][lL][iI]");
 //
-//  files->addFileSpec("<some path to dirs with qli files>");
+//  std::shared_ptr<qli::SyntaxChecker<>> sc{
+//    new qli::SyntaxChecker<>() };
+//
+//  std::shared_ptr<qli::FileCollector> files = qli::createFileCollector(
+//    argValues.qliMatchPattern);
+//
+//  for (auto& value : argValues.foldersOrFilesToCheck) {
+//    files->addFileSpec(value);
+//  }
 //
 //  std::shared_ptr<qli::FilesProcessor> processor =
-//    qli::createFilesProcessor(files, nullptr, nullptr, sc);
+//  qli::createFilesProcessor(files, nullptr, nullptr, sc);
 //
 //  processor->processAllFiles();
 //
 //  std::cerr << "count = " << sc->processCount << "\n";
 //  std::cerr << "errors = " << sc->errorCount << "\n";
+//  std::cerr << "open errors = " << sc->openErrorCount << "\n";
+//
 //
 //  return 0;
 //}
 
 namespace qli {
 
-// Syntax checker for QLI files.
-class SyntaxChecker : public ProcessorResourceFactory {
- public:
-  virtual std::shared_ptr<ProcessorResource> newProcessorResource(
-    const std::string& filename) override;
+class SyntaxCheckerBase : public ProcessorResourceFactory {
+public:
 
   int processCount{ 0 };
   int errorCount{ 0 };
+  int openErrorCount{ 0 };
 };
 
+// Syntax checker for QLI files.
+template <typename B = SyntaxCheckerBase>
+class SyntaxChecker : public B {
+ public:
+  virtual std::shared_ptr<ProcessorResource> newProcessorResource(
+    const std::string& filename) override;
+};
+
+template <typename B = SyntaxCheckerBase>
 class StlProcessorResource : public ProcessorResource {
  public:
-  StlProcessorResource(const std::string& filename, SyntaxChecker* syntaxChecker)
-    : syntaxChecker(syntaxChecker), filename_(filename) {}
+  StlProcessorResource(const std::string& filename, B* syntaxChecker)
+    : syntaxChecker(syntaxChecker), filename_(filename) {
+    if (inputStream_.fail()) {
+      ++syntaxChecker->openErrorCount;
+      errorOutStream() << "failed to open \"" << filename << "\": " << strerror(errno) << "\n";
+    }
+  }
 
   virtual const std::string& filename() override {
     return filename_;
@@ -66,17 +86,18 @@ class StlProcessorResource : public ProcessorResource {
     }
   }
 
-  SyntaxChecker* syntaxChecker;
+  B* syntaxChecker;
   const std::string filename_;
   std::ifstream inputStream_{ filename_ };
 };
 
 
-inline std::shared_ptr<ProcessorResource> SyntaxChecker::newProcessorResource(
+template <typename B>
+inline std::shared_ptr<ProcessorResource> SyntaxChecker<B>::newProcessorResource(
   const std::string& filename) {
   ++ processCount;
   return std::shared_ptr<ProcessorResource>(
-    new StlProcessorResource(filename, this));
+    new StlProcessorResource<B>(filename, this));
 }
 
 

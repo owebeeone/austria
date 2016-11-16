@@ -1,11 +1,13 @@
-#include "qli_clean_files.h"
 
+#include "qli_clean_files.h"
 #include "qli_tool_interface.h"
 #include "cmdline_utils.h"
 
+#include "qli_syntax_checker.h"
+
 #include "at_factory.h"
 
-#include "cmdoptns.h""
+#include "cmdoptns.h"
 
 #include <memory>
 #include <vector>
@@ -115,13 +117,31 @@ class CleanFilesImpl : public ToolInterface {
 
   int performFilesClean(const ArgValues& argValues) {
     argValues.outputVerbose();
+    std::shared_ptr<qli::SyntaxChecker<>> sc{ 
+      new qli::SyntaxChecker<>() };
+
+    std::shared_ptr<qli::FileCollector> files = qli::createFileCollector(
+      argValues.qliMatchPattern);
+
+    for (auto& value : argValues.foldersOrFilesToCheck) {
+      files->addFileSpec(value);
+    }
+
+    std::shared_ptr<qli::FilesProcessor> processor =
+      qli::createFilesProcessor(files, nullptr, nullptr, sc);
+
+    processor->processAllFiles();
+
+    std::cerr << "count = " << sc->processCount << "\n";
+    std::cerr << "errors = " << sc->errorCount << "\n";
+    std::cerr << "open errors = " << sc->openErrorCount << "\n";
 
     return 0;
   }
 
+
   int argc;
   const char** argv;
-
 };
 
 AT_MakeFactory2P("clean_files", CleanFilesImpl, ToolInterface, std::string, int, const char**);
