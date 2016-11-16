@@ -34,7 +34,7 @@ class FilesProcessorImpl : public FilesProcessor {
 
       if (input) {
         std::shared_ptr<qli::QliProgram> prog(
-          runner->parse(input, filename, std::cerr));
+          runner->parse(input, filename, errors));
 
         resources->parseResult(prog);
 
