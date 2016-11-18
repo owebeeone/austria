@@ -47,7 +47,7 @@ ost::CommandOptionArg qliMatchPatternArg(
 // List of files or directories to check. Folders are recuresively
 // loaded. Only files matching qliMatchPattern are selected.
 ost::CommandOptionCollect foldersOrFilesToCheckArg(
-  "collect", nullptr, "Files and/or folders to check.",
+  nullptr, nullptr, "Files and/or folders to check.",
   false, &command_option_list
 );
 
