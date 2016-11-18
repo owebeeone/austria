@@ -1,6 +1,8 @@
 
 /*
- * A variant of superfasthash
+ * A variant of superfasthash.
+ * 
+ * Licenced under LGPL.
  */
 
 

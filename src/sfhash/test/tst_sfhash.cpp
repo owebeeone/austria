@@ -31,6 +31,11 @@ AT_DefineTest(ATGrayCode, ATGrayCode, "Basic sfhash") {
     AT_TCAssert(sfhash::SFHash<T>("AAABBBCCCD").add("DDX").get() == hash, "Hashes should equal");
     AT_TCAssert(sfhash::SFHash<T>("AAABBBCCCDD").add("DX").get() == hash, "Hashes should equal");
     AT_TCAssert(sfhash::SFHash<T>("AAABBBCCCDDD").add("X").get() == hash, "Hashes should equal");
+
+    sfhash::SFHash<T> a("AAA");
+
+    AT_TCAssert(a.get() == sfhash::SFHash<T>("AAA").get(), "Hashes should equal");
+    AT_TCAssert(a.add("same!").get() == sfhash::SFHash<T>("same!").get(), "Hashes should equal");
   }
 
 };
