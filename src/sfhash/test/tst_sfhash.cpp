@@ -1,7 +1,10 @@
 
 #include "sfhash.h"
 #include "file_sfhash.h"
+#include "dedupe_files.h"
 
+#include <map>
+#include <vector>
 
 #include "at_unit_test.h"
 
@@ -43,9 +46,9 @@ AT_DefineTest(BasicSFHash, SFHash, "Basic sfhash") {
 AT_RegisterTest(BasicSFHash, SFHash);
 
 
-struct TestFile : sfhash::BlockReader {
+struct TestBlockReader : sfhash::BlockReader {
 
-  TestFile(const std::string& data, int blocksize)
+  TestBlockReader(const std::string& data, int blocksize)
     : data(data), blocksize(blocksize) {
   }
 
@@ -96,9 +99,143 @@ AT_DefineTest(FileSFHash, SFHash, "file sfhash") {
   template <typename T>
   T hashByFile(const std::string& data, int bs) {
 
-    TestFile file(data, bs);
-    return sfhash::FileSfhash<T>(&file);
+    std::shared_ptr<TestBlockReader> file{ new TestBlockReader(data, bs) };
+    return sfhash::FileSfhash<T>(file);
   }
 
 };
 AT_RegisterTest(FileSFHash, SFHash);
+
+std::map <std::string, std::string> files = {
+  { "file1", "content AA" },
+  { "file2", "content AB" },
+  { "file3", "content AC" },
+  { "file4", "content AA" },
+  { "file5", "content AB" },
+};
+
+class TestFile : public sfhash::File {
+public:
+  TestFile(const std::string& filename, const std::string& data)
+    : filename_(filename), data(data)
+  {}
+
+  virtual std::string filename() override {
+    return filename_;
+  }
+
+  virtual std::shared_ptr<sfhash::BlockReader> open() override {
+    return std::shared_ptr<sfhash::BlockReader>(new TestBlockReader(data, 10));
+  }
+
+  virtual std::string errorStr() override {
+    return "";
+  }
+
+  virtual void duplicatesFound(std::list<std::string>& dupes) override {
+
+  }
+
+  std::string filename_;
+  std::string data;
+};
+
+class TestFileProvider : public sfhash::FileProvider {
+public:
+  TestFileProvider(std::map <std::string, std::string>& files) 
+    : files(files) {
+  }
+
+  TestFileProvider(const TestFileProvider&) = delete;
+  TestFileProvider& operator=(const TestFileProvider&) = delete;
+
+  virtual bool hasNext() override {
+    return iter != files.end();
+  }
+
+  virtual std::shared_ptr<sfhash::File> next() override {
+    std::map <std::string, std::string>::iterator tmp = iter++;
+    return std::shared_ptr<sfhash::File>(new TestFile(tmp->first, tmp->second));
+  }
+
+  std::map <std::string, std::string> files;
+  std::map <std::string, std::string>::iterator iter = files.begin();
+};
+
+class TestCollisionData : public sfhash::CollisionData {
+public:
+  virtual std::list<std::string> getListAt(sfhash::HashType hash, int index) override {
+    auto iter = collisionData.find(hash);
+    if (iter == collisionData.end()) {
+      return std::list<std::string>();
+    }
+
+    std::vector<std::list<std::string>>& vec = iter->second;
+
+    if (vec.size() > index) {
+      return vec[index];
+    }
+    return std::list<std::string>();
+  }
+
+  virtual void addFileAt(const std::shared_ptr<sfhash::File>& file, sfhash::HashType hash, int index) {
+    std::vector<std::list<std::string>>& vec = collisionData[hash];
+
+    if (vec.size() <= index) {
+      vec.resize(index + 1);
+    }
+    std::list<std::string>& collisions = vec[index];
+    collisions.push_back(file->filename());
+  }
+
+  virtual void alreadySameFileAt(const std::shared_ptr<sfhash::File>& file, sfhash::HashType hash, int index) {
+    // Nothing to do here.
+  }
+
+  virtual void error(const std::shared_ptr<sfhash::File>& file) override {
+    // Nothing to do here.
+  }
+
+  std::map<sfhash::HashType, std::vector<std::list<std::string>>> collisionData;
+};
+
+class TestFileUtils : public sfhash::FileUtils {
+public:
+  TestFileUtils(const std::shared_ptr<TestFileProvider>& provider)
+    : provider(provider)
+  {}
+
+  // Compares for same contents of two files.
+  virtual bool areEqual(const std::string& file1, const std::string& file2) override {
+    auto iter1 = provider->files.find(file1);
+    auto iter2 = provider->files.find(file2);
+
+    if (iter1 == provider->files.end()) {
+      return false;
+    }
+    if (iter2 == provider->files.end()) {
+      return false;
+    }
+
+    return iter1->second == iter2->second;
+  }
+  std::shared_ptr<TestFileProvider> provider;
+};
+
+AT_DefineTest(Dedupe, SFHash, "dedupe") {
+
+  void Run()
+  {
+    std::shared_ptr<TestCollisionData> collisionData{ new TestCollisionData() };
+    std::shared_ptr<TestFileProvider> fileProvider{ new TestFileProvider(files) };
+    std::shared_ptr<TestFileUtils> fileUtils{ new TestFileUtils(fileProvider) };
+
+    sfhash::Deduper deduper{ fileProvider, collisionData, fileUtils };
+
+    deduper.run();
+
+  }
+
+
+};
+AT_RegisterTest(Dedupe, SFHash);
