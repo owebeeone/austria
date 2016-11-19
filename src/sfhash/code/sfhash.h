@@ -10,10 +10,11 @@
 #define __SFHASH_SFHASH_H__
 
 #include <string>
-#include <cstdint> /* Replace with <stdint.h> if appropriate */
+#include <cstdint>
 
 namespace sfhash {
 
+// A fast hash, not suitable for cryptographic use.
 template <typename HashT = uint32_t>
 class SFHash {
 
@@ -73,9 +74,6 @@ class SFHash {
           rem_data[1] = data[0];
           if (len >= 2) {
             rem_data[2] = data[1];
-          }
-          if (len == 3) {
-            rem_data[2] = data[2];
           }
           return *this;
         }
@@ -173,7 +171,8 @@ class SFHash {
       + (uint32_t)(((const uint8_t *)(data))[IsBigEndian() ? 1 : 0]);
   }
 
-  HashT kernel(const char * data, register HashT hash_value) {
+  // The hash kernel requires 4 bytes.
+  inline HashT kernel(const char * data, register HashT hash_value) {
     hash_value += get_uint32 (data);
     HashT tmp = (get_uint32(data + 2) << 11) ^ hash_value;
     hash_value = (hash_value << 16) ^ tmp;
