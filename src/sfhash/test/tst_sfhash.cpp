@@ -106,13 +106,6 @@ AT_DefineTest(FileSFHash, SFHash, "file sfhash") {
 };
 AT_RegisterTest(FileSFHash, SFHash);
 
-std::map <std::string, std::string> files = {
-  { "file1", "content AA" },
-  { "file2", "content AB" },
-  { "file3", "content AC" },
-  { "file4", "content AA" },
-  { "file5", "content AB" },
-};
 
 class TestFile : public sfhash::File {
 public:
@@ -201,41 +194,55 @@ public:
 
 class TestFileUtils : public sfhash::FileUtils {
 public:
-  TestFileUtils(const std::shared_ptr<TestFileProvider>& provider)
-    : provider(provider)
+  TestFileUtils(std::map <std::string, std::string>& files)
+    : files(files)
   {}
 
   // Compares for same contents of two files.
   virtual bool areEqual(const std::string& file1, const std::string& file2) override {
-    auto iter1 = provider->files.find(file1);
-    auto iter2 = provider->files.find(file2);
+    auto iter1 = files.find(file1);
+    auto iter2 = files.find(file2);
 
-    if (iter1 == provider->files.end()) {
+    if (iter1 == files.end()) {
       return false;
     }
-    if (iter2 == provider->files.end()) {
+    if (iter2 == files.end()) {
       return false;
     }
 
     return iter1->second == iter2->second;
   }
-  std::shared_ptr<TestFileProvider> provider;
+
+  std::map <std::string, std::string>& files;
+};
+
+std::map <std::string, std::string> files = {
+  { "file1", "content AA" },
+  { "file2", "content AB" },
+  { "file3", "content AC" },
+  { "file4", "content AA" },
+  { "file5", "content AB" },
 };
 
 AT_DefineTest(Dedupe, SFHash, "dedupe") {
-
   void Run()
   {
     std::shared_ptr<TestCollisionData> collisionData{ new TestCollisionData() };
     std::shared_ptr<TestFileProvider> fileProvider{ new TestFileProvider(files) };
-    std::shared_ptr<TestFileUtils> fileUtils{ new TestFileUtils(fileProvider) };
+    std::shared_ptr<TestFileUtils> fileUtils{ new TestFileUtils(files) };
 
     sfhash::Deduper deduper{ fileProvider, collisionData, fileUtils };
 
     deduper.run();
 
+    auto colls = collisionData->getListAt(sfhash::SFHash<sfhash::HashType>(files["file1"]).get(), 0);
+    AT_Assert(colls.size() == 2, "Expected file1 and file4 in list");
+
+    colls = collisionData->getListAt(sfhash::SFHash<sfhash::HashType>(files["file2"]).get(), 0);
+    AT_Assert(colls.size() == 2, "Expected file2 and file5 in list");
+
+    colls = collisionData->getListAt(sfhash::SFHash<sfhash::HashType>(files["file3"]).get(), 0);
+    AT_Assert(colls.size() == 1, "Expected only file3 in list");
   }
-
-
 };
 AT_RegisterTest(Dedupe, SFHash);
