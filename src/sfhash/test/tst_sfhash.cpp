@@ -2,6 +2,7 @@
 #include "sfhash.h"
 #include "file_sfhash.h"
 #include "dedupe_files.h"
+#include "collision_mem.h"
 
 #include <map>
 #include <vector>
@@ -155,42 +156,7 @@ public:
   std::map <std::string, std::string>::iterator iter = files.begin();
 };
 
-class TestCollisionData : public sfhash::CollisionData {
-public:
-  virtual std::list<std::string> getListAt(sfhash::HashType hash, int index) override {
-    auto iter = collisionData.find(hash);
-    if (iter == collisionData.end()) {
-      return std::list<std::string>();
-    }
 
-    std::vector<std::list<std::string>>& vec = iter->second;
-
-    if (vec.size() > index) {
-      return vec[index];
-    }
-    return std::list<std::string>();
-  }
-
-  virtual void addFileAt(const std::shared_ptr<sfhash::File>& file, sfhash::HashType hash, int index) {
-    std::vector<std::list<std::string>>& vec = collisionData[hash];
-
-    if (vec.size() <= index) {
-      vec.resize(index + 1);
-    }
-    std::list<std::string>& collisions = vec[index];
-    collisions.push_back(file->filename());
-  }
-
-  virtual void alreadySameFileAt(const std::shared_ptr<sfhash::File>& file, sfhash::HashType hash, int index) {
-    // Nothing to do here.
-  }
-
-  virtual void error(const std::shared_ptr<sfhash::File>& file) override {
-    // Nothing to do here.
-  }
-
-  std::map<sfhash::HashType, std::vector<std::list<std::string>>> collisionData;
-};
 
 class TestFileUtils : public sfhash::FileUtils {
 public:
@@ -227,7 +193,7 @@ std::map <std::string, std::string> files = {
 AT_DefineTest(Dedupe, SFHash, "dedupe") {
   void Run()
   {
-    std::shared_ptr<TestCollisionData> collisionData{ new TestCollisionData() };
+    std::shared_ptr<sfhash::CollisionDataMem> collisionData{ new sfhash::CollisionDataMem() };
     std::shared_ptr<TestFileProvider> fileProvider{ new TestFileProvider(files) };
     std::shared_ptr<TestFileUtils> fileUtils{ new TestFileUtils(files) };
 
