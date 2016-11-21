@@ -202,13 +202,13 @@ AT_DefineTest(Dedupe, SFHash, "dedupe") {
     deduper.run();
 
     auto colls = collisionData->getListAt(sfhash::SFHash<sfhash::HashType>(files["file1"]).get(), 0);
-    AT_Assert(colls.size() == 2, "Expected file1 and file4 in list");
+    AT_TCAssert(colls.size() == 2, "Expected file1 and file4 in list");
 
     colls = collisionData->getListAt(sfhash::SFHash<sfhash::HashType>(files["file2"]).get(), 0);
-    AT_Assert(colls.size() == 2, "Expected file2 and file5 in list");
+    AT_TCAssert(colls.size() == 2, "Expected file2 and file5 in list");
 
     colls = collisionData->getListAt(sfhash::SFHash<sfhash::HashType>(files["file3"]).get(), 0);
-    AT_Assert(colls.size() == 1, "Expected only file3 in list");
+    AT_TCAssert(colls.size() == 1, "Expected only file3 in list");
   }
 };
 AT_RegisterTest(Dedupe, SFHash);

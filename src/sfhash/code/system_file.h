@@ -20,12 +20,12 @@ class BlockReaderStream : public BlockReader {
   }
 
   virtual bool eof() override {
-    return bool(in);
+    return block.len == 0;
   }
 
   std::ifstream in;
   char data[1 << 14];
-  sfhash::BlockReader::Block block{ 0, data };
+  sfhash::BlockReader::Block block{ 1, data };
 };
 
 class FileStream : public File {
