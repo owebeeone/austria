@@ -15,7 +15,7 @@ class BlockReader {
   // Describes a block of data. Ownershit of data pointer is not transferred.
   struct Block {
     int len;
-    const char* data;
+    const char* data;  // Only valid for life of BlockReader and before next call to read().
   };
   
   // Read a block of data. The block size is determined.

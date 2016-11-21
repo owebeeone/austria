@@ -114,7 +114,7 @@ public:
     : filename_(filename), data(data)
   {}
 
-  virtual std::string filename() override {
+  virtual const std::string& filename() override {
     return filename_;
   }
 

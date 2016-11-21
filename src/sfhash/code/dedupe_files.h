@@ -17,7 +17,7 @@ class File {
 public:
 
   // Provides the file name.
-  virtual std::string filename() = 0;
+  virtual const std::string& filename() = 0;
 
   // Provides a block reader.
   virtual std::shared_ptr<BlockReader> open() = 0;
