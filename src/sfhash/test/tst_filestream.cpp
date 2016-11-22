@@ -78,9 +78,41 @@ AT_DefineTest(Basic, FileStreamDedupe, "Basic") {
 
     deduper.run();
 
+    AT_TCAssert(collisionData->collisionData.size() == 4, "Expected open ofstream.");
   }
 
 };
 AT_RegisterTest(Basic, FileStreamDedupe);
+
+class TestCollisionDeduper : public sfhash::Deduper {
+public:
+  TestCollisionDeduper(
+    const std::shared_ptr<sfhash::FileProvider>& fileProvider,
+    const std::shared_ptr<sfhash::CollisionData>& collisionData,
+    const std::shared_ptr<sfhash::FileUtils>& fileUtils)
+    : sfhash::Deduper(fileProvider, collisionData, fileUtils)
+  {}
+  virtual sfhash::HashType hashFile(const std::shared_ptr<sfhash::BlockReader>& reader) {
+    return 911;
+  }
+};
+
+AT_DefineTest(Collisions, FileStreamDedupe, "Hash collision") {
+
+  void Run()
+  {
+    std::shared_ptr<sfhash::CollisionDataMem> collisionData{ new sfhash::CollisionDataMem() };
+    std::shared_ptr<TestSystemFileProvider> fileProvider{ new TestSystemFileProvider() };
+    std::shared_ptr<sfhash::FileUtilsStream> fileUtils{ new sfhash::FileUtilsStream() };
+
+    TestCollisionDeduper deduper{ fileProvider, collisionData, fileUtils };
+
+    deduper.run();
+
+    AT_TCAssert(collisionData->collisionData.size() == 4, "Expected open ofstream.");
+  }
+
+};
+AT_RegisterTest(Collisions, FileStreamDedupe);
 
 }  // namespace anon

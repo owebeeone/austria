@@ -11,7 +11,7 @@ namespace sfhash {
 
 class BlockReaderStream : public BlockReader {
  public:
-  BlockReaderStream(const std::string& filename) : in(filename) {}
+  BlockReaderStream(const std::string& filename) : in(filename, std::ifstream::binary) {}
 
   virtual const Block& read() override {
     auto reader = in.rdbuf();
@@ -60,30 +60,32 @@ public:
 class FileUtilsStream : public FileUtils {
 public:
   virtual bool areEqual(const std::string& file1, const std::string& file2) override {
-    std::ifstream in1{file1};
+    std::ifstream in1{file1, std::ifstream::binary};
     if (!in1.is_open()) {
       return false;
     }
-    std::ifstream in2{file2};
+    std::ifstream in2{file2, std::ifstream::binary};
     if (!in2.is_open()) {
       return false;
     }
     std::vector<char> buf1(1 << 14);
     std::vector<char> buf2(buf1.size());
 
-    while (in1 && in2) {
-      int size1 = in1.rdbuf()->sgetn(&buf1[0], buf1.size());
-      int size2 = in2.rdbuf()->sgetn(&buf2[0], buf1.size());
+    int size1;
+    int size2;
+    do {
+      size1 = in1.rdbuf()->sgetn(&buf1[0], buf1.size());
+      size2 = in2.rdbuf()->sgetn(&buf2[0], buf1.size());
       if (size1 != size2) {
         return false;
       }
-      if (std::memcmp(&buf1[0], &buf1[1], size1)) {
+      if (std::memcmp(&buf1[0], &buf2[0], size1) != 0) {
         return false;
       }
-    }
+    } while (size1);
 
     // Should both be at end of file.
-    return !in1 && !in2;
+    return true;
   }
 };
 

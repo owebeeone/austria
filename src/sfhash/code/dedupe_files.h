@@ -86,13 +86,18 @@ public:
     }
   }
 
+  // Allow overriding in tests for testing has hcollisions.
+  virtual HashType hashFile(const std::shared_ptr<BlockReader>& reader) {
+    return FileSfhash<HashType>(reader);
+  }
+
   void dedupeCheck(const std::shared_ptr<File>& file) {
     std::shared_ptr<BlockReader> reader = file->open();
     if (!reader) {
       collisionData->error(file);
       return;
     }
-    HashType hash = FileSfhash<HashType>(reader);
+    HashType hash = hashFile(reader);
     reader.reset();  // Closes reader.
 
     for (int i = 0; true; ++i) {
@@ -108,9 +113,12 @@ public:
           != std::end(collisions)) {
           // File is already in the list.
           collisionData->alreadySameFileAt(file, hash, i);
+
+          break;
         } else if (fileUtils->areEqual(file->filename(), collisions.front())) {
           // OK - we have collision. Files are same but different names.
           collisionData->addFileAt(file, hash, i);
+          break;
         }
       }
     }

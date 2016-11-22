@@ -9,8 +9,9 @@
 
 #include "at_unit_test.h"
 
-AT_TestArea(SFHash, "sfhash");
+namespace {
 
+AT_TestArea(SFHash, "sfhash");
 
 AT_DefineTest(BasicSFHash, SFHash, "Basic sfhash") {
 
@@ -212,3 +213,41 @@ AT_DefineTest(Dedupe, SFHash, "dedupe") {
   }
 };
 AT_RegisterTest(Dedupe, SFHash);
+
+class TestCollisionDeduper : public sfhash::Deduper {
+public:
+  TestCollisionDeduper(
+    const std::shared_ptr<sfhash::FileProvider>& fileProvider,
+    const std::shared_ptr<sfhash::CollisionData>& collisionData,
+    const std::shared_ptr<sfhash::FileUtils>& fileUtils)
+    : sfhash::Deduper(fileProvider, collisionData, fileUtils)
+  {}
+  virtual sfhash::HashType hashFile(const std::shared_ptr<sfhash::BlockReader>& reader) {
+    return 911;
+  }
+};
+
+AT_DefineTest(DedupeCollision, SFHash, "dedupe") {
+  void Run()
+  {
+    std::shared_ptr<sfhash::CollisionDataMem> collisionData{ new sfhash::CollisionDataMem() };
+    std::shared_ptr<TestFileProvider> fileProvider{ new TestFileProvider(files) };
+    std::shared_ptr<TestFileUtils> fileUtils{ new TestFileUtils(files) };
+
+    TestCollisionDeduper deduper{ fileProvider, collisionData, fileUtils };
+
+    deduper.run();
+
+    auto colls = collisionData->getListAt(911, 0);
+    AT_TCAssert(colls.size() == 2, "Expected file1 and file4 in list");
+
+    colls = collisionData->getListAt(911, 1);
+    AT_TCAssert(colls.size() == 2, "Expected file2 and file5 in list");
+
+    colls = collisionData->getListAt(911, 2);
+    AT_TCAssert(colls.size() == 1, "Expected only file3 in list");
+  }
+};
+AT_RegisterTest(DedupeCollision, SFHash);
+
+}  // namespace anon
