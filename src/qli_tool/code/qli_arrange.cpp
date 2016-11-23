@@ -11,6 +11,8 @@
 #include "at_file.h"
 #include "cmdoptns.h"
 
+#include <boost/filesystem.hpp>
+
 #include <memory>
 #include <vector>
 
@@ -102,20 +104,25 @@ public:
   std::shared_ptr<qli::FileCollector> collector;
 };
 
+
+
 class Arranger {
 public:
   Arranger(const ArgValues& argValues) 
     : argValues(argValues) {
+    arrangeDir.Clean();
+    arrangeDirStr = arrangeDir.StlString();
+    arrangeDirStrPrefix = arrangeDirStr + at::FilePath::s_directory_separator;
   }
 
-  std::shared_ptr<sfhash::CollisionDataMem> computeCollisionData() {
+  std::shared_ptr<sfhash::CollisionDataMem> computeCollisionData(const std::string& arrangeDirStr) {
 
     std::shared_ptr<qli::FileCollector> files{ 
       qli::createFileCollector(argValues.qliMatchPattern) };
 
     // We need to scan files in the arrangement directory as well so
     // we don't add files already in there.
-    files->addFileSpec(argValues.arrangementDirectory);
+    files->addFileSpec(arrangeDirStr);
     for (auto& value : argValues.foldersOrFilesToCheck) {
       files->addFileSpec(value);
     }
@@ -123,7 +130,6 @@ public:
     std::shared_ptr<sfhash::CollisionDataMem> collisionData{ new sfhash::CollisionDataMem() };
     std::shared_ptr<ArrangementFilesProvider> fileProvider{ new ArrangementFilesProvider(files) };
     std::shared_ptr<sfhash::FileUtilsStream> fileUtils{ new sfhash::FileUtilsStream() };
-
 
     sfhash::Deduper deduper{ fileProvider, collisionData, fileUtils };
 
@@ -134,14 +140,91 @@ public:
   }
 
   bool perform() {
+    std::shared_ptr<sfhash::CollisionDataMem> collisionData = computeCollisionData(arrangeDirStr);
 
-    std::shared_ptr<sfhash::CollisionDataMem> collisionData = computeCollisionData();
+    std::shared_ptr<sfhash::CollisionDataIter> iter = collisionData->iter();
 
+    while (iter->hasNext()) {
+      auto files = iter->next();
+      ++countUniqueFiles;
+      arrangeFiles(files);
+    }
 
+    std::cout << "Arranged files: " << countArranged << "\n";
+    std::cout << "Copy errors:    " << copyErrors << "\n";
+    std::cout << "Unique files:   " << countUniqueFiles << "\n";
+    std::cout << "Duplicates (not in arrangement dir): " << duplicateFiles << "\n";
     return true;
   }
 
+  int countFilesInArrangeDir(const std::set<std::string>& files) const {
+    auto it = files.lower_bound(arrangeDirStr);
+    int count = 0;
+    while (it != files.end()) {
+      const std::string& name = *it;
+      auto loc = name.find(arrangeDirStrPrefix);
+      if (loc != 0) {
+        break;
+      }
+      ++count;
+      ++it;
+    }
+
+    return count;
+  }
+
+  void arrangeFiles(const std::set<std::string>& files) {
+    int count = countFilesInArrangeDir(files);
+    if (!count) {
+      duplicateFiles += files.size() - 1;
+      // File is not in arrangement dir.
+      arrangeFile(*(files.begin()));
+    } else {
+      // This has an arranged file.
+      duplicateFiles += files.size() - count - 1;
+    }
+  }
+
+  void arrangeFile(const std::string& file) {
+    ++countArranged;
+
+    if (argValues.verbose) {
+      if (!mentioned) {
+        mentioned = true;
+        std::cout << "Arranging:\n";
+      }
+      std::cout << file << "\n";
+    }
+
+    if (!argValues.testOnly) {
+      at::FilePath oldFile(file);
+      auto dest = arrangeDir / oldFile.Tail();
+
+      // Try hard links. If it doesn't work, make a copy.
+      if (!at::BaseFile::HardLink(oldFile, dest)) {
+        // Failed to hard link.
+        try {
+          boost::filesystem::copy_file(
+            file, 
+            dest.StlString(), 
+            boost::filesystem::copy_option::overwrite_if_exists);
+        } catch (const boost::filesystem::filesystem_error& ex) {
+          std::cerr << "error copying " << file << ":" << ex.what() << "\n";
+          copyErrors++;
+        }
+      }
+    }
+  }
+
   const ArgValues& argValues;
+  at::FilePath arrangeDir{ argValues.arrangementDirectory };
+  std::string arrangeDirStr;
+  std::string arrangeDirStrPrefix;
+  int countUniqueFiles{ 0 };
+  int countArranged{ 0 };
+  int duplicateFiles{ 0 };
+  int copyErrors{ 0 };
+  bool mentioned{ false };
 };
 
 class ArrangeFilesImpl : public ToolInterface {
@@ -189,7 +272,9 @@ public:
   int performArrangement(const ArgValues& argValues) {
     argValues.outputVerbose();
 
-    return 0;
+    Arranger arranger(argValues);
+
+    return arranger.perform() ? 0 : 1;
   }
 
   int argc;

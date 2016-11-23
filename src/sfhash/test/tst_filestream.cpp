@@ -78,7 +78,7 @@ AT_DefineTest(Basic, FileStreamDedupe, "Basic") {
 
     deduper.run();
 
-    AT_TCAssert(collisionData->collisionData.size() == 4, "Expected open ofstream.");
+    AT_TCAssert(collisionData->collisionData->size() == 4, "Expected open ofstream.");
   }
 
 };
@@ -109,7 +109,7 @@ AT_DefineTest(Collisions, FileStreamDedupe, "Hash collision") {
 
     deduper.run();
 
-    AT_TCAssert(collisionData->collisionData.size() == 4, "Expected open ofstream.");
+    AT_TCAssert((*(collisionData->collisionData))[911].size() == 4, "Expected open ofstream.");
   }
 
 };

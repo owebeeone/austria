@@ -49,7 +49,8 @@ public:
     return std::strerror(errno);
   }
 
-  virtual void duplicatesFound(std::list<std::string>& dupes) {
+
+  virtual void duplicatesFound(const std::set<std::string>& dupes) {
     // Nothing to do here.
   }
 

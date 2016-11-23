@@ -127,7 +127,7 @@ public:
     return "";
   }
 
-  virtual void duplicatesFound(std::list<std::string>& dupes) override {
+  virtual void duplicatesFound(const std::set<std::string>& dupes) override {
 
   }
 
@@ -183,6 +183,15 @@ public:
   std::map <std::string, std::string>& files;
 };
 
+int countItems(const std::shared_ptr<sfhash::CollisionDataIter>& iter) {
+  int i = 0;
+  while (iter->hasNext()) {
+    ++i;
+    iter->next();
+  }
+  return i;
+}
+
 std::map <std::string, std::string> files = {
   { "file1", "content AA" },
   { "file2", "content AB" },
@@ -210,6 +219,8 @@ AT_DefineTest(Dedupe, SFHash, "dedupe") {
 
     colls = collisionData->getListAt(sfhash::SFHash<sfhash::HashType>(files["file3"]).get(), 0);
     AT_TCAssert(colls.size() == 1, "Expected only file3 in list");
+
+    AT_TCAssert(countItems(collisionData->iter()) == 3, "expected only 3 sets");
   }
 };
 AT_RegisterTest(Dedupe, SFHash);
@@ -246,6 +257,8 @@ AT_DefineTest(DedupeCollision, SFHash, "dedupe") {
 
     colls = collisionData->getListAt(911, 2);
     AT_TCAssert(colls.size() == 1, "Expected only file3 in list");
+
+    AT_TCAssert(countItems(collisionData->iter()) == 3, "expected only 3 sets");
   }
 };
 AT_RegisterTest(DedupeCollision, SFHash);
