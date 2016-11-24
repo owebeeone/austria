@@ -121,7 +121,7 @@ std::string lowercase(const std::string& str) {
 }
 
 // Filenames of the form "xxx-99.xxx" - extract the 99.
-std::regex& NAME_SCAN = *new std::regex(".*-([0-9]+)\\..*");
+std::regex& NAME_SCAN = *new std::regex(".*-n([0-9]+)\\..*");
 
 class Arranger {
 public:
@@ -190,13 +190,11 @@ public:
   void collectUsedNames(const std::set<std::string>& files) {
     ++countUniqueFiles;  // May as well count the unique file names.
 
-    auto it = files.lower_bound(arrangeDirStr);
+    // Scan all files for collisionNumber so that generated names don't collide.
+    auto it = files.begin();
     while (it != files.end()) {
       const std::string& fullname = *it;
-      auto loc = fullname.find(arrangeDirStrPrefix);
-      if (loc != 0) {
-        break;
-      }
+
       at::FilePath path(fullname);
       
       std::string name = path.Tail().StlString();
@@ -208,9 +206,11 @@ public:
           maxCollisionNumber = collisionNumber;
         }
       }
-
-      // Some file systems ignore case so we store all names in lowecase.
-      used_names.insert(lowercase(name));
+      auto loc = fullname.find(arrangeDirStrPrefix);
+      if (loc == 0) {
+        // Some file systems ignore case so we store all names in lowecase.
+        used_names.insert(lowercase(name));
+      }
       ++it;
     }
   }
@@ -239,7 +239,7 @@ public:
       arrangeFile(*(files.begin()));
     } else {
       // This has an arranged file.
-      duplicateFiles += files.size() - count - 1;
+      duplicateFiles += files.size() - count;
     }
   }
 
@@ -262,7 +262,7 @@ public:
     
     std::ostringstream strout;
 
-    strout << basename << "-" << suffixNumber << '.' << extension;
+    strout << basename << "-n" << suffixNumber << '.' << extension;
     std::string newName = strout.str();
 
     used_names.insert(lowercase(newName));
@@ -343,7 +343,7 @@ public:
         "[ options ]\n\n"
         "\tLocates all files with names matching pattern (usually *.qli) in\n"
         "\tthe given directories, including the arrangement directory and ensures\n"
-        "\tonly one instance exists in the arrangement directory.\n"
+        "\tat least one instance exists in the arrangement directory.\n"
         "\tThis operation should be idempotent. i.e. running a subsequent time\n"
         "\tshould not add any new files.\n",
         command_option_list
