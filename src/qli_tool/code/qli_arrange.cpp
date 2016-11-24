@@ -13,8 +13,14 @@
 
 #include <boost/filesystem.hpp>
 
+#include <cstdlib>
 #include <memory>
+#include <regex>
+#include <sstream>
 #include <vector>
+#include <unordered_map>
+#include <unordered_set>
+#include <locale>
 
 namespace qlit { namespace {
 // Command Line Options
@@ -104,7 +110,18 @@ public:
   std::shared_ptr<qli::FileCollector> collector;
 };
 
+std::string lowercase(const std::string& str) {
+  std::locale loc;
+  std::string result;
 
+  for(auto ch : str) {
+    result.push_back(std::tolower(ch, loc));
+  }
+  return result;
+}
+
+// Filenames of the form "xxx-99.xxx" - extract the 99.
+std::regex& NAME_SCAN = *new std::regex(".*-([0-9]+)\\..*");
 
 class Arranger {
 public:
@@ -115,7 +132,7 @@ public:
     arrangeDirStrPrefix = arrangeDirStr + at::FilePath::s_directory_separator;
   }
 
-  std::shared_ptr<sfhash::CollisionDataMem> computeCollisionData(const std::string& arrangeDirStr) {
+  void computeCollisionData(const std::string& arrangeDirStr) {
 
     std::shared_ptr<qli::FileCollector> files{ 
       qli::createFileCollector(argValues.qliMatchPattern) };
@@ -127,7 +144,7 @@ public:
       files->addFileSpec(value);
     }
 
-    std::shared_ptr<sfhash::CollisionDataMem> collisionData{ new sfhash::CollisionDataMem() };
+    collisionData.reset(new sfhash::CollisionDataMem());
     std::shared_ptr<ArrangementFilesProvider> fileProvider{ new ArrangementFilesProvider(files) };
     std::shared_ptr<sfhash::FileUtilsStream> fileUtils{ new sfhash::FileUtilsStream() };
 
@@ -136,25 +153,66 @@ public:
     // This can take a long time to run.
     deduper.run();
 
-    return collisionData;
   }
 
-  bool perform() {
-    std::shared_ptr<sfhash::CollisionDataMem> collisionData = computeCollisionData(arrangeDirStr);
-
+  void scanUniqueFilesSets(void (Arranger::*performer)(const std::set<std::string>&)) {
     std::shared_ptr<sfhash::CollisionDataIter> iter = collisionData->iter();
 
     while (iter->hasNext()) {
       auto files = iter->next();
-      ++countUniqueFiles;
-      arrangeFiles(files);
+      (this->*performer)(files);
     }
+  }
+
+  // Placing a single copy of each set of identical files into the arrangement
+  // directory.
+  // First we need to collect all file names in use in the arrangement directory
+  // to avoid clobering an existing file. When files are found to collide, we 
+  // add an integer suffix to the filename which is incremented. The stating 
+  // integer is found by parsing all file names and extracting the suffix for 
+  // all existing files.
+  // 
+  bool perform() {
+    computeCollisionData(arrangeDirStr);
+
+    scanUniqueFilesSets(&Arranger::collectUsedNames);
+    scanUniqueFilesSets(&Arranger::arrangeFiles);
 
     std::cout << "Arranged files: " << countArranged << "\n";
     std::cout << "Copy errors:    " << copyErrors << "\n";
     std::cout << "Unique files:   " << countUniqueFiles << "\n";
     std::cout << "Duplicates (not in arrangement dir): " << duplicateFiles << "\n";
     return true;
+  }
+
+  // There might be file name collision. This allows for creating new file
+  // names for files that collide with existing files.
+  void collectUsedNames(const std::set<std::string>& files) {
+    ++countUniqueFiles;  // May as well count the unique file names.
+
+    auto it = files.lower_bound(arrangeDirStr);
+    while (it != files.end()) {
+      const std::string& fullname = *it;
+      auto loc = fullname.find(arrangeDirStrPrefix);
+      if (loc != 0) {
+        break;
+      }
+      at::FilePath path(fullname);
+      
+      std::string name = path.Tail().StlString();
+      std::smatch match;
+      if (std::regex_match(name, match, NAME_SCAN)) {
+        std::string numberStr = match[1];
+        int collisionNumber = std::atoi(numberStr.c_str());
+        if (collisionNumber > maxCollisionNumber) {
+          maxCollisionNumber = collisionNumber;
+        }
+      }
+
+      // Some file systems ignore case so we store all names in lowecase.
+      used_names.insert(lowercase(name));
+      ++it;
+    }
   }
 
   int countFilesInArrangeDir(const std::set<std::string>& files) const {
@@ -185,21 +243,49 @@ public:
     }
   }
 
+  // Create a new file name that does not collide with any other
+  // name in the arrangement 
+  std::string decollide(const at::FilePath& file) {
+    at::FilePath namePath = file.Tail();
+    std::string name = namePath.StlString();
+
+    if (used_names.find(lowercase(name)) == used_names.end()) {
+      used_names.insert(lowercase(name));
+      return name;  // Name is not used.
+    }
+
+    std::string folder = file.Head().StlString();
+    int suffixNumber = getCollisionNumberForFolder(folder);
+
+    std::string extension = namePath.Extension();
+    std::string basename = namePath.Root().StlString();
+    
+    std::ostringstream strout;
+
+    strout << basename << "-" << suffixNumber << '.' << extension;
+    std::string newName = strout.str();
+
+    used_names.insert(lowercase(newName));
+    return newName;
+  }
+
+
   void arrangeFile(const std::string& file) {
     ++countArranged;
+
+    at::FilePath oldFile(file);
+    std::string newName = decollide(oldFile);
+    auto dest = arrangeDir / newName;
 
     if (argValues.verbose) {
       if (!mentioned) {
         mentioned = true;
         std::cout << "Arranging:\n";
       }
-      std::cout << file << "\n";
+      std::cout << file << " to " << dest.StlString() << "\n";
     }
 
     if (!argValues.testOnly) {
-      at::FilePath oldFile(file);
-      auto dest = arrangeDir / oldFile.Tail();
-
       // Try hard links. If it doesn't work, make a copy.
       if (!at::BaseFile::HardLink(oldFile, dest)) {
         // Failed to hard link.
@@ -216,15 +302,32 @@ public:
     }
   }
 
+  // Returns a number to append to file names that collide.
+  int getCollisionNumberForFolder(const std::string& folder) {
+    auto iter = folderToCollisionNumber.find(folder);
+
+    if (iter != std::end(folderToCollisionNumber)) {
+      return iter->second;
+    }
+    int newNumber = ++maxCollisionNumber;
+    folderToCollisionNumber.insert(std::make_pair(folder, newNumber));
+    return newNumber;
+  }
+
   const ArgValues& argValues;
   at::FilePath arrangeDir{ argValues.arrangementDirectory };
   std::string arrangeDirStr;
   std::string arrangeDirStrPrefix;
+  std::unordered_map<std::string, std::string> name_map;
+  std::unordered_set<std::string> used_names;  // Set of used file names
+  std::shared_ptr<sfhash::CollisionDataMem> collisionData;
   int countUniqueFiles{ 0 };
   int countArranged{ 0 };
   int duplicateFiles{ 0 };
   int copyErrors{ 0 };
   bool mentioned{ false };
+  int maxCollisionNumber = { 0 };
+  std::unordered_map<std::string, int> folderToCollisionNumber;
 };
 
 class ArrangeFilesImpl : public ToolInterface {
