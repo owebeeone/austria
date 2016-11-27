@@ -3,6 +3,7 @@
 #define __QLI_LINEAR_SIMPLE_H__
 
 // Simple linear algebra header only template library.
+//
 // This makes no attempt to optimize, it hopefully lets the compliler
 // do optimizations.
 namespace ls {
@@ -63,7 +64,7 @@ public:
     return * this;
   }
 
-  vec operator-() {
+  vec operator-() const {
     vec result;
     for (int i = 0; i < N; ++i) {
       result.val[i] = -val[i];
@@ -73,14 +74,14 @@ public:
 
 
   template <typename T2>
-  vec<N, typename prmo<T,T2>::mul_type> cross(const vec<N, T2>& other) {
+  vec<N, typename prmo<T,T2>::mul_type> cross(const vec<N, T2>& other) const {
     vec<N, typename prmo<T,T2>::mul_type> result;
 
     return result();
   }
 
   template <typename T2>
-  bool operator==(const vec<N, T2>& other) {
+  bool operator==(const vec<N, T2>& other) const {
     for (int i = 0; i < N; ++i) {
       if (val[i] != other.val[i]) {
         return false;
@@ -90,7 +91,7 @@ public:
   }
 
   template <typename T2>
-  bool operator!=(const vec<N, T2>& other) {
+  bool operator!=(const vec<N, T2>& other) const {
     return !(*this == other);
   }
 
@@ -129,6 +130,26 @@ typename prmo<T1,T2>::mul_type operator*(const vec<N, T1>& v1, const vec<N, T2>&
   typename prmo<T1,T2>::mul_type> result{};
   for (int i = 0; i < N; ++i) {
     result = result + v1.val[i] * v2.val[i];
+  }
+  return result;
+}
+
+// vec element wise min
+template <unsigned N, typename T1, typename T2>
+vec<N, typename prmo<T1,T2>::add_type> min(const vec<N, T1>& v1, const vec<N, T2>& v2) {
+  vec<N, typename prmo<T1,T2>::add_type> result;
+  for (int i = 0; i < N; ++i) {
+    result.val[i] = v1.val[i] > v2.val[i] ? v2.val[i] : v1.val[i];
+  }
+  return result;
+}
+
+// vec element wise max
+template <unsigned N, typename T1, typename T2>
+vec<N, typename prmo<T1,T2>::add_type> max(const vec<N, T1>& v1, const vec<N, T2>& v2) {
+  vec<N, typename prmo<T1,T2>::add_type> result;
+  for (int i = 0; i < N; ++i) {
+    result.val[i] = v1.val[i] < v2.val[i] ? v2.val[i] : v1.val[i];
   }
   return result;
 }
@@ -175,7 +196,7 @@ public:
     return * this;
   }
 
-  mat operator-() {
+  mat operator-() const {
     mat result;
     for (int i = 0; i < M; ++i) {
       result.vecs[i] = -vecs[i];
@@ -200,7 +221,7 @@ public:
   }
 
   template <typename T2>
-  bool operator==(const mat<M, N, T2>& other) {
+  bool operator==(const mat<M, N, T2>& other) const {
     for (int i = 0; i < M; ++i) {
       if (vecs[i] != other.vecs[i]) {
         return false;
@@ -210,12 +231,12 @@ public:
   }
 
   template <typename T2>
-  bool operator!=(const mat<M, N, T2>& other) {
+  bool operator!=(const mat<M, N, T2>& other) const {
     return !(*this == other);
   }
 
   // Transpose.
-  mat<N, M, T> t() {
+  mat<N, M, T> t() const {
     mat<N, M, T> result;
     for (int i = 0; i < M; ++i) {
       for (int j = 0; j < N; ++j) {
@@ -236,7 +257,7 @@ public:
 
   // scalar * mat
   template <typename T1>
-  mat<M, N, typename prmo<type,T1>::mul_type> scale(const T1& scalar) {
+  mat<M, N, typename prmo<type,T1>::mul_type> scale(const T1& scalar) const {
     mat<M, N, typename prmo<type,T1>::mul_type> result;
     for (int i = 0; i < M; ++i) {
       for (int j = 0; j < N; ++j) {
