@@ -72,14 +72,6 @@ public:
     return result;
   }
 
-
-  template <typename T2>
-  vec<N, typename prmo<T,T2>::mul_type> cross(const vec<N, T2>& other) const {
-    vec<N, typename prmo<T,T2>::mul_type> result;
-
-    return result();
-  }
-
   template <typename T2>
   bool operator==(const vec<N, T2>& other) const {
     for (int i = 0; i < N; ++i) {
@@ -152,6 +144,16 @@ vec<N, typename prmo<T1,T2>::add_type> max(const vec<N, T1>& v1, const vec<N, T2
     result.val[i] = v1.val[i] < v2.val[i] ? v2.val[i] : v1.val[i];
   }
   return result;
+}
+
+// vec3 cross product
+template <typename T1, typename T2>
+vec<3, typename prmo<T1,T2>::mul_type> cross(const vec<3, T1>& u, const vec<3, T2>& v) {
+  return vec<3, typename prmo<T1,T2>::mul_type> result {
+    u(1) * v(2) - u(2) * v(1), 
+    u(2) * v(0) - u(0) * v(2), 
+    u(0) * v(1) - u(1) * v(0), 
+  };
 }
 
 template <unsigned M, unsigned N, typename T>
