@@ -94,6 +94,7 @@ public:
   }
 
   virtual void visit(const VectorMotion* instruction) {
+    // TODO - fix axis.
   }
 
   virtual void visit(const VectorSequenceEnd* instruction) {

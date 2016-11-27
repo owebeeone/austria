@@ -119,7 +119,7 @@ vec<N, typename prmo<T1,T2>::sub_type> operator-(const vec<N, T1>& v1, const vec
 // DOT product
 template <unsigned N, typename T1, typename T2>
 typename prmo<T1,T2>::mul_type operator*(const vec<N, T1>& v1, const vec<N, T2>& v2) {
-  typename prmo<T1,T2>::mul_type> result{};
+  typename prmo<T1,T2>::mul_type result{};
   for (int i = 0; i < N; ++i) {
     result = result + v1.val[i] * v2.val[i];
   }
@@ -149,7 +149,7 @@ vec<N, typename prmo<T1,T2>::add_type> max(const vec<N, T1>& v1, const vec<N, T2
 // vec3 cross product
 template <typename T1, typename T2>
 vec<3, typename prmo<T1,T2>::mul_type> cross(const vec<3, T1>& u, const vec<3, T2>& v) {
-  return vec<3, typename prmo<T1,T2>::mul_type> result {
+  return vec<3, typename prmo<T1,T2>::mul_type> {
     u(1) * v(2) - u(2) * v(1), 
     u(2) * v(0) - u(0) * v(2), 
     u(0) * v(1) - u(1) * v(0), 

@@ -37,13 +37,41 @@ AT_DefineTest(LSVec, QLI_Executor, "LS Vector")
 
     ls::vec<2, float> vx(v);
 
-    AT_TCAssert(vx.val[0] == 1.125, "vx[0] should have 0.125");
-    AT_TCAssert(vx.val[1] == 2, "vx[1] should have 0");
+    AT_TCAssert(vx.val[0] == 1.125, "vx[0] should have 1.125");
+    AT_TCAssert(vx.val[1] == 2, "vx[1] should have 2");
 
     ls::vec<2, float> vy = v2 + -v2;
 
-    AT_TCAssert(vy.val[0] == 0, "vx[0] should have 0.125");
-    AT_TCAssert(vy.val[1] == 0, "vx[1] should have 0");
+    AT_TCAssert(vy.val[0] == 0, "vy[0] should have 0");
+    AT_TCAssert(vy.val[1] == 0, "vy[1] should have 0");
+
+    {
+      ls::vec<2, float> vx{ 1, 0 };
+      ls::vec<2, float> vy{ 1, 1 };
+
+      float dot = vx * vy;  // dot product.
+
+      AT_TCAssert(dot == 1, "vx[0] should have 0.125");
+    }
+
+    {
+      ls::vec<3, float> vx{ 1, 0, 0 };
+      ls::vec<3, float> vy{ 0, 1, 0 };
+      ls::vec<3, float> vz{ 0, 0, 1 };
+
+      ls::vec<3, float> cp = ls::cross(vx, vy);
+
+      AT_TCAssert(cp == vz, "cross product should be z axis");
+    }
+    {
+      ls::vec<3, float> v1{ 1, 1, 1 };
+      ls::vec<3, float> v2{ 2, 2, 2 };
+      ls::vec<3, float> vr{ 0, 0, 0 };
+
+      ls::vec<3, float> cp = ls::cross(v1, v2);
+
+      AT_TCAssert(cp == vr, "cross product should be zeros");
+    }
   }
 };
 
