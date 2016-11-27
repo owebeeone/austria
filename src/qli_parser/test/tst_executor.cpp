@@ -1,0 +1,112 @@
+
+#include "qli_extents.h"
+
+#include "at_unit_test.h"
+#include "at_status_report_basic.h"
+
+namespace {
+
+AT_TestArea(QLI_Executor, "Basic QLI parser test");
+
+
+ls::vec<2, double> v{ 1.125, 2 };
+ls::vec<2, float> v2{ 0.125, 1 };
+
+AT_DefineTest(LSVec, QLI_Executor, "LS Vector")
+{
+  void Run()
+  {
+
+    AT_TCAssert(v.val[0] == 1.125, "v[0] should have 1.1");
+
+    auto r = v - v2;
+
+    AT_TCAssert(r.val[0] == 1, "r[0] should have 1");
+    AT_TCAssert(r.val[1] == 1, "r[1] should have 1");
+
+    {
+      ls::vec<2, float> ini{ 0.125, 1 };
+
+      AT_TCAssert(ini.val[0] == 0.125, "ini[0] should have 0.125");
+      AT_TCAssert(ini.val[1] == 1, "ini[1] should have 1");
+    }
+    ls::vec<2, float> ini{ 0.125 };
+
+    AT_TCAssert(ini.val[0] == 0.125, "ini[0] should have 0.125");
+    AT_TCAssert(ini.val[1] == 0, "ini[1] should have 0");
+
+    ls::vec<2, float> vx(v);
+
+    AT_TCAssert(vx.val[0] == 1.125, "vx[0] should have 0.125");
+    AT_TCAssert(vx.val[1] == 2, "vx[1] should have 0");
+
+    ls::vec<2, float> vy = v2 + -v2;
+
+    AT_TCAssert(vy.val[0] == 0, "vx[0] should have 0.125");
+    AT_TCAssert(vy.val[1] == 0, "vx[1] should have 0");
+  }
+};
+
+AT_RegisterTest(LSVec, QLI_Executor);
+
+ls::mat<2, 2, double> m{ {1.125, 2}, {1.125, 2}, };
+ls::mat<2, 2, float> m2{ {0.125, 1}, {0.125, 1}, };
+
+AT_DefineTest(LSMat, QLI_Executor, "LS Matrix")
+{
+  void Run()
+  {
+    AT_TCAssert(m.vecs[0].val[0] == 1.125, "m[0][0] should have 1.125");
+
+    {
+      auto r = m - m2;
+
+      AT_TCAssert(r.vecs[0].val[0] == 1, "r[0][0] should have 1");
+      AT_TCAssert(r.vecs[0].val[1] == 1, "r[1][1] should have 1");
+    }
+    {
+      ls::mat<2, 2, double> m1{ {1, 2}, {3, 4}, };
+      ls::mat<2, 2, float> m2{ {5, 6}, {7, 8}, };
+
+      auto r = m1 * m2;
+
+      AT_TCAssert(r(0, 0) == 1*5+2*7, "r(0,0) wrong");
+      AT_TCAssert(r(0, 1) == 1*6+2*8, "r(0,1) wrong");
+      AT_TCAssert(r(1, 0) == 3*5+4*7, "r(1,0) wrong");
+      AT_TCAssert(r(1, 1) == 3*6+4*8, "r(1,1) wrong");
+    }
+    {
+      ls::mat<2, 2, double> m1{ {0, 1}, {1, 0}, };
+      ls::vec<2, float> v1{ {5, 6}, };
+
+      auto r = m1 * v1;
+
+      AT_TCAssert(r(0) == 6, "r[0] should have 6");
+      AT_TCAssert(r(1) == 5, "r[1] should have 5");
+
+      r = v1 * m1;
+
+      AT_TCAssert(r(0) == 6, "r[0] should have 6");
+      AT_TCAssert(r(1) == 5, "r[1] should have 5");
+    }
+    {
+      auto I = ls::mat<2, 2, float>::I();
+
+      AT_TCAssert(I(0, 0) == 1, "r[0][0] should have 1");
+      AT_TCAssert(I(1, 0) == 0, "r[1][0] should have 0");
+      AT_TCAssert(I(0, 1) == 0, "r[0][1] should have 0");
+      AT_TCAssert(I(1, 1) == 1, "r[1][1] should have 1");
+    }
+    {
+
+      ls::mat<2, 2, float> m{ {5, 6}, {7, 8}, };
+      ls::mat<2, 2, double> mt{ {5, 7}, {6, 8}, };
+
+      AT_TCAssert(m.t() == mt, "transpose is wrong");
+    }
+  }
+};
+
+AT_RegisterTest(LSMat, QLI_Executor);
+
+}

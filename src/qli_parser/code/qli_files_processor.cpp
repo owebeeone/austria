@@ -45,29 +45,31 @@ class FilesProcessorImpl : public FilesProcessor {
           continue;
         }
 
-        // Process the file for non-const run.
-        if (nonConstVistorFactories) {
-          for (auto& visitorFactory : *nonConstVistorFactories) {
-            if (visitorFactory) {
-              auto visitor = visitorFactory->create(resources);
-              auto result = prog->run(visitor.get());
-              visitor->result(result);
-              if (result.hasError()) {
-                return; // Terminate processing when errors occur.
+        if (nonConstVistorFactories || constVistorFactories) {
+          QliExecutor executor{ prog };
+
+          // Process the file for non-const run.
+          if (nonConstVistorFactories) {
+            for (auto& visitorFactory : *nonConstVistorFactories) {
+              if (visitorFactory) {
+                auto visitor = visitorFactory->create(resources, &executor);
+                bool hasSucceeded = executor.runProgram(visitor.get());
+                if (!hasSucceeded) {
+                  return; // Terminate processing when errors occur.
+                }
               }
             }
           }
-        }
 
-        // Process the file for const run.
-        if (constVistorFactories) {
-          for (auto& visitorFactory : *constVistorFactories) {
-            if (visitorFactory) {
-              auto visitor = visitorFactory->create(resources);
-              auto result = prog->run(visitor.get());
-              visitor->result(result);
-              if (result.hasError()) {
-                return; // Terminate processing when errors occur.
+          // Process the file for const run.
+          if (constVistorFactories) {
+            for (auto& visitorFactory : *constVistorFactories) {
+              if (visitorFactory) {
+                auto visitor = visitorFactory->create(resources, &executor);
+                bool hasSucceeded = executor.runProgram(visitor.get());
+                if (!hasSucceeded) {
+                  return; // Terminate processing when errors occur.
+                }
               }
             }
           }

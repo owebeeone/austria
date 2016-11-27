@@ -49,7 +49,12 @@ struct SelectConst<T, Const> {
   typedef const T type;
 };
 
-class QliException {};
+class QliException {
+public:
+  QliException() = default;
+  QliException(const std::string& message) : message(message) {}
+  const std::string message;
+};
 
 class QliResult {
 public:
@@ -91,6 +96,7 @@ public:
 };
 
 class QliProgram;
+class QliExecutorBase;
 
 // Provided by clients, one per file.
 class ProcessorResource {
@@ -111,7 +117,8 @@ class VisitorFactory {
    virtual ~VisitorFactory() {}
 
    virtual std::shared_ptr<Visitor<constness>> create(
-     std::shared_ptr<ProcessorResource> resource) = 0;
+     std::shared_ptr<ProcessorResource> resource,
+     QliExecutorBase* executor) = 0;
 };
 
 class Instruction {
@@ -276,14 +283,6 @@ class QliProgram {
 public:
   virtual ~QliProgram() {}
 
-  virtual QliResult run(Visitor<NonConst>* visitor) {
-    return runQli(this, visitor);
-  }
-
-  virtual QliResult run(Visitor<Const>* visitor) const {
-    return runQli(this, visitor);
-  }
-
   void add(const std::shared_ptr<Instruction>& instruction) {
     instructions.push_back(instruction);
   }
@@ -314,26 +313,21 @@ public:
       << "\n";
   }
 
-private:
-  template <typename P, typename V>
-  static QliResult runQli(P* qliProgram, V visitor) {
-    for (auto v : qliProgram->instructions) {
-      try {
-        v->doVisit(visitor);
-      } catch (const QliException& exception) {
-        return QliResult(exception);
-      }
-    }
-    return QliResult();
+  typedef std::list<std::shared_ptr<Instruction> > IListType;
+
+  IListType::const_iterator begin() const {
+    return instructions.begin();
   }
 
- public:
+  IListType::const_iterator end() const {
+    return instructions.end();
+  }
+
   // The source file name (if generated from file).
   std::string filename;
   std::vector<Diagnostic> errors;
 
  private:
-  typedef std::list<std::shared_ptr<Instruction> > IListType;
   IListType instructions;
 };
 
@@ -405,6 +399,89 @@ struct QliProgramBuilderString : QliProgramBuilder {
   base_iterator_type end;
 
   std::shared_ptr<QliProgram> qliProg{ new QliProgram() };
+};
+
+class QliLabelNotFoundException : public QliException {
+};
+
+class QliExecutorBase {
+public:
+  QliExecutorBase(const std::shared_ptr<QliProgram>& program)
+    : program(program)
+  {}
+
+  virtual ~QliExecutorBase() {}
+
+  virtual void run(Visitor<NonConst>* visitor) {
+    runProgram(visitor);
+  }
+
+  virtual void run(Visitor<Const>* visitor) {
+    runProgram(visitor);
+  }
+
+  template <typename T>
+  bool runProgram(Visitor<T>* visitor) {
+    next = program->begin();
+
+    try {
+      while (next != end) {
+        current = next;
+        ++next;
+        (*current)->doVisit(visitor);
+      }
+    } catch (const QliException& exception) {
+      QliResult result(exception);
+
+      visitor->result(QliResult(exception));
+      return false;
+    }
+
+    visitor->result(QliResult());
+    return true;
+  }
+
+  virtual void jumpToLabel(const std::string& label) const {
+    auto loc = labels.find(label);
+    if (loc == labels.end()) {
+    }
+  }
+
+  virtual void setCurrentLabel(const std::string& label) {
+    labels[label] = current;
+  }
+
+  std::unordered_map<std::string, QliProgram::IListType::const_iterator> labels;
+  std::shared_ptr<QliProgram> program;
+  QliProgram::IListType::const_iterator current;
+  QliProgram::IListType::const_iterator next;
+  QliProgram::IListType::const_iterator end{ program->end() };
+};
+
+// Initialize the labels map.
+class ExecutorInitializer : public Visitor<Const> {
+public:
+  ExecutorInitializer(QliExecutorBase* executor) 
+    : executor(executor) 
+  {
+    executor->run(this);
+  }
+
+  virtual void visit(const Label* instruction) override {
+    executor->setCurrentLabel(instruction->labelId);
+  }
+  
+  QliExecutorBase* const executor;
+};
+
+class QliExecutor : public QliExecutorBase {
+public:
+  QliExecutor(const std::shared_ptr<QliProgram>& program)
+    : QliExecutorBase(program)
+  {
+    // Run the executor initializer.
+    ExecutorInitializer initializer(this);
+  }
 };
 
 } // namespace qli
