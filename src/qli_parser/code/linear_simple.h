@@ -4,6 +4,9 @@
 
 // Simple linear algebra header only template library.
 //
+// Basic vector and matrix ops. The vector and matrix sizes are fixed at
+// compile time which should allow for easier compiler inlining.
+//
 // This makes no attempt to optimize, it hopefully lets the compliler
 // do optimizations.
 namespace ls {
@@ -17,10 +20,10 @@ struct prmo {
 
 template <typename T>
 struct identity {
-  static T I() {
-    return T(1);
-  }
+  static const T I;
 };
+template <typename T>
+const T identity<T>::I = {1};
 
 // Basic vector - fixed size only.
 template <unsigned int N, typename T>
@@ -252,7 +255,7 @@ public:
   static mat I() {
     mat result;
     for (int i = 0; i < (N > M ? M : N); ++i) {
-      result(i, i) = identity<type>::I();
+      result(i, i) = identity<type>::I;
     }
     return result;
   }
