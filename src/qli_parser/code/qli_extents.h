@@ -54,7 +54,7 @@ public:
     pContext->extents.max_loc = ls::max(pContext->extents.max_loc, next);
   }
 
-  virtual void visit(const Circle* instruction) {
+  virtual void visit(const Circle* instruction) override {
     auto r = eval(instruction->radius);
     auto sa = eval(instruction->start_angle) * PI / 180.0;
     auto ea = sa + eval(instruction->angle_range) * PI / 180.0;
@@ -84,33 +84,33 @@ public:
     pContext->cur_loc = next_loc;
   }
 
-  virtual void visit(const VectorPosition* instruction) {
+  virtual void visit(const VectorPosition* instruction) override {
     auto next_loc = Vec({eval(instruction->d1), eval(instruction->d2)}) + pContext->relative;
     new_extent(next_loc);
     pContext->cur_loc = next_loc;
   }
 
-  virtual void visit(const NeedleOn* instruction) {
+  virtual void visit(const NeedleOn* instruction) override {
     pContext->needle_on = true;
   }
 
-  virtual void visit(const NeedleOff* instruction) {
+  virtual void visit(const NeedleOff* instruction) override {
     pContext->needle_on = false;
   }
 
-  virtual void visit(const ClearSequence* instruction) {
+  virtual void visit(const ClearSequence* instruction) override {
     pContext->cur_loc = Vec();
   }
 
-  virtual void visit(const VectorMotion* instruction) {
+  virtual void visit(const VectorMotion* instruction) override {
     // TODO - fix axis.
   }
 
-  virtual void visit(const VectorSequenceEnd* instruction) {
+  virtual void visit(const VectorSequenceEnd* instruction) override {
     pContext->relative = pContext->cur_loc;
   }
 
-  virtual void visit(const AssignVariable* instruction) {
+  virtual void visit(const AssignVariable* instruction) override {
     *(eContext->lookupVar(instruction->varname)) = eval(instruction->rhs);
   }
 
