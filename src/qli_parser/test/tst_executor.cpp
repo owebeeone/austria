@@ -1,12 +1,87 @@
 
 #include "qli_extents.h"
+#include "qli_parser.h"
 
 #include "at_unit_test.h"
 #include "at_status_report_basic.h"
 
 namespace {
 
+const std::initializer_list<const char*> prog1 {
+  "#CAD2DMC",
+  "CS",
+  "VMXY",
+  "CR 300,90.0000,-90.0000",
+  "CR 500,180.0000,-90.0000",
+  "VE",
+  "BGS",
+  "AMS",
+  "EN",
+};
+
+const std::initializer_list<const char*> prog2 {
+  "#CAD2DMC",
+  "CS",
+  "VMXY",
+  "VP 2000,2000",
+  "vp 500,3000",
+  "VE",
+  "BGS",
+  "AMS",
+  "EN",
+};
+
+const std::shared_ptr<qli::Parser>& parser() {
+  static std::shared_ptr<qli::Parser> p = qli::createParser();
+  return p;
+}
+
+std::shared_ptr<qli::QliProgram> makeProg(
+  const std::initializer_list<const char*>& prog) {
+  parser()->startFile("prog");
+  for (auto i = prog.begin(); i != prog.end(); ++i) {
+    parser()->parse_next_line(*i);
+  }
+  auto qprog = parser()->get_program();
+  AT_TCAssert(!qprog->has_errors(), qprog->errors[0].detail);
+
+  return qprog;
+}
+
+std::shared_ptr<qli::QliProgramContext> runExtents(
+  const std::initializer_list<const char*>& prog) {
+  std::shared_ptr<qli::QliProgram> qprog = makeProg(prog);
+
+  std::shared_ptr<qli::QliExecutor> exec{ new qli::QliExecutor(qprog) };
+
+  std::shared_ptr<qli::ExprContext> eContext{ new qli::ExprContext() };
+
+  std::shared_ptr<qli::QliProgramContext> pContext{ new qli::QliProgramContext };
+
+  // QliExtents constructor also executes.
+  std::shared_ptr<qli::QliExtents> extents{
+    new qli::QliExtents(&*exec, &*eContext, &*pContext) };
+
+  return pContext;
+}
+
 AT_TestArea(QLI_Executor, "Basic QLI parser test");
+
+AT_DefineTest(Extents, QLI_Executor, "LS Matrix")
+{
+  void Run()
+  {
+    std::shared_ptr<qli::QliProgramContext> pContext = runExtents(prog1);
+    AT_TCAssert((pContext->min_extent == qli::Vec{0, -300}), "min extent error");
+    AT_TCAssert(ls::dist2(pContext->max_extent, qli::Vec{800, 200}) < 0.000001, "max extent error");
+
+    pContext = runExtents(prog2);
+    AT_TCAssert((pContext->min_extent == qli::Vec{0, 0}), "min extent error");
+    AT_TCAssert(ls::dist2(pContext->max_extent, qli::Vec{2000, 3000}) < 1.e-10, "max extent error");
+  }
+};
+
+AT_RegisterTest(Extents, QLI_Executor);
 
 
 ls::vec<2, double> v{ 1.125, 2 };
@@ -53,7 +128,6 @@ AT_DefineTest(LSVec, QLI_Executor, "LS Vector")
 
       AT_TCAssert(dot == 1, "vx[0] should have 0.125");
     }
-
     {
       ls::vec<3, float> vx{ 1, 0, 0 };
       ls::vec<3, float> vy{ 0, 1, 0 };
@@ -126,11 +200,17 @@ AT_DefineTest(LSMat, QLI_Executor, "LS Matrix")
       AT_TCAssert(I(1, 1) == 1, "r[1][1] should have 1");
     }
     {
-
       ls::mat<2, 2, float> m{ {5, 6}, {7, 8}, };
       ls::mat<2, 2, double> mt{ {5, 7}, {6, 8}, };
 
       AT_TCAssert(m.t() == mt, "transpose is wrong");
+    }
+    {
+      ls::mat<2, 3, float> m{ {1, -2, 3}, {-1, 4, 5}, };
+      ls::mat<2, 3, float> ms{ {2, -4, 6}, {-2, 8, 10}, };
+      ls::mat<2, 3, float> r = m.scale(2.f);
+
+      AT_TCAssert(r == ms, "scale is wrong");
     }
   }
 };

@@ -8,7 +8,10 @@
 // compile time which should allow for easier compiler inlining.
 //
 // This makes no attempt to optimize, it hopefully lets the compliler
-// do optimizations.
+// do optimizations, however large matricies will probably be harder
+// for the compiler to optimize since this library creates plenty
+// of temporary objects in used naievly.
+//
 namespace ls {
 
 template <typename T1, typename T2>
@@ -25,7 +28,7 @@ struct identity {
 template <typename T>
 const T identity<T>::I = {1};
 
-// Basic vector - fixed size only.
+// Basic fixed size vector.
 template <unsigned int N, typename T>
 class vec {
 public:
@@ -127,6 +130,13 @@ typename prmo<T1,T2>::mul_type operator*(const vec<N, T1>& v1, const vec<N, T2>&
     result = result + v1.val[i] * v2.val[i];
   }
   return result;
+}
+
+// dist2 - distance squared between two vectors
+template <unsigned N, typename T1, typename T2>
+typename prmo<T1,T2>::sub_type dist2(const vec<N, T1>& v1, const vec<N, T2>& v2) {
+  auto diff = v1 - v2;
+  return diff * diff;
 }
 
 // vec element wise min
@@ -266,7 +276,7 @@ public:
     mat<M, N, typename prmo<type,T1>::mul_type> result;
     for (int i = 0; i < M; ++i) {
       for (int j = 0; j < N; ++j) {
-        result(j, i) = scalar * v(i, j);
+        result(i, j) = scalar * (*this)(i, j);
       }
     }
     return result;
