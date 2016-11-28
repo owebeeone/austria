@@ -1,5 +1,7 @@
 
 #include "qli_extents.h"
+#include "qli_render.h"
+#include "qli_render_visitor.h"
 #include "qli_parser.h"
 
 #include "at_unit_test.h"
@@ -29,6 +31,50 @@ const std::initializer_list<const char*> prog2 {
   "BGS",
   "AMS",
   "EN",
+};
+
+enum class EntryType {
+  Line,
+  Arc
+};
+
+class Render : public qli::QliRender {
+public:
+
+  struct Entry {
+    EntryType entryType;
+    qli::Vec start;
+    qli::Vec end;
+    qli::ExprType radius;
+    bool arc;
+    bool sweep; 
+  };
+
+  // Sets the region.
+  virtual void setExtents(const qli::Extents& extents) override {
+  }
+
+  // Needle state;
+  virtual void needle(bool isOn) override {
+  }
+
+  // Draws circular arc.
+  virtual void arc(
+    const qli::Vec& start, 
+    qli::ExprType radius, 
+    bool arc, 
+    bool sweep, 
+    const qli::Vec& end) override {
+
+    entries.push_back(Entry{EntryType::Arc, start, end, radius, arc, sweep});
+  }
+
+  // Draws line.
+  virtual void line(const qli::Vec& start, const qli::Vec& end) override {
+    entries.push_back(Entry{EntryType::Line, start, end});
+  }
+
+  std::list<Entry> entries;
 };
 
 const std::shared_ptr<qli::Parser>& parser() {
@@ -65,19 +111,68 @@ std::shared_ptr<qli::QliProgramContext> runExtents(
   return pContext;
 }
 
+std::shared_ptr<Render> runRender(
+  const std::initializer_list<const char*>& prog) {
+  std::shared_ptr<qli::QliProgram> qprog = makeProg(prog);
+
+  std::shared_ptr<qli::QliExecutor> exec{ new qli::QliExecutor(qprog) };
+
+  std::shared_ptr<qli::ExprContext> eContext{ new qli::ExprContext() };
+
+  std::shared_ptr<qli::QliProgramContext> pContext{ new qli::QliProgramContext };
+
+  std::shared_ptr<Render> renderer{ new Render };
+
+  // QliExtents constructor also executes.
+  std::shared_ptr<qli::QliRenderVisitor> visitor{
+    new qli::QliRenderVisitor(&*exec, &*eContext, &*pContext, &*renderer) };
+
+  exec->run(visitor.get());
+
+  return renderer;
+}
+
 AT_TestArea(QLI_Executor, "Basic QLI parser test");
+
+AT_DefineTest(Render, QLI_Executor, "LS Matrix")
+{
+  void Run()
+  {
+    {
+      std::shared_ptr<Render> renderer = runRender(prog1);
+
+      AT_TCAssert(renderer->entries.size() == 2, "must have entries");
+      AT_TCAssert(renderer->entries.front().entryType == EntryType::Arc, "must be arc");
+      AT_TCAssert(renderer->entries.back().entryType == EntryType::Arc, "must be arc");
+    }
+
+    {
+      std::shared_ptr<Render> renderer = runRender(prog2);
+
+      AT_TCAssert(renderer->entries.size() == 2, "must have entries");
+      AT_TCAssert(renderer->entries.front().entryType == EntryType::Line, "must be line");
+      AT_TCAssert(renderer->entries.back().entryType == EntryType::Line, "must be line");
+    }
+  }
+};
+
+AT_RegisterTest(Render, QLI_Executor);
 
 AT_DefineTest(Extents, QLI_Executor, "LS Matrix")
 {
   void Run()
   {
     std::shared_ptr<qli::QliProgramContext> pContext = runExtents(prog1);
-    AT_TCAssert((pContext->min_extent == qli::Vec{0, -300}), "min extent error");
-    AT_TCAssert(ls::dist2(pContext->max_extent, qli::Vec{800, 200}) < 0.000001, "max extent error");
+
+    const qli::Extents& p1extents = pContext->extents;
+    AT_TCAssert((p1extents.min_loc == qli::Vec{0, -300}), "min extent error");
+    AT_TCAssert(ls::dist2(p1extents.max_loc, qli::Vec{800, 200}) < 0.000001, "max extent error");
 
     pContext = runExtents(prog2);
-    AT_TCAssert((pContext->min_extent == qli::Vec{0, 0}), "min extent error");
-    AT_TCAssert(ls::dist2(pContext->max_extent, qli::Vec{2000, 3000}) < 1.e-10, "max extent error");
+    const qli::Extents& p2extents = pContext->extents;
+
+    AT_TCAssert((p2extents.min_loc == qli::Vec{0, 0}), "min extent error");
+    AT_TCAssert(ls::dist2(p2extents.max_loc, qli::Vec{2000, 3000}) < 1.e-10, "max extent error");
   }
 };
 

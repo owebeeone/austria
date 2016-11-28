@@ -3,6 +3,7 @@
 #define __QLI_QLI_EXPRESSION_MODEL_H__
 
 #include "qli_diagnostic.h"
+#include "qli_geometry.h"
 
 #include <cmath>
 #include <functional>
@@ -13,7 +14,6 @@
 
 namespace qli {
 
-using ExprType = double;
 using UnaryFunc = std::function<ExprType(ExprType)>;
 
 

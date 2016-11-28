@@ -3,46 +3,55 @@
 #define __QLI_QLI_EXTENTS_H__
 
 #include "qli_model.h"
-#include "linear_simple.h"
 
 #include <cmath>
 
 namespace qli {
 
-typedef ls::vec<2, ExprType> Vec;
 
-const ExprType PI = 3.14159265358979323846;
+inline Vec rect(ExprType radius, ExprType angle) {
+  return Vec{std::cos(angle) * radius, std::sin(angle) * radius};
+}
 
 class QliProgramContext {
 public:
 
   unsigned int axes[2] = {0, 1};
   bool needle_on{ true };
-  Vec cur_loc{ 0, 0 };
-  Vec min_extent{ 0, 0 };
-  Vec max_extent{ 0, 0 };
-  Vec relative{ 0, 0 };
+  Vec cur_loc;
+  Extents extents;
+  Vec relative;
 };
 
-class QliExtents : public Visitor<Const> {
+class QliInterpretorVisitor : public Visitor<Const> {
 public:
-  QliExtents(QliExecutor* executor, ExprContext* eContext, QliProgramContext* pContext) 
+  QliInterpretorVisitor(
+    QliExecutor* executor, 
+    ExprContext* eContext, 
+    QliProgramContext* pContext) 
     : executor(executor), eContext(eContext), pContext(pContext)
-  {
-    executor->run(this);
-  }
+  {}
 
   ExprType eval(const Expression& expr) {
     return expr.exprAst->evaluate(eContext);
   }
 
-  Vec rect(ExprType radius, ExprType angle) {
-    return Vec{std::cos(angle) * radius, std::sin(angle) * radius};
+  QliExecutor* const executor;
+  ExprContext* const eContext;
+  QliProgramContext* const pContext;
+};
+
+class QliExtents : public QliInterpretorVisitor {
+public:
+  QliExtents(QliExecutor* executor, ExprContext* eContext, QliProgramContext* pContext) 
+    : QliInterpretorVisitor(executor, eContext, pContext)
+  {
+    executor->run(this);
   }
 
   void new_extent(const Vec& next) {
-    pContext->min_extent = ls::min(pContext->min_extent, next);
-    pContext->max_extent = ls::max(pContext->max_extent, next);
+    pContext->extents.min_loc = ls::min(pContext->extents.min_loc, next);
+    pContext->extents.max_loc = ls::max(pContext->extents.max_loc, next);
   }
 
   virtual void visit(const Circle* instruction) {
@@ -105,9 +114,6 @@ public:
     *(eContext->lookupVar(instruction->varname)) = eval(instruction->rhs);
   }
 
-  QliExecutor* const executor;
-  ExprContext* const eContext;
-  QliProgramContext* const pContext;
 };
 
 }
