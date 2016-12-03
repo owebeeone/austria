@@ -249,6 +249,8 @@
 		<ClInclude
 			Include="..\..\..\code\qli_file_collector.h"/>
 		<ClInclude
+			Include="..\..\..\code\svg_parser.h"/>
+		<ClInclude
 			Include="..\..\..\code\svg_path.h"/>
 	</ItemGroup>
 </Project>

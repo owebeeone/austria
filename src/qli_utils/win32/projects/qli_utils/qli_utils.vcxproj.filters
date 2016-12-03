@@ -44,6 +44,10 @@
 			<Filter>Header Files</Filter>
 		</ClInclude>
 		<ClInclude
+			Include="..\..\..\code\svg_parser.h">
+			<Filter>Header Files</Filter>
+		</ClInclude>
+		<ClInclude
 			Include="..\..\..\code\svg_path.h">
 			<Filter>Header Files</Filter>
 		</ClInclude>

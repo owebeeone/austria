@@ -622,6 +622,22 @@ public:
 
   Path& operator=(const Path&) = delete;
 
+  bool operator==(const PathItem& otherItem) const override {
+    const Path* other = dynamic_cast<const Path*>(&otherItem);
+    if (other == nullptr) {
+      return false;
+    }
+    if (!(start == other->start && end == other->end && items->size() == other->items->size())) {
+      return false;
+    }
+    for (int i = 0; i < items->size(); ++i) {
+      if (*(items->at(i)) != *(other->items->at(i))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   // Prints an svg_path to and ostream;
   std::ostream& as_svg(
       std::ostream& out, const PathItem* previous = nullptr) const override {

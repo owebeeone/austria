@@ -1,0 +1,355 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{056a7aa2-e365-4f81-ba23-8ef290a322e3}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>austria</RootNamespace>
+    <WindowsTargetPlatformVersion>8.1</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v140</PlatformToolset>
+    <UseOfMfc>
+    </UseOfMfc>
+    <UseOfAtl>
+    </UseOfAtl>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v140</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <PlatformToolset>v140</PlatformToolset>
+    <UseOfMfc>
+    </UseOfMfc>
+    <UseOfAtl>
+    </UseOfAtl>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v140</PlatformToolset>
+    <UseOfMfc>
+    </UseOfMfc>
+    <UseOfAtl>
+    </UseOfAtl>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <PlatformToolset>v140</PlatformToolset>
+    <UseOfMfc>
+    </UseOfMfc>
+    <UseOfAtl>
+    </UseOfAtl>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>14.0.25123.0</_ProjectFileVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>work.win32\</OutDir>
+    <IntDir>work.win32\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>release.win32\</OutDir>
+    <IntDir>release.win32\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>work.winx64\</OutDir>
+    <IntDir>work.winx64\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>release.winx64\</OutDir>
+    <IntDir>release.winx64\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <AdditionalOptions>/Wall /wd4820 /wd4619 /wd4100 /wd4127 /wd4217 /wd4710 /wd4702 /wd4625 /wd4512 /wd4511 /wd4626 /wd4640 /wd4928 /wd4075 /wd4668 /wd4061 %(AdditionalOptions)</AdditionalOptions>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level2</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <AdditionalIncludeDirectories>../../../../../src/austria/code;../../../../../src/austria/posix/code;../../../../../src/austria/win32/code;../../../../../src/cmd_optns/code;../../../../../src/cmd_optns/win32/code;../../../../../src/cmd_optns/win32/projects/cmdoptns-x/cmdoptns/ClassLibrary1;../../../../../src/dxflib/code;../../../../../src/gratlib/code;../../../../../src/hpcopy/code;../../../../../src/hptlink/code;../../../../../src/libxml2/code/work.win32/install/include/libxml2;../../../../../src/libxml2/code/work.win32/install/include/libxml2/libxml;../../../../../src/mxs_tools/code;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/CORE;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/CORE/arpa;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/CORE/sys;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/Encode;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/auto/DBI;../../../../../src/openssl/code/work.win32/install/inc32;../../../../../src/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/CORE;../../../../../src/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/CORE/arpa;../../../../../src/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/CORE/sys;../../../../../src/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/Encode;../../../../../src/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/auto/DBI;../../../../../src/sqlite/code/patch;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <SuppressStartupBanner>false</SuppressStartupBanner>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <AdditionalOptions>/Wall /wd4820 /wd4619 /wd4100 /wd4127 /wd4217 /wd4710 /wd4702 /wd4625 /wd4512 /wd4511 /wd4626 /wd4640 /wd4928 /wd4075 /wd4668 /wd4061 %(AdditionalOptions)</AdditionalOptions>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level2</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <AdditionalIncludeDirectories>../../../../../src/austria/code;../../../../../src/austria/posix/code;../../../../../src/austria/win32/code;../../../../../src/cmd_optns/code;../../../../../src/cmd_optns/win32/code;../../../../../src/cmd_optns/win32/projects/cmdoptns-x/cmdoptns/ClassLibrary1;../../../../../src/dxflib/code;../../../../../src/gratlib/code;../../../../../src/hpcopy/code;../../../../../src/hptlink/code;../../../../../src/libxml2/code/work.winx64/install/include/libxml2;../../../../../src/libxml2/code/work.winx64/install/include/libxml2/libxml;../../../../../src/mxs_tools/code;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/Encode;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/auto/DBI;../../../../../src/openssl/code/work.winx64/install/include;../../../../../src/sqlite/code/patch;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <SuppressStartupBanner>false</SuppressStartupBanner>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <TargetMachine>MachineX64</TargetMachine>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <AdditionalOptions>/Wall /wd4820 /wd4619 /wd4100 /wd4127 /wd4217 /wd4710 /wd4702 /wd4625 /wd4512 /wd4511 /wd4626 /wd4640 /wd4928 /wd4075 /wd4668 /wd4061 %(AdditionalOptions)</AdditionalOptions>
+      <WarningLevel>Level2</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <AdditionalIncludeDirectories>../../../../../src/austria/code;../../../../../src/austria/posix/code;../../../../../src/austria/win32/code;../../../../../src/cmd_optns/code;../../../../../src/cmd_optns/win32/code;../../../../../src/dxflib/code;../../../../../src/gratlib/code;../../../../../src/hpcopy/code;../../../../../src/hptlink/code;../../../../../src/libxml2/code/release.win32/install/include/libxml2;../../../../../src/libxml2/code/release.win32/install/include/libxml2/libxml;../../../../../src/mxs_tools/code;../../../../../src/openssl/code/release.win32/install/inc32;../../../../../src/sqlite/code/patch;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <SuppressStartupBanner>false</SuppressStartupBanner>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <AdditionalOptions>/Wall /wd4820 /wd4619 /wd4100 /wd4127 /wd4217 /wd4710 /wd4702 /wd4625 /wd4512 /wd4511 /wd4626 /wd4640 /wd4928 /wd4075 /wd4668 /wd4061 %(AdditionalOptions)</AdditionalOptions>
+      <WarningLevel>Level2</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <AdditionalIncludeDirectories>../../../../../src/austria/code;../../../../../src/austria/posix/code;../../../../../src/austria/win32/code;../../../../../src/cmd_optns/code;../../../../../src/cmd_optns/win32/code;../../../../../src/cmd_optns/win32/projects/cmdoptns-x/cmdoptns/ClassLibrary1;../../../../../src/dxflib/code;../../../../../src/gratlib/code;../../../../../src/hpcopy/code;../../../../../src/hptlink/code;../../../../../src/libxml2/code/release.winx64/install/include/libxml2;../../../../../src/libxml2/code/release.winx64/install/include/libxml2/libxml;../../../../../src/mxs_tools/code;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/Encode;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/auto/DBI;../../../../../src/openssl/code/release.winx64/install/include;../../../../../src/sqlite/code/patch;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <SuppressStartupBanner>false</SuppressStartupBanner>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <TargetMachine>MachineX64</TargetMachine>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+  <ItemGroup>
+    <ClCompile Include="..\..\..\code\at_activity.cpp" />
+    <ClCompile Include="..\..\..\code\at_aio.cpp" />
+    <ClCompile Include="..\..\..\code\at_any_empty.cpp" />
+    <ClCompile Include="..\..\..\code\at_base64.cpp" />
+    <ClCompile Include="..\..\..\code\at_buffer.cpp" />
+    <ClCompile Include="..\..\..\code\at_crypto.cpp" />
+    <ClCompile Include="..\..\..\code\at_crypto_ossl.cpp" />
+    <ClCompile Include="..\..\..\code\at_dir.cpp" />
+    <ClCompile Include="..\..\..\code\at_exception.cpp" />
+    <ClCompile Include="..\..\..\code\at_factory_funcs.cpp" />
+    <ClCompile Include="..\..\..\code\at_file.cpp" />
+    <ClCompile Include="..\..\..\code\at_http_lexer.cpp" />
+    <ClCompile Include="..\..\..\code\at_id_generator.cpp" />
+    <ClCompile Include="..\..\..\code\at_lifetime.cpp" />
+    <ClCompile Include="..\..\..\code\at_lifetime_basic.cpp" />
+    <ClCompile Include="..\..\..\code\at_net.cpp" />
+    <ClCompile Include="..\..\..\code\at_net_helpers.cpp" />
+    <ClCompile Include="..\..\..\code\at_net_http.cpp" />
+    <ClCompile Include="..\..\..\code\at_net_ipv4.cpp" />
+    <ClCompile Include="..\..\..\code\at_os.cpp" />
+    <ClCompile Include="..\..\..\code\at_os_sys.cpp" />
+    <ClCompile Include="..\..\..\code\at_preference.cpp" />
+    <ClCompile Include="..\..\..\code\at_stack_trace.cpp" />
+    <ClCompile Include="..\..\..\code\at_start_up.cpp" />
+    <ClCompile Include="..\..\..\code\at_status_report_basic.cpp" />
+    <ClCompile Include="..\..\..\code\at_thread.cpp" />
+    <ClCompile Include="..\..\..\code\at_timer.cpp" />
+    <ClCompile Include="..\..\..\code\at_translate_c.cpp" />
+    <ClCompile Include="..\..\..\code\at_types.cpp" />
+    <ClCompile Include="..\..\..\code\at_unit_test.cpp" />
+    <ClCompile Include="..\..\..\code\at_url_parse.cpp" />
+    <ClCompile Include="..\..\..\code\at_xml_char_data.cpp" />
+    <ClCompile Include="..\..\..\code\at_xml_composite.cpp" />
+    <ClCompile Include="..\..\..\code\at_xml_document.cpp" />
+    <ClCompile Include="..\..\..\code\at_xml_element.cpp" />
+    <ClCompile Include="..\..\..\code\at_xml_node.cpp" />
+    <ClCompile Include="..\..\..\code\at_xml_parser.cpp" />
+    <ClCompile Include="..\..\..\code\at_xml_printer.cpp" />
+    <ClCompile Include="..\..\..\code\at_xml_proc_instr.cpp" />
+    <ClCompile Include="..\..\code\at_win32_aio.cpp" />
+    <ClCompile Include="..\..\code\at_win32_atomic.cpp" />
+    <ClCompile Include="..\..\code\at_win32_dir.cpp" />
+    <ClCompile Include="..\..\code\at_win32_file.cpp" />
+    <ClCompile Include="..\..\code\at_win32_id_generator.cpp" />
+    <ClCompile Include="..\..\code\at_win32_log_ctime.cpp" />
+    <ClCompile Include="..\..\code\at_win32_log_xtime.cpp" />
+    <ClCompile Include="..\..\code\at_win32_os.cpp" />
+    <ClCompile Include="..\..\code\at_win32_stack_trace.cpp" />
+    <ClCompile Include="..\..\code\at_win32_thread.cpp" />
+    <ClCompile Include="..\..\code\fnmatch.c" />
+    <ClCompile Include="..\..\code\safe-ctype.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\code\at_activity.h" />
+    <ClInclude Include="..\..\..\code\at_aio.h" />
+    <ClInclude Include="..\..\..\code\at_any.h" />
+    <ClInclude Include="..\..\..\code\at_assert.h" />
+    <ClInclude Include="..\..\..\code\at_atomic.h" />
+    <ClInclude Include="..\..\..\code\at_attr_mask.h" />
+    <ClInclude Include="..\..\..\code\at_base64.h" />
+    <ClInclude Include="..\..\..\code\at_buffer.h" />
+    <ClInclude Include="..\..\..\code\at_bw_transform.h" />
+    <ClInclude Include="..\..\..\code\at_crtp.h" />
+    <ClInclude Include="..\..\..\code\at_crypto.h" />
+    <ClInclude Include="..\..\..\code\at_crypto_base.h" />
+    <ClInclude Include="..\..\..\code\at_dbghelp.h" />
+    <ClInclude Include="..\..\..\code\at_dir.h" />
+    <ClInclude Include="..\..\..\code\at_env.h" />
+    <ClInclude Include="..\..\..\code\at_env_mt.h" />
+    <ClInclude Include="..\..\..\code\at_exception.h" />
+    <ClInclude Include="..\..\..\code\at_exports.h" />
+    <ClInclude Include="..\..\..\code\at_factory.h" />
+    <ClInclude Include="..\..\..\code\at_factory_link.h" />
+    <ClInclude Include="..\..\..\code\at_ffs.h" />
+    <ClInclude Include="..\..\..\code\at_file.h" />
+    <ClInclude Include="..\..\..\code\at_file_status_report.h" />
+    <ClInclude Include="..\..\..\code\at_file_status_report_basic.h" />
+    <ClInclude Include="..\..\..\code\at_first_unique.h" />
+    <ClInclude Include="..\..\..\code\at_function.h" />
+    <ClInclude Include="..\..\..\code\at_gc.h" />
+    <ClInclude Include="..\..\..\code\at_gray_code.h" />
+    <ClInclude Include="..\..\..\code\at_http_lexer.h" />
+    <ClInclude Include="..\..\..\code\at_http_misc.h" />
+    <ClInclude Include="..\..\..\code\at_http_request.h" />
+    <ClInclude Include="..\..\..\code\at_http_response.h" />
+    <ClInclude Include="..\..\..\code\at_id_generator.h" />
+    <ClInclude Include="..\..\..\code\at_lexan.h" />
+    <ClInclude Include="..\..\..\code\at_lifetime.h" />
+    <ClInclude Include="..\..\..\code\at_lifetime_basic.h" />
+    <ClInclude Include="..\..\..\code\at_lifetime_instr.h" />
+    <ClInclude Include="..\..\..\code\at_lifetime_mt.h" />
+    <ClInclude Include="..\..\..\code\at_list.h" />
+    <ClInclude Include="..\..\..\code\at_log.h" />
+    <ClInclude Include="..\..\..\code\at_log_cerr.h" />
+    <ClInclude Include="..\..\..\code\at_log_ctime.h" />
+    <ClInclude Include="..\..\..\code\at_log_file_ops.h" />
+    <ClInclude Include="..\..\..\code\at_log_fstream.h" />
+    <ClInclude Include="..\..\..\code\at_log_mt.h" />
+    <ClInclude Include="..\..\..\code\at_log_pref.h" />
+    <ClInclude Include="..\..\..\code\at_log_rotating_files.h" />
+    <ClInclude Include="..\..\..\code\at_log_taskid.h" />
+    <ClInclude Include="..\..\..\code\at_log_time.h" />
+    <ClInclude Include="..\..\..\code\at_net.h" />
+    <ClInclude Include="..\..\..\code\at_net_helpers.h" />
+    <ClInclude Include="..\..\..\code\at_net_http.h" />
+    <ClInclude Include="..\..\..\code\at_net_ipv4.h" />
+    <ClInclude Include="..\..\..\code\at_null_header.h" />
+    <ClInclude Include="..\..\..\code\at_operators.h" />
+    <ClInclude Include="..\..\..\code\at_os.h" />
+    <ClInclude Include="..\..\..\code\at_peer.h" />
+    <ClInclude Include="..\..\..\code\at_pointers.h" />
+    <ClInclude Include="..\..\..\code\at_policy.h" />
+    <ClInclude Include="..\..\..\code\at_preference.h" />
+    <ClInclude Include="..\..\..\code\at_preference_mt.h" />
+    <ClInclude Include="..\..\..\code\at_preference_xml.h" />
+    <ClInclude Include="..\..\..\code\at_rangemap.h" />
+    <ClInclude Include="..\..\..\code\at_range_set.h" />
+    <ClInclude Include="..\..\..\code\at_relative_pointer.h" />
+    <ClInclude Include="..\..\..\code\at_scanner.h" />
+    <ClInclude Include="..\..\..\code\at_source_locator.h" />
+    <ClInclude Include="..\..\..\code\at_stack_trace.h" />
+    <ClInclude Include="..\..\..\code\at_start_up.h" />
+    <ClInclude Include="..\..\..\code\at_static_init.h" />
+    <ClInclude Include="..\..\..\code\at_status_report.h" />
+    <ClInclude Include="..\..\..\code\at_status_report_basic.h" />
+    <ClInclude Include="..\..\..\code\at_string_conv.h" />
+    <ClInclude Include="..\..\..\code\at_thread.h" />
+    <ClInclude Include="..\..\..\code\at_timer.h" />
+    <ClInclude Include="..\..\..\code\at_trace.h" />
+    <ClInclude Include="..\..\..\code\at_translate_c.h" />
+    <ClInclude Include="..\..\..\code\at_twin.h" />
+    <ClInclude Include="..\..\..\code\at_twinmt.h" />
+    <ClInclude Include="..\..\..\code\at_twinmt_basic.h" />
+    <ClInclude Include="..\..\..\code\at_twin_basic.h" />
+    <ClInclude Include="..\..\..\code\at_twin_list.h" />
+    <ClInclude Include="..\..\..\code\at_types.h" />
+    <ClInclude Include="..\..\..\code\at_unionptr.h" />
+    <ClInclude Include="..\..\..\code\at_unit_test.h" />
+    <ClInclude Include="..\..\..\code\at_url_parse.h" />
+    <ClInclude Include="..\..\..\code\at_xml_char_data.h" />
+    <ClInclude Include="..\..\..\code\at_xml_comment.h" />
+    <ClInclude Include="..\..\..\code\at_xml_composite.h" />
+    <ClInclude Include="..\..\..\code\at_xml_document.h" />
+    <ClInclude Include="..\..\..\code\at_xml_element.h" />
+    <ClInclude Include="..\..\..\code\at_xml_node.h" />
+    <ClInclude Include="..\..\..\code\at_xml_parser.h" />
+    <ClInclude Include="..\..\..\code\at_xml_printer.h" />
+    <ClInclude Include="..\..\..\code\at_xml_proc_instr.h" />
+    <ClInclude Include="..\..\..\code\at_xml_text.h" />
+    <ClInclude Include="..\..\code\ansidecl.h" />
+    <ClInclude Include="..\..\code\at_win32_atomic.h" />
+    <ClInclude Include="..\..\code\at_win32_basic.h" />
+    <ClInclude Include="..\..\code\at_win32_dir.h" />
+    <ClInclude Include="..\..\code\at_win32_empty.i" />
+    <ClInclude Include="..\..\code\at_win32_file.h" />
+    <ClInclude Include="..\..\code\at_win32_log_ctime.h" />
+    <ClInclude Include="..\..\code\at_win32_log_outputdebugstring.h" />
+    <ClInclude Include="..\..\code\at_win32_log_time.h" />
+    <ClInclude Include="..\..\code\at_win32_log_xtime.h" />
+    <ClInclude Include="..\..\code\at_win32_os.cpp.i" />
+    <ClInclude Include="..\..\code\at_win32_pragmas.h" />
+    <ClInclude Include="..\..\code\at_win32_thread.h" />
+    <ClInclude Include="..\..\code\at_win32_thread_cpp.i" />
+    <ClInclude Include="..\..\code\fnmatch.h" />
+    <ClInclude Include="..\..\code\safe-ctype.h" />
+  </ItemGroup>
+</Project>
