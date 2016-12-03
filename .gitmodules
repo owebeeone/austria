@@ -1,0 +1,5 @@
+
+
+[submodule "src/svgpp/code/repo"]
+	path = src/svgpp/code/repo
+	url = https://github.com/svgpp/svgpp

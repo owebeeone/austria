@@ -306,7 +306,7 @@ static void set_excl_dir_opts ()
         excl_dir_path_patterns.insert( "*/CVS" );
         excl_dir_path_patterns.insert( "*/RCS" );
         excl_dir_path_patterns.insert( "*/.svn" );
-		excl_dir_path_patterns.insert( "*/.git*");
+        excl_dir_path_patterns.insert( "*/.git*");
         excl_dir_path_patterns.insert( "*ACE_wrappers/apps" );
         excl_dir_path_patterns.insert( "*ACE_wrappers/ASNMP" );
         excl_dir_path_patterns.insert( "*ACE_wrappers/PACE" );
@@ -681,7 +681,31 @@ static void scan_directory( const at::FilePath&    i_dirpath,
                             const BuildInfoPtrVec& i_builds,
                             const BuildInfoPtrVec& i_excl_builds )
 {
-    // Check first if the directory is excluded and return immediately if it is.
+    // Check the directory contans a manual include dir file containing paths, one per line.
+    at::FilePath mxs_include_dirs{ i_dirpath / "mxs_include_dirs" };  // Add include dirs in this file.
+    if ( at::BaseFile::Exists(mxs_include_dirs) ) {
+      // We have paths to add manually.
+      std::ifstream dirs_file(mxs_include_dirs.String());
+      std::string path;
+      while (std::getline(dirs_file, path)) {
+        at::FilePath incFileDir { i_dirpath / path };
+        incFileDir.Clean();
+        BuildInfoPtrVec l_builds;
+        BuildInfoPtrVec l_excl_builds = i_excl_builds;
+
+        // Discover for which builds these are for.
+        if ( ! is_directory_specific( incFileDir, i_builds, l_builds, l_excl_builds ) &&
+          ! is_directory_specific( incFileDir, i_excl_builds ) )
+        {
+          l_builds = i_builds;
+          l_excl_builds = i_excl_builds;
+        }
+
+        add_inc_dir( incFileDir.StlString(), l_builds);
+      }
+    }
+
+    // Check the directory is excluded and return immediately if it is.
 
     if ( is_directory_excluded( i_dirpath ) )
     {
