@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project
+	ToolsVersion="4.0"
+	xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+	<ItemGroup>
+		<Filter
+			Include="Source Files">
+			<UniqueIdentifier>{0e27d46f-568f-4073-9937-817cac4d79ba_SOURCE}</UniqueIdentifier>
+			<Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+		</Filter>
+		<Filter
+			Include="Header Files">
+			<UniqueIdentifier>{0e27d46f-568f-4073-9937-817cac4d79ba_HEADER}</UniqueIdentifier>
+			<Extensions>h;hpp;hxx;hm;i;inl;inc;xsd</Extensions>
+		</Filter>
+		<Filter
+			Include="Resource Files">
+			<UniqueIdentifier>{0e27d46f-568f-4073-9937-817cac4d79ba_RESOURCE}</UniqueIdentifier>
+			<Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+		</Filter>
+		<Filter
+			Include="Generated Files">
+			<UniqueIdentifier>{0e27d46f-568f-4073-9937-817cac4d79ba_GENERATED}</UniqueIdentifier>
+			<SourceControlFiles>False</SourceControlFiles>
+		</Filter>
+	</ItemGroup>
+	<ItemGroup>
+		<ClCompile
+			Include="..\..\..\code\cmdline_utils.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\code\qli_arrange.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\code\qli_clean_files.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\code\qli_tool.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+	</ItemGroup>
+	<ItemGroup>
+		<ClInclude
+			Include="..\..\..\code\cmdline_utils.h">
+			<Filter>Header Files</Filter>
+		</ClInclude>
+		<ClInclude
+			Include="..\..\..\code\qli_clean_files.h">
+			<Filter>Header Files</Filter>
+		</ClInclude>
+		<ClInclude
+			Include="..\..\..\code\qli_tool_interface.h">
+			<Filter>Header Files</Filter>
+		</ClInclude>
+	</ItemGroup>
+</Project>

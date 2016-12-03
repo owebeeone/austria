@@ -12,6 +12,9 @@
 // for the compiler to optimize since this library creates plenty
 // of temporary objects in used naievly.
 //
+
+#include <initializer_list>
+
 namespace ls {
 
 template <typename T1, typename T2>
@@ -91,6 +94,16 @@ public:
   template <typename T2>
   bool operator!=(const vec<N, T2>& other) const {
     return !(*this == other);
+  }
+
+  // scalar * vec
+  template <typename T1>
+  vec<N, typename prmo<T,T1>::mul_type> scale(const T1& scalar) const {
+    vec<N, typename prmo<T,T1>::mul_type> result;
+    for (int j = 0; j < N; ++j) {
+      result(j) = scalar * (*this)(j);
+    }
+    return result;
   }
 
   T& operator()(unsigned i) {

@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project
+	ToolsVersion="4.0"
+	xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+	<ItemGroup>
+		<Filter
+			Include="Source Files">
+			<UniqueIdentifier>{9bf04fa6-0376-43b5-944d-7948fea6a8f4_SOURCE}</UniqueIdentifier>
+			<Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+		</Filter>
+		<Filter
+			Include="Header Files">
+			<UniqueIdentifier>{9bf04fa6-0376-43b5-944d-7948fea6a8f4_HEADER}</UniqueIdentifier>
+			<Extensions>h;hpp;hxx;hm;i;inl;inc;xsd</Extensions>
+		</Filter>
+		<Filter
+			Include="Resource Files">
+			<UniqueIdentifier>{9bf04fa6-0376-43b5-944d-7948fea6a8f4_RESOURCE}</UniqueIdentifier>
+			<Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+		</Filter>
+		<Filter
+			Include="Generated Files">
+			<UniqueIdentifier>{9bf04fa6-0376-43b5-944d-7948fea6a8f4_GENERATED}</UniqueIdentifier>
+			<SourceControlFiles>False</SourceControlFiles>
+		</Filter>
+	</ItemGroup>
+	<ItemGroup>
+		<ClCompile
+			Include="..\..\..\test\tst_activity.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_any.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_atomic.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_base64.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_bst.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_buffer.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_cipher.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_dbghelp.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_dir.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_env.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_factory.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_ffs.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_file.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_file_range.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_first_unique.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_gc.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_gray_code.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_http.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_http_csvr.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_http_lexer.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_id_generator.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_lexan.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_lifetime.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_list.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_log.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_main.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_net.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_operators.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_os.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_pointer.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_preference.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_preference_xml.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_rangemap.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_range_set.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_relative_pointer.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_scanner.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_stack_trace.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_start_up.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_thread.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_timer.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_twin.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_twinmt.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_types.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_unionptr.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_unit_test.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_xml_parser.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+	</ItemGroup>
+</Project>

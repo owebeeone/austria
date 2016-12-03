@@ -1,0 +1,5 @@
+IN_MSVS_BUILD_TYPE=CONSOLE
+IN_MSVS_PROJECT_NAME=test_qli_utils
+IN_MSVS_TEST_PROJECT=TRUE
+
+IN_MSVS_LIBS=qli_utils.lib qli_parser.lib austria.lib wininet.lib ws2_32.lib DbgHelp.lib Rpcrt4.lib libxml2_a.lib libcrypto.lib libssl.lib CRYPT32.LIB ole32.lib User32.lib Advapi32.lib Gdi32.lib
