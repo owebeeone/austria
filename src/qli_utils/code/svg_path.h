@@ -6,7 +6,6 @@
 #define __SVG_SVG_PATH_H__
 
 #include "linear_simple.h"
-#include "linear_simple_io.h"
 #include <iostream>
 
 #include <algorithm>
@@ -208,10 +207,6 @@ public:
   }
 };
 
-
-#define LL(A,v) std::cout << A << ": " #v << ":" << v << std::endl
-using ls::operator<<;
-
 // Ellipse arc.
 class Arc : public PathItem {
 public:
@@ -252,136 +247,49 @@ public:
     // http://www.w3.org/TR/SVG/implnote.html#ArcImplementationNotes
     std::unique_ptr<Parameters> params{ new Parameters() };
 
-    //auto cosr = std::cos(rotation);
-    //auto sinr = std::sin(rotation);
     params->rotMat = rotationMat(-rotation);
     const Vec2D& dv = (start - end).scale(SvgType(0.5));
-
-    LL("a", dv);
-
     const Vec2D& prim1 = params->rotMat.t() * dv;
-
-    LL("a", prim1);
     const Vec2D& prim1_sq = square(prim1);
-    LL("a", prim1_sq);
-    //auto x1prim = cosr * d(0) + sinr * dy(1);
-    //x1prim_sq = x1prim * x1prim
-    //y1prim = -sinr * dx + cosr * dy
-    //y1prim_sq = y1prim * y1prim
+
 
     const Vec2D& radius_sq{ square(radius) };
-    LL("a", radius_sq);
-    //rx = self.radius.real
-    //rx_sq = rx * rx
-    //ry = self.radius.imag
-    //ry_sq = ry * ry
 
     // Correct out of range radii
     const auto radius_check = prim1(0) / radius_sq(0) + prim1(1) / radius_sq(1);
-    //auto radius_check = (x1prim_sq / rx_sq) + (y1prim_sq / ry_sq)
-
-    LL("a", radius_check);
-
     const Vec2D& r = radius_check <= 1 ? radius : radius.scale(std::sqrt(radius_check));
-
-    LL("a", r);
-
     const Vec2D& r_sq = radius_check <= 1 ? radius_sq : square(r);
-    LL("a", r_sq);
-
-    /*if (radius_check > 1) {
-        rx *= sqrt(radius_check)
-        ry *= sqrt(radius_check)
-        rx_sq = rx * rx
-        ry_sq = ry * ry
-    }*/
-
     const Vec2D& t{ r_sq(0) * prim1_sq(1), r_sq(1) * prim1_sq(0) };
-    //t1 = rx_sq * y1prim_sq
-    //t2 = ry_sq * x1prim_sq
-
-    LL("a", t);
-
     auto c = std::sqrt(std::abs((r_sq(0) * r_sq(1) - t(0) - t(1)) / (t(0) + t(1))));
-    //c = sqrt(abs((rx_sq * ry_sq - t1 - t2) / (t1 + t2)))
-
-    LL("a", c);
 
     if (arc == sweep) {
       c = -c;
     }
-    LL("a1", c);
 
     const Vec2D cprim{
         c * r(0) * prim1(1) / r(1), 
         -c * r(1) * prim1(0) / r(0)};
-    // cxprim = c * rx * y1prim / ry
-    // cyprim = -c * ry * x1prim / rx
-    LL("a", cprim);
 
     params->centre = params->rotMat * cprim + (start + end).scale(SvgType(0.5));
 
-    LL("a", params->centre);
-
-    /*self.center = complex((cosr * cxprim - sinr * cyprim) +
-                          ((self.start.real + self.end.real) / 2),
-                          (sinr * cxprim + cosr * cyprim) +
-                          ((self.start.imag + self.end.imag) / 2))*/
-
     const Vec2D& u = div(prim1 - cprim, r);
-
-    LL("a", u);
-    //ux = (x1prim - cxprim) / rx
-    //uy = (y1prim - cyprim) / ry
-    
     const Vec2D& v = div(-prim1 - cprim, r);
-    //vx = (-x1prim - cxprim) / rx
-    //vy = (-y1prim - cyprim) / ry
-    LL("a", v);
-
-    //SvgType n = std::sqrt(u * u);
-    //n = sqrt(ux * ux + uy * uy)
-    //SvgType p = u(0);
-    //p = ux
-
     auto ltheta = std::acos(u(0) / std::sqrt(u * u));
-    //theta = degrees(acos(p / n))
-    LL("a", ltheta);
-
 
     if (u(1) < 0) ltheta = -ltheta;
     params->theta = mod(ltheta, 2 * PI);
-    LL("a", params->theta);
-          
-    //if uy < 0:
-    //    theta = -theta
-    //self.theta = theta % 360
-
-    //n = sqrt((ux * ux + uy * uy) * (vx * vx + vy * vy))
-    //p = ux * vx + uy * vy
 
     // In certain cases the above calculation can, through inaccuracies
     // become just slightly out of range, f ex -1.0000000000000002.
     SvgType d = clamp(u * v / std::sqrt((u * u) * (v * v)), -1, 1);
-    LL("a", d);
-
-    //if d > 1.0:
-    //    d = 1.0
-    //elif d < -1.0:
-    //    d = -1.0
 
     auto ldelta = std::acos(d);
-    //delta = degrees(acos(d))
-    LL("a", ldelta);
 
-    // det(u, v)
     if (u(0) * v(1) - u(1) * v(0) < 0) {
       ldelta = -ldelta;
     }
 
-    LL("a1", ldelta);
     ldelta = mod(ldelta, 2 * PI);
-    LL("a11", ldelta);
     if (!sweep) {
       ldelta -= 2 * PI;
     }
