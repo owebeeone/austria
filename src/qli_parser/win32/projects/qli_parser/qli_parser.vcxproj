@@ -187,6 +187,7 @@
   <ImportGroup Label="ExtensionTargets" />
   <ItemGroup>
     <ClInclude Include="..\..\..\code\linear_simple.h" />
+    <ClInclude Include="..\..\..\code\linear_simple_io.h" />
     <ClInclude Include="..\..\..\code\qli_debug_header.h" />
     <ClInclude Include="..\..\..\code\qli_diagnostic.h" />
     <ClInclude Include="..\..\..\code\qli_expression_constants.h" />

@@ -323,6 +323,7 @@ public:
   { 
     add(new Line(*current_pos, current_pos_start));
     current_pos = nullptr;
+    builder->set_closed(true);
   }
 
   void path_exit()

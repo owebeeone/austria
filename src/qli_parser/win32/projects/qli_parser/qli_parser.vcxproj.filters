@@ -61,6 +61,9 @@
     <ClInclude Include="..\..\..\code\qli_render_visitor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\code\linear_simple_io.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\code\qli_diagnostic.cpp">
