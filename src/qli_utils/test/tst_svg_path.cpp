@@ -22,6 +22,7 @@ const std::string path1{
   "A 344,344 0 0,0 1407.09,954.621 A 986,986 0 0,0 2020.32,1400.3 "
   "A 1538,1538 0 0,0 3237.58,974.425 A 4122,4122 0 0,0 3924.85,139.64"};
 
+
 // Lengths of segments above.
 const svg_path::SvgType path1_lengths[] = {
   2128.4348412495547, 1835.675084265614, 698.5358445324081, 
@@ -29,6 +30,13 @@ const svg_path::SvgType path1_lengths[] = {
   731.6225618446622, 778.111570202337, 1330.7318245304882, 
   1084.4229068335062};
 
+// Bezier - cubic.
+const std::string path2{ 
+  "M10 80 C 40 10, 65 10, 95 80 S 150 150, 180 80"};
+
+// Bezier - quadratic.
+const std::string path3{ 
+  "M100,250 Q483,381 400,250"};
 
 svg_path::Path strToPath(const std::string& pathStr) {
   svg_path::PathBuilder builder;
@@ -91,6 +99,16 @@ AT_DefineTest( Basic, SvgPath, "Test basic parser primitives" )
       auto item = path.get_items().front();
 
       AT_TCAssert(dynamic_cast<const svg_path::Line*>(item.get()), "Expected a line");
+    }
+
+    {
+      svg_path::Path path = test_length(path2, 282.01044470288537, 1e-5);
+      AT_TCAssert(path.get_items().size() == 2, "expected 2 items");
+    }
+
+    {
+      svg_path::Path path = test_length(path3, 379.10046294164806, 1e-5);
+      AT_TCAssert(path.get_items().size() == 1, "expected 1 item");
     }
   }
 };
