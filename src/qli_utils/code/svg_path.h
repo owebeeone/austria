@@ -6,6 +6,7 @@
 #define __SVG_SVG_PATH_H__
 
 #include "linear_simple.h"
+#include "linear_simple_io.h"
 #include <iostream>
 
 #include <algorithm>
@@ -207,6 +208,12 @@ public:
   }
 };
 
+
+#define LL(A,v) std::cout << A << ": " #v << ":" << v << std::endl
+#undef LL
+#define LL(A,v)
+using ls::operator<<;
+
 // Ellipse arc.
 class Arc : public PathItem {
 public:
@@ -249,47 +256,87 @@ public:
 
     params->rotMat = rotationMat(-rotation);
     const Vec2D& dv = (start - end).scale(SvgType(0.5));
+
+    LL("a", dv);
+
     const Vec2D& prim1 = params->rotMat.t() * dv;
+
+    LL("a", prim1);
     const Vec2D& prim1_sq = square(prim1);
 
+    LL("a", prim1_sq);
 
     const Vec2D& radius_sq{ square(radius) };
+    LL("a", radius_sq);
 
     // Correct out of range radii
     const auto radius_check = prim1(0) / radius_sq(0) + prim1(1) / radius_sq(1);
+
+    LL("a", radius_check);
+
     const Vec2D& r = radius_check <= 1 ? radius : radius.scale(std::sqrt(radius_check));
+
+    LL("a", r);
+
     const Vec2D& r_sq = radius_check <= 1 ? radius_sq : square(r);
+    LL("a", r_sq);
+
     const Vec2D& t{ r_sq(0) * prim1_sq(1), r_sq(1) * prim1_sq(0) };
+
+    LL("a", t);
+
     auto c = std::sqrt(std::abs((r_sq(0) * r_sq(1) - t(0) - t(1)) / (t(0) + t(1))));
+
+    LL("a", c);
 
     if (arc == sweep) {
       c = -c;
     }
+    LL("a1", c);
 
     const Vec2D cprim{
         c * r(0) * prim1(1) / r(1), 
         -c * r(1) * prim1(0) / r(0)};
 
+    LL("a", cprim);
+
     params->centre = params->rotMat * cprim + (start + end).scale(SvgType(0.5));
 
+    LL("a", params->centre);
+
     const Vec2D& u = div(prim1 - cprim, r);
+
+    LL("a", u);
+    
     const Vec2D& v = div(-prim1 - cprim, r);
+
+    LL("a", v);
+
     auto ltheta = std::acos(u(0) / std::sqrt(u * u));
+
+    LL("a", ltheta);
+
 
     if (u(1) < 0) ltheta = -ltheta;
     params->theta = mod(ltheta, 2 * PI);
+    LL("a", params->theta);
 
     // In certain cases the above calculation can, through inaccuracies
     // become just slightly out of range, f ex -1.0000000000000002.
     SvgType d = clamp(u * v / std::sqrt((u * u) * (v * v)), -1, 1);
+    LL("a", d);
 
     auto ldelta = std::acos(d);
+
+    LL("a", ldelta);
 
     if (u(0) * v(1) - u(1) * v(0) < 0) {
       ldelta = -ldelta;
     }
 
+    LL("a1", ldelta);
     ldelta = mod(ldelta, 2 * PI);
+    LL("a11", ldelta);
     if (!sweep) {
       ldelta -= 2 * PI;
     }

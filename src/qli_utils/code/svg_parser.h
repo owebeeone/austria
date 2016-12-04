@@ -301,7 +301,12 @@ public:
     Coordinate x, Coordinate y)
   { 
     add(new Arc(
-      *current_pos, Vec2D{rx, ry}, x_axis_rotation, large_arc_flag, sweep_flag, Vec2D{x, y}));
+      *current_pos, 
+      Vec2D{rx, ry}, 
+      x_axis_rotation * PI / 180, 
+      large_arc_flag, 
+      sweep_flag, 
+      Vec2D{x, y}));
   }
 
   template<class Coordinate>
@@ -311,9 +316,9 @@ public:
     Coordinate x, Coordinate y)
   { 
     add(new Arc(
-      *current_pos, 
-      Vec2D{rx, ry}, 
-      x_axis_rotation, 
+      *current_pos,
+      Vec2D{rx, ry},
+      x_axis_rotation * PI / 180, 
       large_arc_flag, 
       sweep_flag, 
       Vec2D{x, y} + *current_pos));
