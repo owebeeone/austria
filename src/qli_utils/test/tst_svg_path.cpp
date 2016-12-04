@@ -38,6 +38,13 @@ const std::string path2{
 const std::string path3{ 
   "M100,250 Q483,381 400,250"};
 
+// All curves.
+const std::string path4{ 
+  "M10 10 C 20 20, 40 20, 50 10 a 40,20 30, 0,1 -10,15 l -30,30 q 48,38 40,25"};
+
+const svg_path::SvgType path4_lengths[] = {
+  43.80860229655655, 20.487902529075424, 42.42640687119285, 53.575663177165914};
+
 svg_path::Path strToPath(const std::string& pathStr) {
   svg_path::PathBuilder builder;
   AT_TCAssert(
@@ -109,6 +116,22 @@ AT_DefineTest( Basic, SvgPath, "Test basic parser primitives" )
     {
       svg_path::Path path = test_length(path3, 379.10046294164806, 1e-5);
       AT_TCAssert(path.get_items().size() == 1, "expected 1 item");
+    }
+
+    {
+      svg_path::Path path = test_length(path4, 160.29857487399073, 1e5);
+      AT_TCAssert(path.get_items().size() == 4, "expected 4 items");
+
+      svg_path::SvgType epsilon = 1e-5;
+      const auto items = path.get_items();
+      for (int i = 0; i < items.size(); ++i) {
+        svg_path::SvgType actual = items[i]->length();
+        svg_path::SvgType expected = path4_lengths[i];
+        AT_TCAssert(std::fabs(actual - expected) < epsilon,
+          "Lengths different index: " + at::ToString(i)
+          + " actual: " + at::ToString(actual)
+          + " expected: " + at::ToString(expected));
+      }
     }
   }
 };
