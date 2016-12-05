@@ -40,10 +40,21 @@ const std::string path3{
 
 // All curves.
 const std::string path4{ 
-  "M10 10 C 20 20, 40 20, 50 10 a 40,20 30, 0,1 -10,15 l -30,30 q 48,38 40,25"};
+  "M10 10 C 20 20, 40 20, 50 10 a 40,20 30, 0,1 -10,15 "
+  "l -30,30 q 48,38 40,25"};
 
 const svg_path::SvgType path4_lengths[] = {
   43.80860229655655, 20.487902529075424, 42.42640687119285, 53.575663177165914};
+
+const int path4_points_count = 21;
+svg_path::Vec2D path4_points[path4_points_count] = {
+  { 10, 10 }, { 16.3703, 14.4844 }, { 24.014, 16.9606 }, 
+  { 32.1964, 17.4284 }, { 40.1825, 15.8879 }, { 47.2374, 12.3391 },
+  { 50.3927, 14.4713 }, { 47.4819, 21.1642 }, { 40.2038, 24.9537 }, 
+  { 34.4578, 30.5422 }, { 28.7904, 36.2096 }, { 23.123, 41.877 },
+  { 17.4556, 47.5444 }, { 11.7882, 53.2118 }, { 19.2431, 62.2476 },
+  { 30.6357, 70.9133 }, { 39.5217, 77.2962 }, { 45.9012, 81.3963 },
+  { 49.774, 83.2136 }, { 51.1403, 82.7482 }, { 50, 80 }};
 
 svg_path::Path strToPath(const std::string& pathStr) {
   svg_path::PathBuilder builder;
@@ -131,6 +142,13 @@ AT_DefineTest( Basic, SvgPath, "Test basic parser primitives" )
           "Lengths different index: " + at::ToString(i)
           + " actual: " + at::ToString(actual)
           + " expected: " + at::ToString(expected));
+      }
+
+      for (int i = 0; i < path4_points_count; ++i) {
+        auto actual = path.point(double(i)/(path4_points_count - 1));
+        const auto& expected = path4_points[i];
+        AT_TCAssert(is_equal(actual, expected, 1e-4), 
+          "Point mismatch at index: " + at::ToString(i));
       }
     }
   }
