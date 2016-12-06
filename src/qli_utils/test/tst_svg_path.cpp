@@ -38,7 +38,7 @@ const std::string path2{
 const std::string path3{ 
   "M100,250 Q483,381 400,250"};
 
-// All curves.
+// All curve types.
 const std::string path4{ 
   "M10 10 C 20 20, 40 20, 50 10 a 40,20 30, 0,1 -10,15 "
   "l -30,30 q 48,38 40,25"};

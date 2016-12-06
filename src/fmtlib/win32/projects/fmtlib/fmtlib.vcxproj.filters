@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project
+	ToolsVersion="4.0"
+	xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+	<ItemGroup>
+		<Filter
+			Include="Source Files">
+			<UniqueIdentifier>{62940cdd-941a-488a-bad0-28c99c8b5202_SOURCE}</UniqueIdentifier>
+			<Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+		</Filter>
+		<Filter
+			Include="Header Files">
+			<UniqueIdentifier>{62940cdd-941a-488a-bad0-28c99c8b5202_HEADER}</UniqueIdentifier>
+			<Extensions>h;hpp;hxx;hm;i;inl;inc;xsd</Extensions>
+		</Filter>
+		<Filter
+			Include="Resource Files">
+			<UniqueIdentifier>{62940cdd-941a-488a-bad0-28c99c8b5202_RESOURCE}</UniqueIdentifier>
+			<Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+		</Filter>
+		<Filter
+			Include="Generated Files">
+			<UniqueIdentifier>{62940cdd-941a-488a-bad0-28c99c8b5202_GENERATED}</UniqueIdentifier>
+			<SourceControlFiles>False</SourceControlFiles>
+		</Filter>
+	</ItemGroup>
+	<ItemGroup>
+		<ClCompile
+			Include="..\..\..\code\format.cc">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\code\ostream.cc">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\code\posix.cc">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+	</ItemGroup>
+	<ItemGroup>
+		<ClInclude
+			Include="..\..\..\code\format.h">
+			<Filter>Header Files</Filter>
+		</ClInclude>
+		<ClInclude
+			Include="..\..\..\code\ostream.h">
+			<Filter>Header Files</Filter>
+		</ClInclude>
+		<ClInclude
+			Include="..\..\..\code\posix.h">
+			<Filter>Header Files</Filter>
+		</ClInclude>
+		<ClInclude
+			Include="..\..\..\code\time.h">
+			<Filter>Header Files</Filter>
+		</ClInclude>
+	</ItemGroup>
+</Project>
