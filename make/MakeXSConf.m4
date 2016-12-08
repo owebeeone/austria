@@ -681,7 +681,7 @@ vcxproj_force_build $(INL_VCXPROJ_FORCE_BUILD) :
 vcxproj_force_build_phony :
 	true
 
-MXS_GENERAL_CODE_PATH=$(if $(filter-out TRUE, $(MXS_MSVS_TEST_PROJECT)),../../../code ../../code .,../../../test ../../test)
+MXS_GENERAL_CODE_PATH=$(if $(filter-out TRUE, $(MXS_MSVS_TEST_PROJECT)),../../../code ../../code . $(MXS_MSVS_EXTRA_CODE_DIRS),../../../test ../../test)
 export MXS_MSVS_TEST_PROJECT
 
 ifeq ($(wildcard $(MXS_TOOLS)*),)

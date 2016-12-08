@@ -11,8 +11,6 @@
 #include "at_file.h"
 #include "cmdoptns.h"
 
-#include <boost/filesystem.hpp>
-
 #include <cstdlib>
 #include <memory>
 #include <regex>
@@ -21,6 +19,8 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <locale>
+
+#include <boost/filesystem.hpp>
 
 namespace qlit { namespace {
 // Command Line Options
@@ -111,8 +111,8 @@ std::string lowercase(const std::string& str) {
   return result;
 }
 
-// Filenames of the form "xxx-99.xxx" - extract the 99.
-std::regex& NAME_SCAN = *new std::regex(".*-n([0-9]+)\\..*");
+// Filenames of the form "xxx-n99.xxx" - extract the 99.
+std::regex& NAME_SCAN = *new std::regex(".*-n([0-9]+)\\.[^.]*");
 
 class Arranger {
 public:

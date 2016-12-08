@@ -41,6 +41,10 @@
 			Include="..\..\..\code\qli_tool.cpp">
 			<Filter>Source Files</Filter>
 		</ClCompile>
+		<ClCompile
+			Include="..\..\..\code\qli_to_svg.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
 	</ItemGroup>
 	<ItemGroup>
 		<ClInclude

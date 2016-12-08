@@ -25,35 +25,39 @@
 		</Filter>
 	</ItemGroup>
 	<ItemGroup>
-		<ClCompile
-			Include="..\..\..\code\format.cc">
-			<Filter>Source Files</Filter>
-		</ClCompile>
-		<ClCompile
-			Include="..\..\..\code\ostream.cc">
-			<Filter>Source Files</Filter>
-		</ClCompile>
-		<ClCompile
-			Include="..\..\..\code\posix.cc">
-			<Filter>Source Files</Filter>
-		</ClCompile>
+		<ClInclude
+			Include="..\..\..\code\__placeholder__.h">
+			<Filter>Header Files</Filter>
+		</ClInclude>
+		<ClInclude
+			Include="..\..\..\code\fmt\format.h">
+			<Filter>Header Files</Filter>
+		</ClInclude>
+		<ClInclude
+			Include="..\..\..\code\fmt\ostream.h">
+			<Filter>Header Files</Filter>
+		</ClInclude>
+		<ClInclude
+			Include="..\..\..\code\fmt\posix.h">
+			<Filter>Header Files</Filter>
+		</ClInclude>
+		<ClInclude
+			Include="..\..\..\code\fmt\time.h">
+			<Filter>Header Files</Filter>
+		</ClInclude>
 	</ItemGroup>
 	<ItemGroup>
-		<ClInclude
-			Include="..\..\..\code\format.h">
-			<Filter>Header Files</Filter>
-		</ClInclude>
-		<ClInclude
-			Include="..\..\..\code\ostream.h">
-			<Filter>Header Files</Filter>
-		</ClInclude>
-		<ClInclude
-			Include="..\..\..\code\posix.h">
-			<Filter>Header Files</Filter>
-		</ClInclude>
-		<ClInclude
-			Include="..\..\..\code\time.h">
-			<Filter>Header Files</Filter>
-		</ClInclude>
+		<ClCompile
+			Include="..\..\..\code\fmt\format.cc">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\code\fmt\ostream.cc">
+			<Filter>Source Files</Filter>
+		</ClCompile>
+		<ClCompile
+			Include="..\..\..\code\fmt\posix.cc">
+			<Filter>Source Files</Filter>
+		</ClCompile>
 	</ItemGroup>
 </Project>
