@@ -9,19 +9,26 @@ namespace qli {
 class QliRender {
 public:
 
-  // Sets the region.
-  virtual void setExtents(const Extents& extents) = 0;
+  QliRender(const Extents& extents) 
+    : extents(extents)
+  {}
+
+  virtual ~QliRender() = default;
 
   // Needle state;
   virtual void needle(bool isOn) = 0;
 
   // Draws circular arc.
   virtual void arc(
-    const Vec& start, ExprType radius, bool arc, bool sweep, const Vec& end) = 0;
+    const Vec& start, ExprType radius, bool arcb, bool sweep, const Vec& end) = 0;
 
   // Draws line.
   virtual void line(const Vec& start, const Vec& end) = 0;
 
+  // End sequence.
+  virtual void endSequence() = 0;
+
+  const Extents extents;
 };
 
 }

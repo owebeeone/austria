@@ -16,7 +16,7 @@ inline Vec rect(ExprType radius, ExprType angle) {
 class QliProgramContext {
 public:
 
-  unsigned int axes[2] = {0, 1};
+  unsigned int axes[2] = { 0, 1 };
   bool needle_on{ true };
   Vec cur_loc;
   Extents extents;
@@ -50,11 +50,11 @@ public:
   }
 
   void new_extent(const Vec& next) {
-    pContext->extents.min_loc = ls::min(pContext->extents.min_loc, next);
-    pContext->extents.max_loc = ls::max(pContext->extents.max_loc, next);
+    pContext->extents(0) = ls::min(pContext->extents(0), next);
+    pContext->extents(1) = ls::max(pContext->extents(1), next);
   }
 
-  virtual void visit(const Circle* instruction) override {
+  void visit(const Circle* instruction) override {
     auto r = eval(instruction->radius);
     auto sa = eval(instruction->start_angle) * PI / 180.0;
     auto ea = sa + eval(instruction->angle_range) * PI / 180.0;
@@ -84,37 +84,47 @@ public:
     pContext->cur_loc = next_loc;
   }
 
-  virtual void visit(const VectorPosition* instruction) override {
+  void visit(const VectorPosition* instruction) override {
     auto next_loc = Vec({eval(instruction->d1), eval(instruction->d2)}) + pContext->relative;
     new_extent(next_loc);
     pContext->cur_loc = next_loc;
   }
 
-  virtual void visit(const NeedleOn* instruction) override {
+  void visit(const NeedleOn* instruction) override {
     pContext->needle_on = true;
   }
 
-  virtual void visit(const NeedleOff* instruction) override {
+  void visit(const NeedleOff* instruction) override {
     pContext->needle_on = false;
   }
 
-  virtual void visit(const ClearSequence* instruction) override {
+  void visit(const ClearSequence* instruction) override {
     pContext->cur_loc = Vec();
   }
 
-  virtual void visit(const VectorMotion* instruction) override {
+  void visit(const VectorMotion* instruction) override {
     // TODO - fix axis.
   }
 
-  virtual void visit(const VectorSequenceEnd* instruction) override {
+  void visit(const VectorSequenceEnd* instruction) override {
     pContext->relative = pContext->cur_loc;
   }
 
-  virtual void visit(const AssignVariable* instruction) override {
+  void visit(const AssignVariable* instruction) override {
     *(eContext->lookupVar(instruction->varname)) = eval(instruction->rhs);
   }
-
 };
+
+// Compute extents for a program.
+Extents computeExtents(QliExecutor* executor) {
+
+  ExprContext exprContext;
+  QliProgramContext pContext;
+
+  QliExtents qliExtents(executor, &exprContext, &pContext);
+
+  return pContext.extents;
+}
 
 }
 

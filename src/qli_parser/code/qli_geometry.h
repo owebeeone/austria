@@ -12,10 +12,7 @@ const ExprType PI = 3.14159265358979323846;
 
 using Vec = ls::vec<2, ExprType>;
 
-struct Extents {
-  Vec min_loc;
-  Vec max_loc;
-};
+using Extents = ls::mat<2, 2, ExprType>;
 
 }
 

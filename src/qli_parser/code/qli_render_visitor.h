@@ -66,6 +66,11 @@ public:
 
   virtual void visit(const VectorSequenceEnd* instruction) override {
     pContext->relative = pContext->cur_loc;
+    render->endSequence();
+  }
+
+  virtual void visit(const End* instruction) {
+    render->endSequence();
   }
 
   virtual void visit(const AssignVariable* instruction) override {

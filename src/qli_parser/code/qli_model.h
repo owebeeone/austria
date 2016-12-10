@@ -441,10 +441,17 @@ public:
     return true;
   }
 
-  virtual void jumpToLabel(const std::string& label) const {
+  virtual void jumpToLabel(const std::string& label) {
     auto loc = labels.find(label);
     if (loc == labels.end()) {
+      labelNotFound(label);
+      return;
     }
+    next = loc->second;
+  }
+
+  virtual void labelNotFound(const std::string& label) {
+    // Called when a requested label was not found.
   }
 
   virtual void setCurrentLabel(const std::string& label) {
@@ -455,7 +462,7 @@ public:
   std::shared_ptr<QliProgram> program;
   QliProgram::IListType::const_iterator current;
   QliProgram::IListType::const_iterator next;
-  QliProgram::IListType::const_iterator end{ program->end() };
+  const QliProgram::IListType::const_iterator end{ program->end() };
 };
 
 // Initialize the labels map.

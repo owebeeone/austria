@@ -247,12 +247,17 @@ struct ArgValues {
 
 class ConvertToSvg {
 public:
-  ConvertToSvg(const ArgValues& argValues) {
+  ConvertToSvg(const ArgValues& argValues, const SvgArgValues svgArgValues) 
+    : argValues(argValues), svgArgValues(svgArgValues)
+  {
   }
 
   bool perform() {
     return true;
   }
+
+  const ArgValues& argValues;
+  const SvgArgValues& svgArgValues;
 };
 
 class ConvertFilesToSvgImpl : public ToolInterface {
@@ -293,13 +298,28 @@ public:
       return 1;
     }
 
-    return performArrangement(argValues);
+    return performConversion(argValues, svgArgValues);
   }
 
-  int performArrangement(const ArgValues& argValues) {
+  int performConversion(const ArgValues& argValues, const SvgArgValues& svgArgValues) {
     argValues.outputVerbose();
+    svgArgValues.outputVerbose();
 
-    ConvertToSvg ConvertToSvg(argValues);
+    std::shared_ptr<SvgConverter> sc{ new CleanFilesChecker(&argValues) };
+
+    std::shared_ptr<qli::FileCollector> files = qli::createFileCollector(
+      argValues.qliMatchPattern);
+
+    for (auto& value : argValues.foldersOrFilesToCheck) {
+      files->addFileSpec(value);
+    }
+
+    std::shared_ptr<qli::FilesProcessor> processor =
+      qli::createFilesProcessor(files, nullptr, nullptr, sc);
+
+    processor->processAllFiles();
+
+    ConvertToSvg ConvertToSvg(argValues, svgArgValues);
 
     return ConvertToSvg.perform() ? 0 : 1;
   }

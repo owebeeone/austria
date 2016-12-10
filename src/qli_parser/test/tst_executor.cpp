@@ -51,15 +51,16 @@ public:
   };
 
   // Sets the region.
-  virtual void setExtents(const qli::Extents& extents) override {
-  }
+  Render(const qli::Extents& extents)
+    : qli::QliRender(extents)
+  {}
 
   // Needle state;
-  virtual void needle(bool isOn) override {
+  void needle(bool isOn) override {
   }
 
   // Draws circular arc.
-  virtual void arc(
+  void arc(
     const qli::Vec& start, 
     qli::ExprType radius, 
     bool arc, 
@@ -70,8 +71,11 @@ public:
   }
 
   // Draws line.
-  virtual void line(const qli::Vec& start, const qli::Vec& end) override {
+  void line(const qli::Vec& start, const qli::Vec& end) override {
     entries.push_back(Entry{EntryType::Line, start, end});
+  }
+
+  void endSequence() override {
   }
 
   std::list<Entry> entries;
@@ -117,11 +121,14 @@ std::shared_ptr<Render> runRender(
 
   std::shared_ptr<qli::QliExecutor> exec{ new qli::QliExecutor(qprog) };
 
+  // Compute extents.
+  qli::Extents extents = qli::computeExtents(&*exec);
+
   std::shared_ptr<qli::ExprContext> eContext{ new qli::ExprContext() };
 
   std::shared_ptr<qli::QliProgramContext> pContext{ new qli::QliProgramContext };
 
-  std::shared_ptr<Render> renderer{ new Render };
+  std::shared_ptr<Render> renderer{ new Render(extents) };
 
   // QliExtents constructor also executes.
   std::shared_ptr<qli::QliRenderVisitor> visitor{
@@ -165,14 +172,14 @@ AT_DefineTest(Extents, QLI_Executor, "LS Matrix")
     std::shared_ptr<qli::QliProgramContext> pContext = runExtents(prog1);
 
     const qli::Extents& p1extents = pContext->extents;
-    AT_TCAssert((p1extents.min_loc == qli::Vec{0, -300}), "min extent error");
-    AT_TCAssert(ls::dist2(p1extents.max_loc, qli::Vec{800, 200}) < 0.000001, "max extent error");
+    AT_TCAssert((p1extents(0) == qli::Vec{0, -300}), "min extent error");
+    AT_TCAssert(ls::dist2(p1extents(1), qli::Vec{800, 200}) < 0.000001, "max extent error");
 
     pContext = runExtents(prog2);
     const qli::Extents& p2extents = pContext->extents;
 
-    AT_TCAssert((p2extents.min_loc == qli::Vec{0, 0}), "min extent error");
-    AT_TCAssert(ls::dist2(p2extents.max_loc, qli::Vec{2000, 3000}) < 1.e-10, "max extent error");
+    AT_TCAssert((p2extents(0) == qli::Vec{0, 0}), "min extent error");
+    AT_TCAssert(ls::dist2(p2extents(1), qli::Vec{2000, 3000}) < 1.e-10, "max extent error");
   }
 };
 

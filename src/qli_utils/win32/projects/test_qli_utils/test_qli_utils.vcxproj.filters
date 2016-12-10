@@ -33,5 +33,9 @@
 			Include="..\..\..\test\tst_svg_path.cpp">
 			<Filter>Source Files</Filter>
 		</ClCompile>
+		<ClCompile
+			Include="..\..\..\test\tst_svg_render.cpp">
+			<Filter>Source Files</Filter>
+		</ClCompile>
 	</ItemGroup>
 </Project>

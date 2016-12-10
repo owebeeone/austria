@@ -509,7 +509,7 @@ public:
   const char* sep{ "" };
 };
 
-std::ostream& operator<<(std::ostream& out, StreamSeparator& sep) {
+inline std::ostream& operator<<(std::ostream& out, StreamSeparator& sep) {
   return out << sep.get();
 }
 
@@ -534,6 +534,14 @@ class PathBuilder {
   PathBuilder& set_closed(bool closed) {
     this->closed = closed;
     return *this;
+  }
+
+  bool empty() {
+    return items->empty();
+  }
+
+  void clear() {
+    *this = PathBuilder();
   }
 
  private:
