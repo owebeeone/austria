@@ -1,5 +1,5 @@
 //
-// Model for SG path.
+// Model for SVG path.
 // This was derived from python's svg_path module and loosly follows the
 // same class design.
 #if !defined(__SVG_SVG_PATH_H__)
@@ -591,7 +591,7 @@ public:
     return true;
   }
 
-  // Prints an svg_path to and ostream;
+  // Prints an svg_path to an ostream;
   std::ostream& as_svg(
       std::ostream& out, const PathItem* previous = nullptr) const override {
     if (items->empty()) {
@@ -619,7 +619,7 @@ public:
       const PathItem* item = iter->get();
       const Vec2D* start = &(item->start);
 
-      if (current_pos && *current_pos == *start || (is_closed && *start == *end)) {
+      if (!current_pos || *current_pos != *start || (is_closed && *start == *end)) {
         out << sep << "M ";
         write_svg(out, *start);
       }

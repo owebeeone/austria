@@ -5,28 +5,85 @@
 #include "qli_render.h"
 
 #include "svg_path.h"
+#include "svg_matrix_utils.h"
 
-#include "fmt/format.h"
+#include "fmt/ostream.h"
+
 #include <list>
+#include <iomanip>
 #include <ostream>
 
 namespace qli {
 
+// Template components for SVG file.
 class SvgPathConstants {
 public:
   std::string header{
     "<svg width=\"{width:0.8g}\" height=\"{height:0.8g}\" "
-      "xmlns=\"http://www.w3.org/2000/svg\">\n"
-    "<g transform=\"matrix({m00:0.8g},{m01:0.8g},{m10:0.8g},{m11:0.8g},"
-      "{translatex:0.8g},{translatey:0.8g})\">\n"
+    "xmlns=\"http://www.w3.org/2000/svg\">\n\n"
+    "  <g transform=\"matrix({m00:0.8g},{m01:0.8g},{m10:0.8g},{m11:0.8g},"
+    "{translatex:0.8g},{translatey:0.8g})\">\n"
   };
 
-  std::string footer{"  </g>\n</svg>\n"};
+  std::string footer{ "  </g>\n</svg>\n" };
 
-  std::string path{
-    "    <path d=\"{path}\" stroke=\"{color}\" "
-      "stroke-width=\"{stroke_width}\" fill=\"none\"/>\n"};
+  std::string path1{ "    <path d=\"" };
+  std::string path2{
+    "\" stroke=\"{color}\" "
+      "stroke-width=\"{stroke_width}\" fill=\"none\"/>\n" };
 };
+
+class QliSvgScaler {
+public:
+  svg_path::Vec2D scaled_size;
+  svg_path::Vec2D scale;
+};
+
+class QliSvgRenderArgs {
+public:
+  svg_path::SvgType width;  // Max width
+  svg_path::SvgType height;  // Max height
+  svg_path::Vec2D margin;
+  std::string on_color;
+  std::string off_color;
+  svg_path::SvgType line_width;
+  SvgPathConstants svg_template;
+
+};
+
+class QliSvgParams {
+public:
+  explicit QliSvgParams(const QliSvgRenderArgs& args) : args(args) {}
+
+  QliSvgParams(const QliSvgParams&) = delete;
+  QliSvgParams operator=(const QliSvgParams&) = delete;
+  virtual ~QliSvgParams() = default;
+  
+  virtual QliSvgScaler scaler(const Extents& extents) const {
+    auto pattern_size = extents(1) - extents(0);
+
+    auto sizex = args.width;
+    auto scale = args.width / pattern_size(0);
+    auto sizey = scale * pattern_size(1);
+
+    // If a height is specified adjust for max height if needed.
+    if (args.height > 0 && sizey > args.height) {
+      scale = args.height / pattern_size(1);
+      sizey = args.height;
+      sizex = scale * pattern_size(0);
+    }
+
+    svg_path::Vec2D scaled_size{ sizex, sizey };
+
+    return QliSvgScaler{
+      scaled_size + args.margin.scale(2),
+      { scale, scale }
+    };
+  }
+
+  const QliSvgRenderArgs args;
+};
+
 
 class SvgPath {
 public:
@@ -46,8 +103,8 @@ public:
 class SvgPattern {
 public:
 
-  SvgPattern(const Extents& extents) 
-    : extents(extents)
+  SvgPattern(const Extents& extents, const QliSvgParams& params) 
+    : extents(extents), params(params)
   {}
 
   // Adds a bounding box with the extents given.
@@ -82,30 +139,71 @@ public:
       new SvgPath(builder, color, line_width * line_width_scale)));
   }
 
-  std::ostream& out(std::ostream& outs) {
+  std::ostream& outHeader(std::ostream& outs) const {
+
+    svg_path::Vec2D centre = (extents(0) + extents(1)).scale(0.5);
+    QliSvgScaler scaler = params.scaler(extents);
+
+    svg_path::Matrix result = 
+      svg_path::matTrans(scaler.scaled_size.scale(0.5))  // Translate to corner.
+      * svg_path::matScale({scaler.scale(0), -scaler.scale(1)})  // Apparently qli are mirrored.
+      * svg_path::matTrans(-centre);
+
+    fmt::print(outs, args.svg_template.header, 
+      fmt::arg("width", scaler.scaled_size(0)),
+      fmt::arg("height", scaler.scaled_size(1)),
+      fmt::arg("m00", result(0, 0)),
+      fmt::arg("m01", result(0, 1)),
+      fmt::arg("m10", result(1, 0)),
+      fmt::arg("m11", result(1, 1)),
+      fmt::arg("translatex", result(0, 2)),
+      fmt::arg("translatey", result(1, 2))
+    );
+
+    return outs;
+  }
+
+  std::ostream& outPath(std::ostream& outs, const SvgPath& path) const {
+    outs << args.svg_template.path1;
+    path.path.as_svg(outs);
+
+    fmt::print(outs, args.svg_template.path2, 
+      fmt::arg("color", path.color),
+      fmt::arg("stroke_width", path.line_width * args.line_width)
+    );
+
+    return outs;
+  }
+
+  std::ostream& outFooter(std::ostream& outs) const {
+    return outs << args.svg_template.footer;
+  }
+
+  std::ostream& out(std::ostream& outs) const {
+
+    outHeader(outs);
+    for (auto& path : paths) {
+      outPath(outs, *path);
+    }
+
+    outFooter(outs);
 
     return outs;
   }
   
   Extents extents;
+  const QliSvgParams& params;
+  const QliSvgRenderArgs& args{ params.args };
   svg_path::SvgType line_width_scale{
-    svg_path::Vec2D{1., 1.} * (extents(1) - extents(0)) * 0.001 };
+    std::ceil(svg_path::Vec2D{1., 1.} * (extents(1) - extents(0)) * 0.001) };
   std::list<std::shared_ptr<SvgPath>> paths;
-};
-
-class QliSvgRenderArgs {
-public:
-  std::string on_color;
-  std::string off_color;
-  svg_path::SvgType line_width;
-  svg_path::Vec2D margin;
 };
 
 class QliSvgRender : public QliRender {
 public:
 
-  QliSvgRender(const Extents& extents, const QliSvgRenderArgs& args)
-    : QliRender(extents), args(args)
+  QliSvgRender(const Extents& extents, const QliSvgParams& params)
+    : QliRender(extents), params(params)
   {}
 
   void needle(bool isOn) override {
@@ -150,8 +248,9 @@ private:
   bool needle_state{ true };
   svg_path::PathBuilder builder;
 
-  const QliSvgRenderArgs args;
-  std::shared_ptr<SvgPattern> pattern{ new SvgPattern(extents) };
+  const QliSvgParams& params;
+  const QliSvgRenderArgs& args{ params.args };
+  std::shared_ptr<SvgPattern> pattern{ new SvgPattern(extents, params) };
 };
 
 }
