@@ -1,5 +1,5 @@
 IN_MSVS_BUILD_TYPE=CONSOLE
 IN_MSVS_PROJECT_NAME=qlitool
 IN_MSVS_TEST_PROJECT=FALSE
-IN_MSVS_LIBS=qli_parser.lib qli_utils.lib austria.lib cmdoptns.lib wininet.lib ws2_32.lib DbgHelp.lib Rpcrt4.lib libxml2_a.lib libcrypto.lib libssl.lib CRYPT32.LIB ole32.lib User32.lib Advapi32.lib Gdi32.lib
+IN_MSVS_LIBS=qli_parser.lib qli_utils.lib fmtlib.lib austria.lib cmdoptns.lib wininet.lib ws2_32.lib DbgHelp.lib Rpcrt4.lib libxml2_a.lib libcrypto.lib libssl.lib CRYPT32.LIB ole32.lib User32.lib Advapi32.lib Gdi32.lib
 

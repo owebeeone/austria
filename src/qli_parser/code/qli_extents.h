@@ -21,12 +21,13 @@ public:
   Vec cur_loc;
   Extents extents;
   Vec relative;
+  bool succeeded{ false };
 };
 
 class QliInterpretorVisitor : public Visitor<Const> {
 public:
   QliInterpretorVisitor(
-    QliExecutor* executor, 
+    QliExecutorBase* executor, 
     ExprContext* eContext, 
     QliProgramContext* pContext) 
     : executor(executor), eContext(eContext), pContext(pContext)
@@ -36,17 +37,17 @@ public:
     return expr.exprAst->evaluate(eContext);
   }
 
-  QliExecutor* const executor;
+  QliExecutorBase* const executor;
   ExprContext* const eContext;
   QliProgramContext* const pContext;
 };
 
 class QliExtents : public QliInterpretorVisitor {
 public:
-  QliExtents(QliExecutor* executor, ExprContext* eContext, QliProgramContext* pContext) 
+  QliExtents(QliExecutorBase* executor, ExprContext* eContext, QliProgramContext* pContext) 
     : QliInterpretorVisitor(executor, eContext, pContext)
   {
-    executor->run(this);
+    pContext->succeeded = executor->run(this);
   }
 
   void new_extent(const Vec& next) {
@@ -116,12 +117,16 @@ public:
 };
 
 // Compute extents for a program.
-Extents computeExtents(QliExecutor* executor) {
+Extents computeExtents(QliExecutorBase* executor) {
 
   ExprContext exprContext;
   QliProgramContext pContext;
 
   QliExtents qliExtents(executor, &exprContext, &pContext);
+
+  if (!pContext.succeeded) {
+    return Extents();
+  }
 
   return pContext.extents;
 }

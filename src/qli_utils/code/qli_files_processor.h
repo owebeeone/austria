@@ -26,8 +26,12 @@ public:
 };
 
 template <typename T>
+using VisitorFactoryListImpl = 
+    std::list<std::shared_ptr<VisitorFactory<T>>>;
+
+template <typename T>
 using VisitorFactoryList = 
-    std::shared_ptr<std::list<std::shared_ptr<VisitorFactory<T>>>>;
+    std::shared_ptr<VisitorFactoryListImpl<T>>;
 
 // Create a FilesProcessor.
 std::shared_ptr<FilesProcessor> createFilesProcessor(

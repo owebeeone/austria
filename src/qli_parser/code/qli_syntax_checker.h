@@ -69,19 +69,23 @@ class StlProcessorResource : public ProcessorResource {
     }
   }
 
-  virtual const std::string& filename() override {
+  const std::string& filename() override {
     return filename_;
   }
 
-  virtual std::istream& inputStream() override {
+  std::istream& inputStream() override {
     return inputStream_;
   }
 
-  virtual std::ostream& errorOutStream() override {
+  std::ostream& errorOutStream() override {
     return std::cerr;
   }
 
-  virtual void parseResult(const std::shared_ptr<QliProgram>& result) override {
+  std::ostream& logOutStream() override {
+    return std::cerr;
+  }
+
+  void parseResult(const std::shared_ptr<QliProgram>& result) override {
     inputStream_.close();
     if (result->has_errors()) {
       ++syntaxChecker->errorCount;

@@ -10,7 +10,7 @@ namespace qli {
 class QliRenderVisitor : public QliInterpretorVisitor {
 public:
   QliRenderVisitor(
-    QliExecutor* executor, 
+    QliExecutorBase* executor, 
     ExprContext* eContext, 
     QliProgramContext* pContext,
     QliRender* render) 

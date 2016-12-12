@@ -68,7 +68,9 @@ namespace {
             return;
           }
 
-          dirs.push_back(dir);
+          if (is_recursive) {
+            dirs.push_back(dir);
+          }
         }
       } while (!dirs.empty());
     }
@@ -90,8 +92,13 @@ namespace {
       supplied.push_back(path);
     }
 
+    virtual void setRecursive(bool is_recursive) override {
+      this->is_recursive = is_recursive;
+    }
+
     at::Ptr<at::DirIterator *> dir_iter;
 
+    bool is_recursive{ true };
     bool has_next{ false };
     at::FilePath current;
     std::list<at::Directory> curdir;

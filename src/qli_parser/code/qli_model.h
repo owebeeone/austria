@@ -62,7 +62,7 @@ public:
   QliResult(const QliException& exception)
     : exception(new QliException(exception)) {}
 
-  bool hasError() {
+  bool hasError() const {
     return exception.operator bool();
   }
 
@@ -92,7 +92,7 @@ public:
   virtual void visit(typename SelectConst<AssignVariable, constness>::type* instruction) {}
 
   // Called on termination.
-  virtual void result(const QliResult& result) {};
+  virtual void result(const QliResult& result) {}
 };
 
 class QliProgram;
@@ -106,6 +106,7 @@ public:
   virtual const std::string& filename() = 0;
   virtual std::istream& inputStream() = 0;
   virtual std::ostream& errorOutStream() = 0;
+  virtual std::ostream& logOutStream() = 0;
 
   virtual void parseResult(const std::shared_ptr<QliProgram>& result) = 0;
 };
@@ -117,7 +118,7 @@ class VisitorFactory {
    virtual ~VisitorFactory() {}
 
    virtual std::shared_ptr<Visitor<constness>> create(
-     std::shared_ptr<ProcessorResource> resource,
+     const std::shared_ptr<ProcessorResource>& resource,
      QliExecutorBase* executor) = 0;
 };
 
@@ -412,12 +413,12 @@ public:
 
   virtual ~QliExecutorBase() {}
 
-  virtual void run(Visitor<NonConst>* visitor) {
-    runProgram(visitor);
+  virtual bool run(Visitor<NonConst>* visitor) {
+    return runProgram(visitor);
   }
 
-  virtual void run(Visitor<Const>* visitor) {
-    runProgram(visitor);
+  virtual bool run(Visitor<Const>* visitor) {
+    return runProgram(visitor);
   }
 
   template <typename T>

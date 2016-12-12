@@ -22,6 +22,8 @@ class FileCollector {
   virtual at::FilePath get() = 0;
 
   virtual void addFileSpec(const at::FilePath& i_dir_or_file_path) = 0;
+
+  virtual void setRecursive(bool is_recursive) = 0;
 };
 
 // Creates a FileCollector that filters file with the given pattern.

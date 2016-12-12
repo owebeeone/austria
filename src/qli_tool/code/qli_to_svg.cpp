@@ -2,6 +2,10 @@
 #include "qli_tool_interface.h"
 
 #include "qli_file_collector.h"
+#include "qli_syntax_checker.h"
+#include "qli_extents.h"
+#include "qli_render_visitor.h"
+#include "qli_svg_render.h"
 
 #include "linear_simple.h"
 #include "linear_simple_io.h"
@@ -11,57 +15,24 @@
 #include "at_file.h"
 #include "cmdoptns.h"
 
-#include <boost/filesystem.hpp>
+#include "fmt/format.h"
 
+#include <regex>
 #include <cstdlib>
 #include <memory>
-#include <regex>
 #include <sstream>
 #include <vector>
-#include <unordered_map>
-#include <unordered_set>
 #include <locale>
 
 namespace qlit { namespace {
 // Command Line Options
 
+std::regex* const dimen_regex = new std::regex("([0-9]+)x([0-9]+)");
+
 ost::CommandOption* command_option_list = 0;
-
-/*
-Help usage from qli_to_svg.py...
-
-optional arguments:
--h, --help            show this help message and exit
---oncolor ONCOLOR     The color of the "on" path default: black
---offcolor OFFCOLOR   The color of the "off" path default: red
---line_width LINE_WIDTH
-Bigger numbers means thicker lines default: 1.0
---margin MARGIN       Margin around image default: 50x50
---width WIDTH         The image width (inside margin). Aspect ratio is
-maintained. default: 700.0
---borders BORDERS     Comma separated list of borders default: blue:1
---recursive           Perform recursive scan on directories. default: False
---no-recursive        See --recursive
---continue_on_error   Ignore parsing errors and omit the offending file.
-default: False
---no-continue_on_error
-See --continue_on_error
---out_dir OUT_DIR     Output directory format. default: {path_name}
---out_name OUT_NAME   Output file name format. default: {base_name}.svg
---suffix SUFFIX       Suffix filter for recursive search. default: qli
---print_progress      Show progress of parsing. default: False
---no-print_progress   See --print_progress
---raster_image RASTER_IMAGE
-Add conversion to . default: <type 'str'>
---raster_out RASTER_OUT
-Comma separated list of raster types to generate
-default:
-
-*/
 
 using Dimension = ls::vec<2, long>;
 
-std::regex* const dimen_regex = new std::regex("([0-9]+)x([0-9]+)");
 
 class DimentionArg : public ost::CommandOptionArg {
 public:
@@ -139,7 +110,19 @@ DimentionArg marginArg(
 
 ost::CommandOptionArg widthArg(
   "width", nullptr, 
-  "The image width (inside margin). Aspect ratio is maintained.",
+  "The max image width (inside margin). Aspect ratio is maintained.",
+  false, &command_option_list
+);
+
+ost::CommandOptionArg heightArg(
+  "height", nullptr, 
+  "The max image height (inside margin). (0 indicates no max).",
+  false, &command_option_list
+);
+
+ost::CommandOptionArg lineWidthArg(
+  "linewidth", nullptr, 
+  "The relative width of lines (stroke width).",
   false, &command_option_list
 );
 
@@ -165,7 +148,7 @@ ost::CommandOptionNoArg noContinueOnErrorArg(
 
 ost::CommandOptionArg outDirectoryFormatArg(
   "out_dir", "o", "Output directory format - e.g. {path_name}",
-  true, &command_option_list
+  false, &command_option_list
 );
 
 ost::CommandOptionArg outFilenameFormatArg(
@@ -200,6 +183,8 @@ struct SvgArgValues {
       std::cout << "\toffColor = " << offColor << "\n";
       std::cout << "\tmargin = " << margin << "\n";
       std::cout << "\twidth = " << width << "\n";
+      std::cout << "\theight = " << height << "\n";
+      std::cout << "\tlineWidth = " << lineWidth << "\n";
     }
   }
 
@@ -208,6 +193,8 @@ struct SvgArgValues {
   std::string offColor{ offColorArg.LastValue("#ff1010") };
   Dimension margin{ marginArg.LastValue(Dimension{50, 50}) };
   double width{ double(std::atof(widthArg.LastValue("700"))) };
+  double height{ double(std::atof(heightArg.LastValue("0"))) };
+  double lineWidth{ double(std::atof(lineWidthArg.LastValue("1"))) };
 };
 
 struct ArgValues {
@@ -216,8 +203,10 @@ struct ArgValues {
     if (verbose) {
       std::cout << "Operation information:" << "\n";
       std::cout << "\trecursive scan directories = " << recursive << "\n";
+      std::cout << "\tout dir format = " << out_dir_format << "\n";
+      std::cout << "\tout file name format = " << out_file_format << "\n";
       std::cout << "\tqli match pattern = " << qliMatchPattern << "\n";
-      std::cout << "\tfiles and folders to be checked:\n";
+      std::cout << "\tfiles and folders to be processed:\n";
       for (auto& value : foldersOrFilesToCheck) {
         std::cout << "\t\t" << value << "\n";
       }
@@ -226,7 +215,6 @@ struct ArgValues {
 
   bool testOnly{ testOnlyArg.numSet != 0 };
   int verbose{ verboseArg.numSet };
-
 
   bool recursive{ recursiveArg.numSet >= noRecursiveArg.numSet };
 
@@ -245,6 +233,28 @@ struct ArgValues {
     foldersOrFilesToProcessArg.values + foldersOrFilesToProcessArg.numValue };
 };
 
+
+class SvgStlProcessorResource : public qli::StlProcessorResource<qli::SyntaxCheckerBase> {
+public:
+  using Base = qli::StlProcessorResource<qli::SyntaxCheckerBase>;
+
+  SvgStlProcessorResource(const std::string& filename, qli::SyntaxCheckerBase* syntaxChecker)
+    : Base(filename, syntaxChecker)
+  {}
+
+  void parseResult(const std::shared_ptr<qli::QliProgram>& result) override {
+    Base::parseResult(result);
+  }
+};
+
+class SvgCoverterResourceFactory : public qli::SyntaxCheckerBase {
+public:
+  virtual std::shared_ptr<qli::ProcessorResource> newProcessorResource(
+    const std::string& filename) override {
+    return std::shared_ptr<qli::ProcessorResource>(new SvgStlProcessorResource(filename, this));
+  }
+};
+
 class ConvertToSvg {
 public:
   ConvertToSvg(const ArgValues& argValues, const SvgArgValues svgArgValues) 
@@ -258,6 +268,127 @@ public:
 
   const ArgValues& argValues;
   const SvgArgValues& svgArgValues;
+};
+
+class SvgRenderVisitorContext {
+public:
+  SvgRenderVisitorContext(
+    qli::QliExecutorBase* executor, 
+    const qli::QliSvgParams& params,
+    const ArgValues& argValues,
+    const std::shared_ptr<qli::ProcessorResource>& resource) 
+    : params(params), 
+      argValues(argValues),
+      extents(qli::computeExtents(executor)),
+      resource(resource)
+  {}
+
+  const qli::QliSvgParams& params;
+  const ArgValues& argValues;
+  qli::Extents extents;
+  qli::ExprContext exprContext;
+  qli::QliProgramContext progContext;
+  std::shared_ptr<qli::ProcessorResource> resource;
+
+  qli::QliSvgRender renderer{ extents, params };
+};
+
+class SvgRenderVisitor : public SvgRenderVisitorContext, public qli::QliRenderVisitor {
+public:
+  SvgRenderVisitor(
+      qli::QliExecutorBase* executor, 
+      const qli::QliSvgParams& params,
+      const ArgValues& argValues,
+      const std::shared_ptr<qli::ProcessorResource>& resource) 
+    : SvgRenderVisitorContext(executor, params, argValues, resource),
+      qli::QliRenderVisitor(executor, &exprContext, &progContext, &renderer)
+  {}
+
+  void result(const qli::QliResult& result) override {
+    if (result.hasError()) {
+      return;
+    }
+
+    writeSvg();
+  }
+
+  void sendErrorMessage(const std::string& message) {
+    resource->errorOutStream() << message << "\n";
+  }
+
+  void sendErrorMessageWithLastError(const std::string& message) {
+    sendErrorMessage(message + ": " + at::BaseFile::GetLastStaticError()->What());
+  }
+
+  void writeSvg() {
+    std::shared_ptr<qli::SvgPattern> pattern = renderer.getPattern();
+
+    at::FilePath file(resource->filename());
+
+    std::string path_name = file.Head().StlString();
+    std::string base_name = file.Tail().Root().StlString();
+
+    std::function<at::FilePath (const std::string&)> convert = [&] (const std::string& fmtstr) {
+      return at::FilePath(
+        fmt::format(fmtstr, fmt::arg("path_name", path_name), fmt::arg("base_name", base_name)));
+    };
+    
+    at::FilePath outName = convert(argValues.out_dir_format) / convert(argValues.out_file_format);
+
+    if (argValues.verbose) {
+      resource->logOutStream() << "create SVG: " << outName.StlString() << "\n";
+    }
+
+    if (argValues.testOnly) {
+      // If we're only doing a test, then jump out here before we create the file.
+      return;
+    }
+
+    try {
+      if (!at::CreatePath(outName, "")) {
+        sendErrorMessage(
+          "SVG output: Directory creation failed: " + outName.Head().StlString());
+        return;
+      }
+    } catch (at::ExceptionDerivation<at::DirectoryCreateFailed>& ex) {
+      sendErrorMessageWithLastError(
+        "SVG output: Directory creation failed: " + outName.Head().StlString());
+      return;
+    }
+
+    std::ofstream outf(outName.StlString());
+
+    if (outf.fail()) {
+      // Failed to open/create output file for svg.
+      sendErrorMessageWithLastError("SVG output: Failed to create output: " + outName.StlString());
+      return;
+    }
+
+    pattern->out(outf);
+    outf.close();
+  }
+};
+
+class SvgRenderVisitorFactory : public qli::VisitorFactory<qli::Const> {
+public:
+
+  SvgRenderVisitorFactory(
+    const qli::QliSvgParams& params, const ArgValues& argValues) 
+    : params(params), argValues(argValues)
+  {}
+
+  std::shared_ptr<qli::Visitor<qli::Const>> create(
+    const std::shared_ptr<qli::ProcessorResource>& resource,
+    qli::QliExecutorBase* executor) override {
+
+    std::shared_ptr<qli::QliRenderVisitor> visitor{
+      new SvgRenderVisitor(executor, params, argValues, resource) };
+
+    return visitor;
+  }
+
+  const qli::QliSvgParams& params;
+  const ArgValues& argValues;
 };
 
 class ConvertFilesToSvgImpl : public ToolInterface {
@@ -305,7 +436,17 @@ public:
     argValues.outputVerbose();
     svgArgValues.outputVerbose();
 
-    std::shared_ptr<SvgConverter> sc{ new CleanFilesChecker(&argValues) };
+    qli::QliSvgRenderArgs svgRenderArgs{
+      svgArgValues.width,     // svg_path::SvgType width;
+      svgArgValues.height,    // svg_path::SvgType height;
+      svgArgValues.margin,    // svg_path::Vec2D margin;
+      svgArgValues.onColor,   // std::string on_color;
+      svgArgValues.offColor,  // std::string off_color;
+      svgArgValues.lineWidth  // svg_path::SvgType line_width;
+    };
+
+    qli::QliSvgParams params{svgRenderArgs};
+    std::shared_ptr<SvgCoverterResourceFactory> sc{ new SvgCoverterResourceFactory() };
 
     std::shared_ptr<qli::FileCollector> files = qli::createFileCollector(
       argValues.qliMatchPattern);
@@ -314,14 +455,22 @@ public:
       files->addFileSpec(value);
     }
 
+    files->setRecursive(argValues.recursive);
+
+    std::shared_ptr<qli::VisitorFactory<qli::Const>> factory{
+        new SvgRenderVisitorFactory(params, argValues) };
+
+    qli::VisitorFactoryList<qli::Const> factList{
+        new qli::VisitorFactoryListImpl<qli::Const> };
+
+    factList->push_back(factory);
+
     std::shared_ptr<qli::FilesProcessor> processor =
-      qli::createFilesProcessor(files, nullptr, nullptr, sc);
+        qli::createFilesProcessor(files, nullptr, factList, sc);
 
     processor->processAllFiles();
 
-    ConvertToSvg ConvertToSvg(argValues, svgArgValues);
-
-    return ConvertToSvg.perform() ? 0 : 1;
+    return sc->errorCount || sc->openErrorCount ? 1 : 0;
   }
 
   int argc;

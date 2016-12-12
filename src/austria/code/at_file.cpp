@@ -26,6 +26,7 @@
 #include "at_exception.h"
 #include <fnmatch.h>
 #include <cctype>
+#include <string>
 
 namespace at
 {
@@ -37,6 +38,11 @@ namespace at
 
     FilePath FilePath::Head() const
     {
+        std::size_t offs = m_name.find_last_of( s_directory_separator );
+        if (offs == std::string::npos) {
+          return "";
+        }
+
         return FilePath( string( m_name, 0, m_name.find_last_of( s_directory_separator ) ) );
     }
 
@@ -377,6 +383,8 @@ AUSTRIA_EXPORT bool CreatePath(
 
     FilePath    l_path_from( i_path_from );
     l_path_from.Clean();
+
+    bool empty_stem = i_path_stem.Empty();
     
     FilePath    l_path_stem( i_path_stem );
     l_path_stem.Clean();
@@ -384,6 +392,10 @@ AUSTRIA_EXPORT bool CreatePath(
     if ( ! i_path_is_dir )
     {
         l_path_from = l_path_from.Head();
+    }
+
+    if (l_path_from.Empty()) {
+      return true;  // i.e. current dir assumed to exist.
     }
 
     const std::string & l_str_from = l_path_from.StlString();
@@ -394,15 +406,17 @@ AUSTRIA_EXPORT bool CreatePath(
         return Directory::Exists( l_path_stem );
     }
 
-    if ( l_str_from.length() < l_str_stem.length() )
-    {
-        return false;
-    }
+    if (!empty_stem) {
+      if ( l_str_from.length() < l_str_stem.length() )
+      {
+          return false;
+      }
 
-    char c = l_str_from[ l_str_stem.length() ];
-    if ( c != '/' && c != FilePath::s_directory_separator )
-    {
-        return false;
+      char c = l_str_from[ l_str_stem.length() ];
+      if ( c != '/' && c != FilePath::s_directory_separator )
+      {
+          return false;
+      }
     }
 
     if ( Directory::Exists( l_path_from ) )
@@ -430,7 +444,7 @@ AUSTRIA_EXPORT bool CreatePath(
             break;
         }
 
-    } while ( l_path_work != l_path_stem );
+    } while ( !l_path_work.Empty() && l_path_work != l_path_stem );
 
     // traverse from the shortest directory to the full path
     // and create every directory.
