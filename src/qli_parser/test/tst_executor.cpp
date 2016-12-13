@@ -81,18 +81,14 @@ public:
   std::list<Entry> entries;
 };
 
-const std::shared_ptr<qli::Parser>& parser() {
-  static std::shared_ptr<qli::Parser> p = qli::createParser();
-  return p;
-}
-
 std::shared_ptr<qli::QliProgram> makeProg(
   const std::initializer_list<const char*>& prog) {
-  parser()->startFile("prog");
+  std::shared_ptr<qli::Parser> parser = qli::createParser();
+  parser->startFile("prog");
   for (auto i = prog.begin(); i != prog.end(); ++i) {
-    parser()->parse_next_line(*i);
+    parser->parse_next_line(*i);
   }
-  auto qprog = parser()->get_program();
+  auto qprog = parser->get_program();
   AT_TCAssert(!qprog->has_errors(), qprog->errors[0].detail);
 
   return qprog;

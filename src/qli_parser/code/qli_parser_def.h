@@ -838,6 +838,13 @@ struct ParserRunner {
     qli_parser.builder = builder;
   }
 
+  // Clear the builder. Forces the next call to be startFile().
+  void clearBuilder() {
+    std::shared_ptr<QliProgramBuilderString> tmp;
+    builder.swap(tmp);
+    qli_parser.builder = builder;
+  }
+
   // Parses one line of QLI program.
   // The str parameter must contain the entire line and
   // this must be called for each successive line.

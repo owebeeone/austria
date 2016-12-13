@@ -10,7 +10,7 @@
 // This makes no attempt to optimize, it hopefully lets the compliler
 // do optimizations, however large matricies will probably be harder
 // for the compiler to optimize since this library creates plenty
-// of temporary objects in used naievly.
+// of temporary objects if used naievly.
 //
 
 #include <initializer_list>
