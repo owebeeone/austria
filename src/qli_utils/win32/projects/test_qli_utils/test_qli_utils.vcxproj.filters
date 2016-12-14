@@ -1,41 +1,35 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Project
-	ToolsVersion="4.0"
-	xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-	<ItemGroup>
-		<Filter
-			Include="Source Files">
-			<UniqueIdentifier>{a8f8e2c2-89d5-452e-813c-fa8c90071352_SOURCE}</UniqueIdentifier>
-			<Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-		</Filter>
-		<Filter
-			Include="Header Files">
-			<UniqueIdentifier>{a8f8e2c2-89d5-452e-813c-fa8c90071352_HEADER}</UniqueIdentifier>
-			<Extensions>h;hpp;hxx;hm;i;inl;inc;xsd</Extensions>
-		</Filter>
-		<Filter
-			Include="Resource Files">
-			<UniqueIdentifier>{a8f8e2c2-89d5-452e-813c-fa8c90071352_RESOURCE}</UniqueIdentifier>
-			<Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
-		</Filter>
-		<Filter
-			Include="Generated Files">
-			<UniqueIdentifier>{a8f8e2c2-89d5-452e-813c-fa8c90071352_GENERATED}</UniqueIdentifier>
-			<SourceControlFiles>False</SourceControlFiles>
-		</Filter>
-	</ItemGroup>
-	<ItemGroup>
-		<ClCompile
-			Include="..\..\..\test\tst_main.cpp">
-			<Filter>Source Files</Filter>
-		</ClCompile>
-		<ClCompile
-			Include="..\..\..\test\tst_svg_path.cpp">
-			<Filter>Source Files</Filter>
-		</ClCompile>
-		<ClCompile
-			Include="..\..\..\test\tst_svg_render.cpp">
-			<Filter>Source Files</Filter>
-		</ClCompile>
-	</ItemGroup>
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{a8f8e2c2-89d5-452e-813c-fa8c90071352_SOURCE}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{a8f8e2c2-89d5-452e-813c-fa8c90071352_HEADER}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;i;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{a8f8e2c2-89d5-452e-813c-fa8c90071352_RESOURCE}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="Generated Files">
+      <UniqueIdentifier>{a8f8e2c2-89d5-452e-813c-fa8c90071352_GENERATED}</UniqueIdentifier>
+      <SourceControlFiles>False</SourceControlFiles>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\test\tst_main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test\tst_svg_path.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test\tst_svg_render.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test\tst_streambuf_adapter.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
 </Project>

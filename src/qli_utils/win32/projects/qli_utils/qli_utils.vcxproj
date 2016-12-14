@@ -193,6 +193,7 @@
     <ClInclude Include="..\..\..\code\qli_files_processor.h" />
     <ClInclude Include="..\..\..\code\qli_file_collector.h" />
     <ClInclude Include="..\..\..\code\qli_svg_render.h" />
+    <ClInclude Include="..\..\..\code\streambuf_adapter.h" />
     <ClInclude Include="..\..\..\code\svg_matrix_utils.h" />
     <ClInclude Include="..\..\..\code\svg_parser.h" />
     <ClInclude Include="..\..\..\code\svg_path.h" />

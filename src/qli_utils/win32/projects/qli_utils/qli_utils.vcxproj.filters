@@ -45,5 +45,8 @@
     <ClInclude Include="..\..\..\code\svg_matrix_utils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\code\streambuf_adapter.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
