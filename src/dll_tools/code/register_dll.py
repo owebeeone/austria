@@ -18,11 +18,6 @@ import shutil
 
 IS_WINDOWS=('Windows' == platform.system())
 
-PROJECT_DIR_W="""C:\Users\gianni\Documents\Visual Studio 2015\Projects\ATLProjectTWO\x64"""
-PROJECT_DIR_C="/cygdrive/c/users/gianni/Documents/Visual Studio 2015/Projects/ATLProjectTWO/x64"
-PROJECT_DIR=PROJECT_DIR_W if IS_WINDOWS else PROJECT_DIR_C
-
-DLL_NAME="ATLProjectTWO"
 DLL_SUFFIX=".dll"
 PDB_SUFFIX=".pdb"
 NUMBER_FORMAT="-{num}"
@@ -72,11 +67,15 @@ def run_regsvr(dll_path, do_register, dry_run=False):
   if dry_run:
     sys.stderr.write('DryRun: regsvr args:%r\n' % (args,))
     return
+  
+  if not isadmin():
+    sys.stderr.write('Error: This process does not have admin priviledges\n')
+    exit(1)
   p = subprocess.Popen(args)
   status = p.wait()
   if status:
     msg = "register dll"  if do_register else  "unregister dll"
-    sys.stderr.write("Warning: failed to %s, status=%d" % (msg, status))
+    sys.stderr.write("Warning: failed to %s, status=%d\n" % (msg, status))
   return status == 0
 
 # Manages DLL register and unregister when the DLL can't be unloaded.
@@ -130,6 +129,13 @@ class ManageRegisterDll:
     except:
       pass
 
+  def remove_old(self, file_name, file_num):
+    if not self.keep_old:
+      self.remove(file_name)
+      # Also remove pdb
+      pdb_file = self.make_num_path(NUMBER_FORMAT.format(num=file_num), suffix=PDB_SUFFIX)
+      self.remove(pdb_file)
+
   # Finds the latest file in the registered DLL dir.
   def find_latest_file(self):
     glob_path = self.make_num_path(NUMBER_FORMAT.format(num='*'))
@@ -141,13 +147,12 @@ class ManageRegisterDll:
       match = re_obj.match(name)
       num = int(match.group(1))
       if num > file_num:
-        if file_name and not self.keep_old:
-          self.remove(file_name)
-          # Also remove pdb
-          pdb_file = self.make_num_path(NUMBER_FORMAT.format(num=num), suffix=PDB_SUFFIX)
-          self.remove(pdb_file)
+        if file_name:
+          self.remove_old(file_name, file_num)
         file_num = num
         file_name = name
+      else:
+        self.remove_old(name, num)
     return file_name, file_num
 
   def do_copy(self, src, dst):
@@ -202,9 +207,6 @@ def main(argv):
     dry_run=args.dry_run)
   return 0 if manager.perform() else 1
 
-def test():
-  manager = ManageRegisterDll(PROJECT_DIR, DLL_NAME, keep_old=True, dry_run=True)
-  manager.perform()
 
 if __name__ == "__main__":
     exit(main(sys.argv))
