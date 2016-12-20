@@ -1,0 +1,69 @@
+// qli_explorer.idl : IDL source for qli_explorer
+//
+
+// This file will be processed by the MIDL tool to
+// produce the type library (qli_explorer.tlb) and marshalling code.
+
+import "oaidl.idl";
+import "ocidl.idl";
+
+[
+	object,
+	uuid(1220DD76-31DC-4081-90BD-01B8F91946DE),
+	pointer_default(unique)
+]
+interface IPreview : IUnknown
+{
+};
+
+[
+	object,
+	uuid(15C745A4-B69B-43AC-8842-486740C97979),
+	pointer_default(unique)
+]
+interface IThumbnail : IUnknown
+{
+};
+
+[
+	object,
+	uuid(03F563B7-72E0-4B1D-BDE6-D85069C2FEB3),
+	pointer_default(unique)
+]
+interface ISearch : IUnknown
+{
+};
+
+[
+	uuid(815EE1D0-203A-4A34-88C0-984CF1531A5A),
+	version(1.0),
+]
+library qli_explorerLib
+{
+	importlib("stdole2.tlb");
+	[
+		uuid(E29ABBFA-4194-4E08-9819-131768B21F7D)
+	]
+	coclass Preview
+	{
+		[default] interface IPreviewHandler;
+	};
+	[
+		uuid(4FFFD3B3-EF93-4C47-9141-7667A8CDA643)
+	]
+	coclass Thumbnail
+	{
+		[default] interface IThumbnailProvider;
+	};
+	[
+		uuid(43767E86-18B2-4BAF-BEDA-160D2F6FBA60)
+	]
+	coclass Search
+	{
+		[default] interface IFilter;
+	};
+};
+
+import "shobjidl.idl";
+import "thumbcache.idl";
+import "filter.idl";

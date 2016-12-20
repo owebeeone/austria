@@ -1,0 +1,23 @@
+HKCR
+{
+	NoRemove CLSID
+	{
+		ForceRemove {4FFFD3B3-EF93-4C47-9141-7667A8CDA643} = s 'Thumbnail Handler Class'
+		{
+			InprocServer32 = s '%MODULE%'
+			{
+				val ThreadingModel = s 'Apartment'
+			}
+			TypeLib = s '{815EE1D0-203A-4A34-88C0-984CF1531A5A}'
+			Version = s '1.0'
+		}
+	}
+
+	NoRemove .qli
+	{
+		NoRemove ShellEx
+		{
+			ForceRemove {E357FCCD-A995-4576-B01F-234630154E96} = s '{4FFFD3B3-EF93-4C47-9141-7667A8CDA643}'
+		}
+	}
+}
