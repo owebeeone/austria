@@ -10,6 +10,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "qli_explorerPS", "qli_explo
 		{78551470-E5EA-4989-912F-92D410D70AEB} = {78551470-E5EA-4989-912F-92D410D70AEB}
 	EndProjectSection
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "win_utils", "..\..\..\win_utils\win32\projects\win_utils\win_utils.vcxproj", "{B28512F8-B276-47E4-94AB-930D99A45CDA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -30,6 +32,14 @@ Global
 		{1C8D62EA-064A-4BC5-B673-E22937148F97}.Debug|x86.ActiveCfg = Debug|Win32
 		{1C8D62EA-064A-4BC5-B673-E22937148F97}.Release|x64.ActiveCfg = Release|x64
 		{1C8D62EA-064A-4BC5-B673-E22937148F97}.Release|x86.ActiveCfg = Release|Win32
+		{B28512F8-B276-47E4-94AB-930D99A45CDA}.Debug|x64.ActiveCfg = Debug|x64
+		{B28512F8-B276-47E4-94AB-930D99A45CDA}.Debug|x64.Build.0 = Debug|x64
+		{B28512F8-B276-47E4-94AB-930D99A45CDA}.Debug|x86.ActiveCfg = Debug|Win32
+		{B28512F8-B276-47E4-94AB-930D99A45CDA}.Debug|x86.Build.0 = Debug|Win32
+		{B28512F8-B276-47E4-94AB-930D99A45CDA}.Release|x64.ActiveCfg = Release|x64
+		{B28512F8-B276-47E4-94AB-930D99A45CDA}.Release|x64.Build.0 = Release|x64
+		{B28512F8-B276-47E4-94AB-930D99A45CDA}.Release|x86.ActiveCfg = Release|Win32
+		{B28512F8-B276-47E4-94AB-930D99A45CDA}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
