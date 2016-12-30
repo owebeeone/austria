@@ -61,4 +61,6 @@ void qli_explorer_doc::OnDrawThumbnail(HDC hDrawDC, LPRECT lprcBounds)
 
 	DeleteObject(hDrawBrush);
 	DeleteObject(hDrawFont);
+
+  doc->render(hDrawDC, false, *lprcBounds);
 }

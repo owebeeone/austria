@@ -17,6 +17,7 @@ using namespace ATL;
 class CPreviewCtrl : public CAtlPreviewCtrlImpl
 {
 protected:
+  typedef CAtlPreviewCtrlImpl Super;
 	virtual void DoPaint(HDC hdc)
 	{
 		// you can obtain a pointer to IDocument as follows
@@ -25,13 +26,35 @@ protected:
     std::shared_ptr<qli_expl::QliExplorerDoc> doc = pDoc->getDoc();
     
     if (doc->hasErrors()) {
-		  CString strData = CString(doc->errors().c_str());
-		  TextOut(hdc, 10, 20, strData, strData.GetLength());
+      std::string message = std::string("Errors in file:\n") + doc->errors();
+		  CString strData = CString(message.c_str());
+      DrawText(
+          hdc, 
+          strData, strData.GetLength(), 
+          &rect,
+          DT_LEFT | DT_EXTERNALLEADING | DT_WORDBREAK);
     } else {
       CString strData = _T("Success parsing doc.");
       TextOut(hdc, 10, 20, strData, strData.GetLength());
+      doc->render(hdc, true, rect);
     }
 	}
+
+  void SetRect(
+    _In_ const RECT* prc,
+    _In_ BOOL bRedraw) override {
+    rect = *prc;
+    Super::SetRect(prc, bRedraw);
+  }
+
+  BOOL Create(
+    _In_ HWND hWndParent,
+    _In_ const RECT* prc) override {
+    rect = *prc;
+    return Super::Create(hWndParent, prc);
+  }
+
+  RECT rect{ 0, 0, 0, 0 };
 };
 
 // CPreviewHandler

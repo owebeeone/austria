@@ -5,6 +5,7 @@
 #undef max
 
 #include "qli_parser.h"
+#include "qli_svg_render.h"
 
 #include "streambuf_adapter.h"
 
@@ -40,6 +41,15 @@ class QliExplorerDocImpl : public qli_expl::QliExplorerDoc {
 
   const std::string& errors() {
     return errors_str;
+  }
+
+  void render(HDC hdc, bool is_preview, const RECT& rect) override {
+
+    WCHAR text[] = L"HELLO FROM QLI RENDER";
+    RECT nrect{ rect.left, rect.top + 10, rect.right, rect.bottom };
+
+    DrawTextW(
+      hdc, text, sizeof(text)/sizeof(*text), &nrect, DT_CENTER | DT_WORDBREAK);
   }
 
   std::shared_ptr<qli::QliProgram> prog;

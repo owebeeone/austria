@@ -19,6 +19,8 @@ public:
   virtual bool hasErrors() = 0;
 
   virtual const std::string& errors() = 0;
+
+  virtual void render(HDC hdc, bool is_preview, const RECT& rect) = 0;
 };
 
 std::shared_ptr<QliExplorerDoc> newQliExplorerDoc();
