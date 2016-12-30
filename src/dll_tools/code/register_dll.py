@@ -83,7 +83,7 @@ class ManageRegisterDll:
   """Registers a DLL if the """
 
   def __init__(self, project_dir, dll_name, keep_old=False, dry_run=True):
-    self.project_dir = project_dir
+    self.project_dir = re.sub('[/\\\\]+$', '', project_dir)  # remove trailing /
     self.dll_name = dll_name
     self.keep_old = keep_old
     self.dry_run = dry_run
@@ -145,7 +145,8 @@ class ManageRegisterDll:
     file_num = None
     for name in glob.glob(glob_path):
       match = re_obj.match(name)
-      num = int(match.group(1))
+      grp1 = match.group(1) if not match is None else None
+      num = int(match.group(1)) if grp1 else 0
       if num > file_num:
         if file_name:
           self.remove_old(file_name, file_num)

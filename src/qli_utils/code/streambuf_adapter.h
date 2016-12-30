@@ -103,7 +103,8 @@ class istream_adapted :
   using sb_base = streambuf_readadapter_container<I, PXY, E, Traits>;
   using base = std::basic_istream<E, Traits>;
 public:
-  istream_adapted(I* istream, std::size_t buff_sz = 1 << 14, std::size_t put_back_sz = 1 << 4)
+  explicit istream_adapted(
+    I* istream, std::size_t buff_sz = 1 << 14, std::size_t put_back_sz = 1 << 4)
     : sb_base(istream, buff_sz, put_back_sz), base(&sb)
   {}
 };

@@ -21,8 +21,16 @@ protected:
 	{
 		// you can obtain a pointer to IDocument as follows
 		// CMyDoc* pDoc = (CMyDoc*)m_pDocument;
-		CString strData = _T("Draw Rich Preview content here.");
-		TextOut(hdc, 10, 20, strData, strData.GetLength());
+    qli_explorer_doc* pDoc = static_cast<qli_explorer_doc*>(m_pDocument);
+    std::shared_ptr<qli_expl::QliExplorerDoc> doc = pDoc->getDoc();
+    
+    if (doc->hasErrors()) {
+		  CString strData = CString(doc->errors().c_str());
+		  TextOut(hdc, 10, 20, strData, strData.GetLength());
+    } else {
+      CString strData = _T("Success parsing doc.");
+      TextOut(hdc, 10, 20, strData, strData.GetLength());
+    }
 	}
 };
 

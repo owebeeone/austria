@@ -7,15 +7,16 @@
 HRESULT qli_explorer_doc::LoadFromStream(IStream* pStream, DWORD grfMode)
 {
 	// Load from stream your document data
-	UNREFERENCED_PARAMETER(pStream);
-	UNREFERENCED_PARAMETER(grfMode);
-	return S_OK;
+	doc->load(pStream);
+	return doc->hasErrors() ? S_SERDSR : S_OK;
+  return S_OK;
 }
 
 void qli_explorer_doc::InitializeSearchContent()
 {
 	// initialise search content from document's data as the following value
-	CString value = _T("test;content;");
+  CString value;
+  value = doc->createSearchString().c_str();
 	SetSearchContent(value);
 }
 
@@ -52,7 +53,7 @@ void qli_explorer_doc::OnDrawThumbnail(HDC hDrawDC, LPRECT lprcBounds)
 	HFONT hDrawFont = CreateFontIndirect(&lf);
 	HFONT hOldFont = (HFONT) SelectObject(hDrawDC, hDrawFont);
 
-	CString strText = _T("TODO: implement thumbnail drawing here");
+	CString strText = _T("TODO: AA implement thumbnail drawing here");
 	DrawText(hDrawDC, strText, strText.GetLength(), lprcBounds, DT_CENTER | DT_WORDBREAK);
 
 	SelectObject(hDrawDC, hDrawFont);

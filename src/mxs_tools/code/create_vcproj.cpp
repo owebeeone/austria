@@ -398,21 +398,25 @@ const char CL_INCLUDE[] = "ClInclude";
 const char MIDL_PROC[] = "Midl";
 const char RESOURCE_PROC[] = "ResourceCompile";
 const char NONE_PROC[] = "None";
+const char TEXT_PROC[] = "Text";
 
 const std::unordered_map<std::string, std::string>& FILE_TYPE_TO_TAG_MAP =
     *new std::unordered_map<std::string, std::string>({
-		{ "cpp", CL_COMPILE },
-		{ "c", CL_COMPILE },
-		{ "cxx", CL_COMPILE },
-		{ "cc", CL_COMPILE },
-		{ "hpp", CL_INCLUDE },
-		{ "h", CL_INCLUDE },
-		{ "hxx", CL_INCLUDE },
-		{ "hh", CL_INCLUDE },
+        { "cpp", CL_COMPILE },
+        { "c", CL_COMPILE },
+        { "cxx", CL_COMPILE },
+        { "cc", CL_COMPILE },
+        { "hpp", CL_INCLUDE },
+        { "h", CL_INCLUDE },
+        { "hxx", CL_INCLUDE },
+        { "hh", CL_INCLUDE },
         { "i", CL_INCLUDE },
         { "inc", CL_INCLUDE },
-		{ "midl", MIDL_PROC },
-		{ "rc", RESOURCE_PROC }, });
+        { "midl", MIDL_PROC },
+        { "idl", MIDL_PROC },
+        { "rc", RESOURCE_PROC },
+        { "txt", TEXT_PROC },
+    });
 
 // Map from extension file to type.
 std::string findNodeType(const std::string& extension) {
@@ -496,25 +500,25 @@ struct AddFileElementVcxProj : AddFileElementBase
 
 	virtual void operator() (at::XmlNodeList::const_reference i_node)
 	{
-		const std::string extension = m_relpath.Extension();
-		const std::string nodeType = findNodeType(extension);
+      const std::string extension = m_relpath.Extension();
+      const std::string nodeType = findNodeType(extension);
 
-		at::PtrView< at::XmlElement* > node = i_node->AsElement();
-		const std::string nodeTypeName = node->GetAttribute("Include");
+      at::PtrView< at::XmlElement* > node = i_node->AsElement();
+      const std::string nodeTypeName = node->GetAttribute("Include");
 
-        {
-            const at::PtrView< at::XmlDocument* > document = m_factory->m_filter.GetDocument();
-            at::PtrDelegate< at::XmlElement* > l_file_elt =
-                AddPathNode(nodeType, nodeTypeName, m_factory->m_filter);
+      {
+          const at::PtrView< at::XmlDocument* > document = m_factory->m_filter.GetDocument();
+          at::PtrDelegate< at::XmlElement* > l_file_elt =
+              AddPathNode(nodeType, nodeTypeName, m_factory->m_filter);
 
-            at::Ptr< at::XmlElement* > l_filter = document->CreateElement("Filter");
-            at::Ptr< at::XmlText* > l_text = document->CreateTextNode(nodeTypeName);
+          at::Ptr< at::XmlElement* > l_filter = document->CreateElement("Filter");
+          at::Ptr< at::XmlText* > l_text = document->CreateTextNode(nodeTypeName);
 
-            l_filter->AppendChild(l_text);
-            l_file_elt->AppendChild(l_filter);
-        }
+          l_filter->AppendChild(l_text);
+          l_file_elt->AppendChild(l_filter);
+      }
 
-        AddPathNode(nodeType, nodeTypeName, m_factory->m_vcxproj);
+      AddPathNode(nodeType, nodeTypeName, m_factory->m_vcxproj);
 	}
 
 private:

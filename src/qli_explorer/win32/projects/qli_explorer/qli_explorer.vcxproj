@@ -89,6 +89,7 @@
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>WIN32;_WINDOWS;_DEBUG;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>../../../../../src/qli_expl_lib/win32/code;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Midl>
       <MkTypLibCompatible>false</MkTypLibCompatible>
@@ -110,7 +111,8 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <ModuleDefinitionFile>.\qli_explorer.def</ModuleDefinitionFile>
-      <AdditionalDependencies>comsvcs.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>comsvcs.lib;qli_expl_lib.lib;qli_parser.lib;qli_utils.lib;fmtlib.lib;austria.lib;wininet.lib;ws2_32.lib;DbgHelp.lib;Rpcrt4.lib;libxml2_a.lib;libcrypto.lib;libssl.lib;CRYPT32.LIB;ole32.lib;User32.lib;Advapi32.lib;Gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>../../../../../src/austria/win32/projects/austria/work.win32;../../../../../src/austria/win32/projects/austria_static/work.win32;../../../../../src/austria/win32/projects/austria_xtest/work.win32;../../../../../src/libxml2/code/work.win32/install/lib;../../../../../src/openssl/code/work.win32/install/out32;../../../../../src/openssl/code/work.win32/install/out32dll;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <RegisterOutput>true</RegisterOutput>
     </Link>
     <PostBuildEvent>
@@ -124,6 +126,7 @@
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>_WINDOWS;_DEBUG;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>../../../../../src/qli_expl_lib/win32/code;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Midl>
       <MkTypLibCompatible>false</MkTypLibCompatible>
@@ -144,7 +147,8 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <ModuleDefinitionFile>.\qli_explorer.def</ModuleDefinitionFile>
-      <AdditionalDependencies>comsvcs.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>comsvcs.lib;qli_expl_lib.lib;qli_parser.lib;qli_utils.lib;fmtlib.lib;austria.lib;wininet.lib;ws2_32.lib;DbgHelp.lib;Rpcrt4.lib;libxml2_a.lib;libcrypto.lib;libssl.lib;CRYPT32.LIB;ole32.lib;User32.lib;Advapi32.lib;Gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>../../../../../src/austria/win32/projects/austria/work.winx64;../../../../../src/boost/code/work.winx64/install/lib;../../../../../src/clang/llvm-3.9.0.src/Debug/lib;../../../../../src/cmd_optns/win32/projects/cmdoptns/work.winx64;../../../../../src/fmtlib/win32/projects/fmtlib/work.winx64;../../../../../src/libxml2/code/work.winx64/install/lib;../../../../../src/openssl/code/work.winx64/install/lib;../../../../../src/qli_expl_lib/win32/projects/qli_expl_lib/work.winx64;../../../../../src/qli_explorer/win32/projects/x64/Debug;../../../../../src/qli_parser/win32/projects/qli_parser/work.winx64;../../../../../src/qli_utils/win32/projects/qli_utils/work.winx64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <RegisterOutput>true</RegisterOutput>
     </Link>
     <PostBuildEvent>
@@ -158,6 +162,7 @@
       <Optimization>MaxSpeed</Optimization>
       <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>../../../../../src/qli_expl_lib/win32/code;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Midl>
       <MkTypLibCompatible>false</MkTypLibCompatible>
@@ -179,7 +184,8 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <ModuleDefinitionFile>.\qli_explorer.def</ModuleDefinitionFile>
-      <AdditionalDependencies>comsvcs.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>comsvcs.lib;qli_expl_lib.lib;qli_parser.lib;qli_utils.lib;fmtlib.lib;austria.lib;wininet.lib;ws2_32.lib;DbgHelp.lib;Rpcrt4.lib;libxml2_a.lib;libcrypto.lib;libssl.lib;CRYPT32.LIB;ole32.lib;User32.lib;Advapi32.lib;Gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>../../../../../src/austria/win32/projects/austria/release.win32;../../../../../src/cmd_optns/win32/projects/cmdoptns/release.win32;../../../../../src/libxml2/code/release.win32/install/lib;../../../../../src/openssl/code/release.win32/install/out32;../../../../../src/openssl/code/release.win32/install/out32dll;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <RegisterOutput>true</RegisterOutput>
@@ -195,6 +201,7 @@
       <Optimization>MaxSpeed</Optimization>
       <PreprocessorDefinitions>_WINDOWS;NDEBUG;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>../../../../../src/qli_expl_lib/win32/code;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Midl>
       <MkTypLibCompatible>false</MkTypLibCompatible>
@@ -215,7 +222,8 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <ModuleDefinitionFile>.\qli_explorer.def</ModuleDefinitionFile>
-      <AdditionalDependencies>comsvcs.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>comsvcs.lib;qli_expl_lib.lib;qli_parser.lib;qli_utils.lib;fmtlib.lib;austria.lib;wininet.lib;ws2_32.lib;DbgHelp.lib;Rpcrt4.lib;libxml2_a.lib;libcrypto.lib;libssl.lib;CRYPT32.LIB;ole32.lib;User32.lib;Advapi32.lib;Gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>../../../../../src/austria/win32/projects/austria/release.winx64;../../../../../src/boost/code/release.winx64/install/lib;../../../../../src/clang/llvm-3.9.0.src/Debug/lib;../../../../../src/cmd_optns/win32/projects/cmdoptns/release.winx64;../../../../../src/fmtlib/win32/projects/fmtlib/release.winx64;../../../../../src/libxml2/code/release.winx64/install/lib;../../../../../src/openssl/code/release.winx64/install/lib;../../../../../src/qli_expl_lib/win32/projects/qli_expl_lib/release.winx64;../../../../../src/qli_explorer/win32/projects/x64/Debug;../../../../../src/qli_parser/win32/projects/qli_parser/release.winx64;../../../../../src/qli_utils/win32/projects/qli_utils/release.winx64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <RegisterOutput>true</RegisterOutput>
