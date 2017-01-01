@@ -62,6 +62,8 @@ public:
     }
   }
 
+  // TODO - large angles still broken - see "apple blossum border 5.qli"
+  // Appears to be due to rounding errors.
   void arc(
     const qli::Vec& start, 
     qli::ExprType radius,
