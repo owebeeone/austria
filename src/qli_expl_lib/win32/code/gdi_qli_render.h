@@ -72,30 +72,36 @@ public:
     const qli::Vec& end) override {
 
     move_current_pos(start);
-    GdiType scaled_radius = projection(0, 0) * radius;
+    GdiType scaled_radius_x = projection(0, 0) * radius;
+    GdiType scaled_radius_y = projection(1, 1) * radius;
 
     Vec2D start_screen_pos = project(start);
     Vec2D end_screen_pos = project(end);
+    
+    Vec2D unit_vec = svg_path::rotVec(start_angle);
 
-    Vec2D start_radial{ svg_path::rotVec(start_angle).scale(scaled_radius) };
-    Vec2D centre{ current_screen_pos + start_radial };
+    // Y is mirrored
+    Vec2D start_radial{ unit_vec(0) * scaled_radius_x, unit_vec(1) * scaled_radius_y };
+    Vec2D centre{ current_screen_pos - start_radial };
     int dir = SetArcDirection(hdc, sweep ? AD_COUNTERCLOCKWISE: AD_CLOCKWISE );
 
     if (debug_lines) {
+    Vec2D ocentre{ current_screen_pos + start_radial };
       debug_line(centre, start_screen_pos);
       debug_line(centre, end_screen_pos, &debug_pen2);
-      debug_circle(centre, std::ceil(scaled_radius / 10));
-      debug_circle(start_screen_pos, std::ceil(scaled_radius / 50), &debug_pen2);
-      debug_circle(end_screen_pos, std::ceil(scaled_radius / 60), &debug_pen2);
+      debug_circle(centre, std::ceil(scaled_radius_x / 10));
+      debug_circle(ocentre, std::ceil(scaled_radius_x / 10), &debug_pen3);
+      debug_circle(start_screen_pos, std::ceil(scaled_radius_x / 50), &debug_pen2);
+      debug_circle(end_screen_pos, std::ceil(scaled_radius_x / 60), &debug_pen2);
     }
 
     set_pen_color();
     ArcTo(
       hdc,
-      static_cast<int>(centre(0) - scaled_radius),
-      static_cast<int>(centre(1) - scaled_radius),
-      static_cast<int>(centre(0) + scaled_radius),
-      static_cast<int>(centre(1) + scaled_radius),
+      static_cast<int>(centre(0) - scaled_radius_x),
+      static_cast<int>(centre(1) - scaled_radius_x),
+      static_cast<int>(centre(0) + scaled_radius_x),
+      static_cast<int>(centre(1) + scaled_radius_x),
       static_cast<int>(start_screen_pos(0)),
       static_cast<int>(start_screen_pos(1)),
       static_cast<int>(end_screen_pos(0)),
@@ -138,7 +144,7 @@ public:
     AngleArc(hdc, 
       static_cast<int>(std::round(centre(0))), 
       static_cast<int>(std::round(centre(1))),
-      radius,
+      static_cast<int>(radius),
       0,
       360);
 
@@ -198,7 +204,7 @@ public:
     return {screen_v(0) / screen_v(2), screen_v(1) / screen_v(2)};
   }
 
-  enum { debug_lines = 1 };
+  enum { debug_lines = 0 };
 
   const GdiQliRenderArgs args;
   const HDC hdc;
@@ -216,6 +222,8 @@ public:
     CreatePen(PS_SOLID, 2, RGB(0, 255, 0))};
   win_utils::handle_closer<HPEN> debug_pen2{
     CreatePen(PS_SOLID, 2, RGB(0, 255, 255))};
+  win_utils::handle_closer<HPEN> debug_pen3{
+    CreatePen(PS_SOLID, 2, RGB(0, 0, 255))};
 
   win_utils::handle_closer<HPEN>* last_color{};
 };
