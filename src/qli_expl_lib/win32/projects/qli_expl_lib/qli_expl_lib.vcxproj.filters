@@ -22,6 +22,9 @@
     <ClInclude Include="..\..\code\qli_win_document.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\code\gdi_qli_render.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\code\qli_win_document.cpp">

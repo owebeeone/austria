@@ -18,11 +18,11 @@ public:
   {
   }
 
-  virtual void visit(const Circle* instruction) override {
+  void visit(const Circle* instruction) override {
     auto r = eval(instruction->radius);
     auto sa = eval(instruction->start_angle) * PI / 180.0;
-    auto angle_range = eval(instruction->angle_range);
-    auto ea = sa + angle_range * PI / 180.0;
+    auto angle_range = eval(instruction->angle_range) * PI / 180.0;
+    auto ea = sa + angle_range;
 
     auto sp = rect(r, sa);
     auto ep = rect(r, ea);
@@ -30,50 +30,50 @@ public:
     auto delta = ep - sp;
     auto next_loc = pContext->cur_loc + delta;
 
-    auto mod_angle = std::fmod(std::abs(angle_range), 360.);
+    auto mod_angle = std::fmod(std::abs(angle_range), 2 * PI);
 
-    bool large_arc = mod_angle > 180.;
+    bool large_arc = mod_angle > PI;
     bool sweep = angle_range > 0;
 
-    render->arc(pContext->cur_loc, r, large_arc, sweep, next_loc);
+    render->arc(pContext->cur_loc, r, sa, mod_angle, large_arc, sweep, next_loc);
 
     pContext->cur_loc = next_loc;
   }
 
-  virtual void visit(const VectorPosition* instruction) override {
+  void visit(const VectorPosition* instruction) override {
     auto next_loc = Vec({eval(instruction->d1), eval(instruction->d2)}) + pContext->relative;
     render->line(pContext->cur_loc, next_loc);
     pContext->cur_loc = next_loc;
   }
 
-  virtual void visit(const NeedleOn* instruction) override {
+  void visit(const NeedleOn* instruction) override {
     pContext->needle_on = true;
     render->needle(true);
   }
 
-  virtual void visit(const NeedleOff* instruction) override {
+  void visit(const NeedleOff* instruction) override {
     pContext->needle_on = false;
     render->needle(false);
   }
 
-  virtual void visit(const ClearSequence* instruction) override {
+  void visit(const ClearSequence* instruction) override {
     pContext->cur_loc = Vec();
   }
 
-  virtual void visit(const VectorMotion* instruction) override {
+  void visit(const VectorMotion* instruction) override {
     // TODO - fix axis.
   }
 
-  virtual void visit(const VectorSequenceEnd* instruction) override {
+  void visit(const VectorSequenceEnd* instruction) override {
     pContext->relative = pContext->cur_loc;
     render->endSequence();
   }
 
-  virtual void visit(const End* instruction) {
+  void visit(const End* instruction) override {
     render->endSequence();
   }
 
-  virtual void visit(const AssignVariable* instruction) override {
+  void visit(const AssignVariable* instruction) override {
     *(eContext->lookupVar(instruction->varname)) = eval(instruction->rhs);
   }
 

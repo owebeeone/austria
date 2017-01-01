@@ -34,8 +34,6 @@ protected:
           &rect,
           DT_LEFT | DT_EXTERNALLEADING | DT_WORDBREAK);
     } else {
-      CString strData = _T("Success parsing doc.");
-      TextOut(hdc, 10, 20, strData, strData.GetLength());
       doc->render(hdc, true, rect);
     }
 	}
@@ -52,6 +50,12 @@ protected:
     _In_ const RECT* prc) override {
     rect = *prc;
     return Super::Create(hWndParent, prc);
+  }
+
+  void Redraw() override {
+    if (::IsWindow(m_hWnd)) {
+      Super::Redraw();
+    }
   }
 
   RECT rect{ 0, 0, 0, 0 };

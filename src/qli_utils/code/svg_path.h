@@ -101,6 +101,24 @@ private:
   std::function<void ()> func;
 };
 
+class Line;
+class Arc;
+class CubicBezier;
+class QuadraticBezier;
+class Path;
+
+class PathItemVisitor {
+public:
+  virtual ~PathItemVisitor() {}
+
+  virtual void visit(const Line& item) = 0;
+  virtual void visit(const Arc& item) = 0;
+  virtual void visit(const CubicBezier& item) = 0;
+  virtual void visit(const QuadraticBezier& item) = 0;
+  virtual void visitStart(const Path& item) = 0;
+  virtual void visitEnd(const Path& item) = 0;
+};
+
 // Base class for SVG path shapes.
 class PathItem {
 public:
@@ -118,6 +136,9 @@ public:
 
   // Computes the length of the given path.
   virtual SvgType length(const LengthComputationParams* len_params = nullptr) const = 0;
+
+  // Visitor pattern function.
+  virtual void visit(PathItemVisitor& visitor) const = 0;
 
   // != depends on ==.
   bool operator!=(const PathItem& other) const {
@@ -183,6 +204,10 @@ public:
 
   Line() = default;
 
+  void visit(PathItemVisitor& visitor) const override {
+    visitor.visit(*this);
+  }
+
   bool operator==(const PathItem& other) const override {
     const Line* otherLine = dynamic_cast<const Line*>(&other);
     if (otherLine == nullptr) {
@@ -227,6 +252,10 @@ public:
     const Vec2D& end)
     : PathItem(start, end), radius(radius), rotation(rotation), arc(arc), sweep(sweep)
   {}
+
+  void visit(PathItemVisitor& visitor) const override {
+    visitor.visit(*this);
+  }
 
   bool operator==(const PathItem& other) const override {
     const Arc* otherArc = dynamic_cast<const Arc*>(&other);
@@ -351,6 +380,10 @@ public:
   CubicBezier(const Vec2D& start, const Vec2D& control1, const Vec2D& control2, const Vec2D& end)
     : PathItem(start, end), control1(control1), control2(control2) {}
 
+  void visit(PathItemVisitor& visitor) const override {
+    visitor.visit(*this);
+  }
+
   bool operator==(const PathItem& otherItem) const override {
     const CubicBezier* other = dynamic_cast<const CubicBezier*>(&otherItem);
     if (other == nullptr) {
@@ -414,6 +447,10 @@ public:
 
   QuadraticBezier(const Vec2D& start, const Vec2D& control, const Vec2D& end)
     : PathItem(start, end), control(control) {}
+
+  void visit(PathItemVisitor& visitor) const override {
+    visitor.visit(*this);
+  }
 
   bool operator==(const PathItem& otherItem) const override {
     const QuadraticBezier* other = dynamic_cast<const QuadraticBezier*>(&otherItem);
@@ -564,6 +601,14 @@ public:
     : PathItem(builder.items->front()->start, builder.items->back()->end),
       items(builder.items),
       is_closed(builder.closed && is_closeable()) {}
+
+  void visit(PathItemVisitor& visitor) const override {
+    visitor.visitStart(*this);
+    for (auto item : *items) {
+      item->visit(visitor);
+    }
+    visitor.visitEnd(*this);
+  }
 
   bool get_is_closed() const {
     return is_closed;

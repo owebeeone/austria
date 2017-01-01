@@ -186,6 +186,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
   <ItemGroup>
+    <ClInclude Include="..\..\code\gdi_qli_render.h" />
     <ClInclude Include="..\..\code\qli_win_document.h" />
   </ItemGroup>
   <ItemGroup>

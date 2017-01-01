@@ -5,10 +5,13 @@
 #undef max
 
 #include "qli_parser.h"
-#include "qli_svg_render.h"
+#include "gdi_qli_render.h"
+#include "qli_extents.h"
+#include "qli_render_visitor.h"
 
 #include "streambuf_adapter.h"
 
+#include <algorithm>
 #include <sstream>
 
 namespace {
@@ -43,13 +46,38 @@ class QliExplorerDocImpl : public qli_expl::QliExplorerDoc {
     return errors_str;
   }
 
+  double clamp_gte0(double val) {
+    return val < 0 ? 0 : val;
+  }
+
   void render(HDC hdc, bool is_preview, const RECT& rect) override {
 
-    WCHAR text[] = L"HELLO FROM QLI RENDER";
-    RECT nrect{ rect.left, rect.top + 10, rect.right, rect.bottom };
+    qli::QliExecutor executor(prog);
+    qli::Extents extents = qli::computeExtents(&executor);
+    double width = rect.right - rect.left;
+    double height = rect.bottom - rect.top;
+    double minside = std::min(width, height);
+    double margin = std::ceil(minside * 0.075);
+    double framed_width = clamp_gte0(width - 2 * margin);
+    double framed_height = clamp_gte0(height - 2 * margin);
+    qli_expl::GdiQliRenderArgs args {
+        {width, height},  // size
+        {(width - framed_width) / 2, (height - framed_height) / 2},  // margin
+        {(rect.right + rect.left) / 2., (rect.bottom + rect.top) / 2.},  // centre
+        RGB(0, 0, 0),
+        is_preview ? RGB(255, 0, 0) : RGB(255, 255, 255)
+      };
 
-    DrawTextW(
-      hdc, text, sizeof(text)/sizeof(*text), &nrect, DT_CENTER | DT_WORDBREAK);
+    qli_expl::GdiQliRender gdi_render(hdc, extents, args);
+
+    qli::ExprContext expr_context;
+    qli::QliProgramContext program_context;
+    program_context.extents = extents;
+
+    qli::QliRenderVisitor qli_visitor(
+      &executor, &expr_context, &program_context, &gdi_render);
+
+    executor.run(&qli_visitor);
   }
 
   std::shared_ptr<qli::QliProgram> prog;

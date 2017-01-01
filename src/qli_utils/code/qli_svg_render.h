@@ -84,6 +84,13 @@ public:
   const QliSvgRenderArgs args;
 };
 
+class SvgPath;
+
+class SvgPatternVisitor : public svg_path::PathItemVisitor {
+public:
+  virtual void visitStart(const SvgPath& pattern) = 0;
+  virtual void visitEnd(const SvgPath& pattern) = 0;
+};
 
 class SvgPath {
 public:
@@ -93,6 +100,12 @@ public:
     svg_path::SvgType line_width)
     : path(builder), color(color), line_width(line_width)
   {}
+
+  void visit(SvgPatternVisitor& visitor) const {
+    visitor.visitStart(*this);
+    path.visit(visitor);
+    visitor.visitEnd(*this);
+  }
 
   svg_path::Path path;
   std::string color;
@@ -139,15 +152,21 @@ public:
       new SvgPath(builder, color, line_width * line_width_scale)));
   }
 
-  std::ostream& outHeader(std::ostream& outs) const {
+  QliSvgScaler getScaler() const {
+    return params.scaler(extents);
+  }
 
+  svg_path::Matrix getMatrix(const QliSvgScaler& scaler) const {
     svg_path::Vec2D centre = (extents(0) + extents(1)).scale(0.5);
-    QliSvgScaler scaler = params.scaler(extents);
-
-    svg_path::Matrix result = 
-      svg_path::matTrans(scaler.scaled_size.scale(0.5))  // Translate to corner.
+    return svg_path::matTrans(scaler.scaled_size.scale(0.5))  // Translate to corner.
       * svg_path::matScale({scaler.scale(0), -scaler.scale(1)})  // Apparently qli are mirrored.
       * svg_path::matTrans(-centre);
+  }
+
+  std::ostream& outHeader(std::ostream& outs) const {
+
+    QliSvgScaler scaler = getScaler();
+    svg_path::Matrix result = getMatrix(scaler);
 
     fmt::print(outs, args.svg_template.header, 
       fmt::arg("width", scaler.scaled_size(0)),
@@ -190,6 +209,12 @@ public:
 
     return outs;
   }
+
+  void visit(SvgPatternVisitor& vistor) const {
+    for (auto& path : paths) {
+      path->visit(vistor);
+    }
+  }
   
   Extents extents;
   const QliSvgParams& params;
@@ -214,7 +239,13 @@ public:
   }
 
   void arc(
-    const Vec& start, ExprType radius, bool arcb, bool sweep, const Vec& end) override {
+    const qli::Vec& start, 
+    qli::ExprType radius,
+    qli::ExprType start_angle,
+    qli::ExprType angle_range,
+    bool arcb, 
+    bool sweep, 
+    const qli::Vec& end) override {
     add_path_item(std::shared_ptr<svg_path::Arc>(
       new svg_path::Arc(start, {radius, radius}, 0., arcb, sweep, end)));
   }

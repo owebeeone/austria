@@ -1,0 +1,225 @@
+
+#if !defined(__QLI_EXPL_GDI_QLI_RENDER_H__)
+#define __QLI_EXPL_GDI_QLI_RENDER_H__
+
+#include "qli_render.h"
+#include "svg_matrix_utils.h"
+#include "cleanup_utils.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include <comsvcs.h>
+
+namespace qli_expl {
+
+using GdiType = svg_path::SvgType;
+using Vec2D = svg_path::Vec2D;
+
+static const GdiType PI = 3.14159265358979323846;
+
+struct GdiQliRenderArgs {
+  Vec2D size;
+  Vec2D margin;
+  Vec2D centre;
+  COLORREF on_color;
+  COLORREF off_color;
+};
+
+class GdiQliRender : public qli::QliRender {
+public:
+  GdiQliRender(HDC hdc, const qli::Extents& extents, const GdiQliRenderArgs& args) 
+    : QliRender(extents), 
+      args(args),
+      hdc(hdc) {
+  }
+  
+  static GdiType computeScale(
+    const qli::Extents& extents, const GdiQliRenderArgs& args) {
+    auto pattern_size = extents(1) - extents(0);
+
+    auto scalex = args.size(0) / pattern_size(0);
+    auto scaley = args.size(1) / pattern_size(1);
+
+    return std::min(scalex, scaley);
+  }
+
+  static svg_path::Matrix computeProjection(
+      const qli::Extents& extents, const GdiQliRenderArgs& args) {
+
+    GdiType scale = computeScale(extents, args);
+    Vec2D centre = (extents(0) + extents(1)).scale(0.5);
+
+    return svg_path::matTrans(args.centre)  // Translate to corner.
+      * svg_path::matScale({scale, -scale})  // Apparently qli are mirrored.
+      * svg_path::matTrans(-centre);
+  }
+
+  void needle(bool isOn) override {
+    if (needle_state != isOn) {
+      endSequence();
+      needle_state = isOn;
+    }
+  }
+
+  void arc(
+    const qli::Vec& start, 
+    qli::ExprType radius,
+    qli::ExprType start_angle,
+    qli::ExprType angle_range,
+    bool arcb, 
+    bool sweep, 
+    const qli::Vec& end) override {
+
+    move_current_pos(start);
+    GdiType scaled_radius = projection(0, 0) * radius;
+
+    Vec2D start_screen_pos = project(start);
+    Vec2D end_screen_pos = project(end);
+
+    Vec2D start_radial{ svg_path::rotVec(start_angle).scale(scaled_radius) };
+    Vec2D centre{ current_screen_pos + start_radial };
+    int dir = SetArcDirection(hdc, sweep ? AD_COUNTERCLOCKWISE: AD_CLOCKWISE );
+
+    if (debug_lines) {
+      debug_line(centre, start_screen_pos);
+      debug_line(centre, end_screen_pos, &debug_pen2);
+      debug_circle(centre, std::ceil(scaled_radius / 10));
+      debug_circle(start_screen_pos, std::ceil(scaled_radius / 50), &debug_pen2);
+      debug_circle(end_screen_pos, std::ceil(scaled_radius / 60), &debug_pen2);
+    }
+
+    set_pen_color();
+    ArcTo(
+      hdc,
+      static_cast<int>(centre(0) - scaled_radius),
+      static_cast<int>(centre(1) - scaled_radius),
+      static_cast<int>(centre(0) + scaled_radius),
+      static_cast<int>(centre(1) + scaled_radius),
+      static_cast<int>(start_screen_pos(0)),
+      static_cast<int>(start_screen_pos(1)),
+      static_cast<int>(end_screen_pos(0)),
+      static_cast<int>(end_screen_pos(1))
+    );
+
+    current_model_pos = end;
+    current_screen_pos = end_screen_pos;
+
+    SetArcDirection(hdc, dir);  // Restore original arc dir.
+  }
+
+  void debug_line(const Vec2D& from, const Vec2D& to,
+      win_utils::handle_closer<HPEN>* debug_color = nullptr) {
+    set_debug_pen_color(debug_color);
+    MoveToEx(hdc, 
+      static_cast<int>(std::round(from(0))),
+      static_cast<int>(std::round(from(1))),
+      nullptr);
+
+    LineTo(hdc, 
+      static_cast<int>(std::round(to(0))), 
+      static_cast<int>(std::round(to(1))));
+
+    MoveToEx(hdc, 
+      static_cast<int>(std::round(current_screen_pos(0))), 
+      static_cast<int>(std::round(current_screen_pos(1))),
+      nullptr);
+  }
+
+  void debug_circle(const Vec2D& centre, GdiType radius,
+    win_utils::handle_closer<HPEN>* debug_color = nullptr) {
+    set_debug_pen_color(debug_color);
+    
+    MoveToEx(hdc, 
+      static_cast<int>(std::round(centre(0) + radius)),
+      static_cast<int>(std::round(centre(1))),
+      nullptr);
+
+    AngleArc(hdc, 
+      static_cast<int>(std::round(centre(0))), 
+      static_cast<int>(std::round(centre(1))),
+      radius,
+      0,
+      360);
+
+    MoveToEx(hdc, 
+      static_cast<int>(std::round(current_screen_pos(0))), 
+      static_cast<int>(std::round(current_screen_pos(1))),
+      nullptr);
+  }
+
+  void line(const qli::Vec& start, const qli::Vec& end) override {
+    move_current_pos(start);
+    if (current_model_pos != end) {
+      Vec2D screen_pos = project(end);
+
+      set_pen_color();
+      LineTo(hdc, 
+          static_cast<int>(std::round(screen_pos(0))), 
+          static_cast<int>(std::round(screen_pos(1))));
+      current_model_pos = end;
+      current_screen_pos = screen_pos;
+    }
+  }
+
+  void endSequence() override {
+  }
+
+  void set_pen_color() {
+    set_pen_color(needle_state ? &on_pen : &off_pen);
+  }
+
+  void set_debug_pen_color(win_utils::handle_closer<HPEN>* debug_color = nullptr) {
+    set_pen_color(debug_color ? debug_color : &debug_pen);
+  }
+
+  void set_pen_color(win_utils::handle_closer<HPEN>* new_color) {
+    if (new_color != last_color) {
+      last_color = new_color;
+      SelectObject(hdc, new_color->get());
+    }
+  }
+
+  void move_current_pos(const qli::Vec& new_pos) {
+    if (current_model_pos != new_pos) {
+      Vec2D screen_pos = project(new_pos);
+      MoveToEx(hdc, 
+               static_cast<int>(std::round(screen_pos(0))),
+               static_cast<int>(std::round(screen_pos(1))),
+               nullptr);
+      current_model_pos = new_pos;
+      current_screen_pos = screen_pos;
+    }
+  }
+
+  Vec2D project(const qli::Vec& model_v) {
+    ls::vec<3, GdiType> v{model_v(0), model_v(1), 1};
+    ls::vec<3, GdiType> screen_v{projection * v};
+    return {screen_v(0) / screen_v(2), screen_v(1) / screen_v(2)};
+  }
+
+  enum { debug_lines = 1 };
+
+  const GdiQliRenderArgs args;
+  const HDC hdc;
+  const svg_path::Matrix projection{computeProjection(extents, args)};
+
+  qli::Vec current_model_pos{-1, -1};
+  Vec2D current_screen_pos{-1, -1};
+  bool needle_state{ true };
+  win_utils::handle_closer<HPEN> on_pen{
+    CreatePen(PS_SOLID, 2, args.on_color)};
+  win_utils::handle_closer<HPEN> off_pen{
+    CreatePen(PS_SOLID, 2, args.off_color)};
+
+  win_utils::handle_closer<HPEN> debug_pen{
+    CreatePen(PS_SOLID, 2, RGB(0, 255, 0))};
+  win_utils::handle_closer<HPEN> debug_pen2{
+    CreatePen(PS_SOLID, 2, RGB(0, 255, 255))};
+
+  win_utils::handle_closer<HPEN>* last_color{};
+};
+
+} // namespace qli_expl
+
+#endif  // __QLI_EXPL_GDI_QLI_RENDER_H__
