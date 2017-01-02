@@ -45,22 +45,5 @@ void qli_explorer_doc::OnDrawThumbnail(HDC hDrawDC, LPRECT lprcBounds)
 	FillRect(hDrawDC, lprcBounds, hDrawBrush);
   DeleteObject(hDrawBrush);
 
-	//HFONT hStockFont = (HFONT) GetStockObject(DEFAULT_GUI_FONT);
-	//LOGFONT lf;
-
-	//GetObject(hStockFont, sizeof(LOGFONT), &lf);
-	//lf.lfHeight = 34;
-
-	//HFONT hDrawFont = CreateFontIndirect(&lf);
-	//HFONT hOldFont = (HFONT) SelectObject(hDrawDC, hDrawFont);
-
-	//CString strText = _T("TODO: AA implement thumbnail drawing here");
-	//DrawText(hDrawDC, strText, strText.GetLength(), lprcBounds, DT_CENTER | DT_WORDBREAK);
-
-	//SelectObject(hDrawDC, hDrawFont);
-	//SelectObject(hDrawDC, hOldFont);
-
-	//DeleteObject(hDrawFont);
-
   doc->render(hDrawDC, false, *lprcBounds);
 }
