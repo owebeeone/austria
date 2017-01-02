@@ -112,7 +112,8 @@ class QliExplorerDocImpl : public qli_expl::QliExplorerDoc {
         {(width - framed_width) / 2, (height - framed_height) / 2},  // margin
         {(rect.right + rect.left) / 2., (rect.bottom + rect.top) / 2.},  // centre
         RGB(0, 0, 0),
-        is_preview ? RGB(255, 0, 0) : RGB(255, 255, 255)
+        is_preview ? RGB(255, 0, 0) : RGB(255, 255, 255),
+        !is_preview
       };
 
     qli_expl::GdiQliRender gdi_render(hdc, extents, args);

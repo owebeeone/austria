@@ -24,6 +24,7 @@ struct GdiQliRenderArgs {
   Vec2D centre;
   COLORREF on_color;
   COLORREF off_color;
+  bool off_transparent;
 };
 
 class GdiQliRender : public qli::QliRender {
@@ -97,16 +98,23 @@ public:
       debug_circle(end_screen_pos, std::ceil(scaled_radius_x / 60), &debug_pen2);
     }
 
-    set_pen_color();
-    arcOrLine(
-      arcb,
-      static_cast<int>(centre(0) - scaled_radius_x),
-      static_cast<int>(centre(1) - scaled_radius_x),
-      static_cast<int>(centre(0) + scaled_radius_x),
-      static_cast<int>(centre(1) + scaled_radius_x),
-      start_screen_pos,
-      end_screen_pos
-    );
+    if (!args.off_transparent || needle_state) {
+      set_pen_color();
+      arcOrLine(
+        arcb,
+        static_cast<int>(centre(0) - scaled_radius_x),
+        static_cast<int>(centre(1) - scaled_radius_x),
+        static_cast<int>(centre(0) + scaled_radius_x),
+        static_cast<int>(centre(1) + scaled_radius_x),
+        start_screen_pos,
+        end_screen_pos
+      );
+    } else {
+      MoveToEx(hdc, 
+        static_cast<int>(std::round(end_screen_pos(0))), 
+        static_cast<int>(std::round(end_screen_pos(1))),
+        nullptr);
+    }
 
     current_model_pos = end;
     current_screen_pos = end_screen_pos;
@@ -186,10 +194,17 @@ public:
     if (current_model_pos != end) {
       Vec2D screen_pos = project(end);
 
-      set_pen_color();
-      LineTo(hdc, 
+      if (!args.off_transparent || needle_state) {
+        set_pen_color();
+        LineTo(hdc, 
+            static_cast<int>(std::round(screen_pos(0))), 
+            static_cast<int>(std::round(screen_pos(1))));
+      } else{
+        MoveToEx(hdc, 
           static_cast<int>(std::round(screen_pos(0))), 
-          static_cast<int>(std::round(screen_pos(1))));
+          static_cast<int>(std::round(screen_pos(1))),
+          nullptr);
+      }
       current_model_pos = end;
       current_screen_pos = screen_pos;
     }
