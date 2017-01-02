@@ -98,22 +98,47 @@ public:
     }
 
     set_pen_color();
-    ArcTo(
-      hdc,
+    arcOrLine(
+      arcb,
       static_cast<int>(centre(0) - scaled_radius_x),
       static_cast<int>(centre(1) - scaled_radius_x),
       static_cast<int>(centre(0) + scaled_radius_x),
       static_cast<int>(centre(1) + scaled_radius_x),
-      static_cast<int>(start_screen_pos(0)),
-      static_cast<int>(start_screen_pos(1)),
-      static_cast<int>(end_screen_pos(0)),
-      static_cast<int>(end_screen_pos(1))
+      start_screen_pos,
+      end_screen_pos
     );
 
     current_model_pos = end;
     current_screen_pos = end_screen_pos;
 
     SetArcDirection(hdc, dir);  // Restore original arc dir.
+  }
+
+  void arcOrLine( 
+    bool arcb,
+    int left, int top, int right, int bottom, const
+    const Vec2D& start_screen_pos,
+    const Vec2D& end_screen_pos) {
+
+    bool do_arc = arcb;
+    if (!arcb) {
+      Vec2D diff_vec{start_screen_pos - end_screen_pos};
+
+      int abs_diff = diff_vec * diff_vec;  // Dot product.
+      do_arc = abs_diff > 25;  // 5 pixels or less, draw a line.
+    }
+
+    if (do_arc) {
+      ArcTo(hdc, left, top, right, bottom, 
+        static_cast<int>(std::round(start_screen_pos(0))),
+        static_cast<int>(std::round(start_screen_pos(1))),
+        static_cast<int>(std::round(end_screen_pos(0))),
+        static_cast<int>(std::round(end_screen_pos(1))));
+    } else {
+      LineTo(hdc, 
+        static_cast<int>(std::round(end_screen_pos(0))), 
+        static_cast<int>(std::round(end_screen_pos(1))));
+    }
   }
 
   void debug_line(const Vec2D& from, const Vec2D& to,
