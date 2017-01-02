@@ -17,6 +17,7 @@ using GdiType = svg_path::SvgType;
 using Vec2D = svg_path::Vec2D;
 
 static const GdiType PI = 3.14159265358979323846;
+static const GdiType ANGLE_THRESH = 2 * PI / 180;  // 2 degrees - make a line.
 
 struct GdiQliRenderArgs {
   Vec2D size;
@@ -89,7 +90,7 @@ public:
     int dir = SetArcDirection(hdc, sweep ? AD_COUNTERCLOCKWISE: AD_CLOCKWISE );
 
     if (debug_lines) {
-    Vec2D ocentre{ current_screen_pos + start_radial };
+      Vec2D ocentre{ current_screen_pos + start_radial };
       debug_line(centre, start_screen_pos);
       debug_line(centre, end_screen_pos, &debug_pen2);
       debug_circle(centre, std::ceil(scaled_radius_x / 10));
@@ -102,6 +103,8 @@ public:
       set_pen_color();
       arcOrLine(
         arcb,
+        scaled_radius_x,
+        angle_range,
         static_cast<int>(centre(0) - scaled_radius_x),
         static_cast<int>(centre(1) - scaled_radius_x),
         static_cast<int>(centre(0) + scaled_radius_x),
@@ -124,16 +127,25 @@ public:
 
   void arcOrLine( 
     bool arcb,
-    int left, int top, int right, int bottom, const
+    GdiType scaled_radius,
+    GdiType angle_range,
+    int left, int top,
+    int right, int bottom,
     const Vec2D& start_screen_pos,
     const Vec2D& end_screen_pos) {
 
     bool do_arc = arcb;
     if (!arcb) {
-      Vec2D diff_vec{start_screen_pos - end_screen_pos};
+      // If the radius is very large, it's basically a straight line.
+      if (std::abs(angle_range) < ANGLE_THRESH || scaled_radius > perimiter_size * 4) {
+        do_arc = false;
+      } else {
+        // If the size of the arc is so small it's indiscernable from a straight line.
+        Vec2D diff_vec{start_screen_pos - end_screen_pos};
 
-      int abs_diff = diff_vec * diff_vec;  // Dot product.
-      do_arc = abs_diff > 25;  // 5 pixels or less, draw a line.
+        int abs_diff = diff_vec * diff_vec;  // Dot product.
+        do_arc = abs_diff > 25;  // 5 pixels or less, draw a line.
+      }
     }
 
     if (do_arc) {
@@ -249,6 +261,7 @@ public:
   enum { debug_lines = 0 };
 
   const GdiQliRenderArgs args;
+  const GdiType perimiter_size{ args.size(0) + args.size(1) * 2 };
   const HDC hdc;
   const svg_path::Matrix projection{computeProjection(extents, args)};
 
