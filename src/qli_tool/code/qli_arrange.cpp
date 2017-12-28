@@ -159,7 +159,7 @@ public:
   // directory.
   // First we need to collect all file names in use in the arrangement directory
   // to avoid clobering an existing file. When files are found to collide, we 
-  // add an integer suffix to the filename which is incremented. The stating 
+  // add an integer suffix to the filename which is incremented. The starting 
   // integer is found by parsing all file names and extracting the suffix for 
   // all existing files.
   // 
