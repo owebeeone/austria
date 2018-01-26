@@ -72,7 +72,7 @@ public:
 template <typename constness>
 class Visitor {
 public:
-  virtual ~Visitor() {}
+  virtual ~Visitor() = default;
   virtual void visit(typename SelectConst<RemComment, constness>::type* instruction) {}
   virtual void visit(typename SelectConst<Circle, constness>::type* instruction) {}
   virtual void visit(typename SelectConst<VectorPosition, constness>::type* instruction) {}
@@ -282,7 +282,7 @@ public:
 // Contains a QLI program.
 class QliProgram {
 public:
-  virtual ~QliProgram() {}
+  virtual ~QliProgram() = default;
 
   void add(const std::shared_ptr<Instruction>& instruction) {
     instructions.push_back(instruction);

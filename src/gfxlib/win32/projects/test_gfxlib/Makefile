@@ -1,0 +1,5 @@
+
+
+IN_MSVS_BUILD_TYPE=CONSOLE
+INS_MSVS_TEST_PROJECT=TRUE
+include Makefile.xsi

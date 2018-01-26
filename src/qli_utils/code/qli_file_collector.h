@@ -26,8 +26,12 @@ class FileCollector {
   virtual void setRecursive(bool is_recursive) = 0;
 };
 
-// Creates a FileCollector that filters file with the given pattern.
-std::shared_ptr<FileCollector> createFileCollector(const std::string& pattern);
+// Creates a FileCollector that filters file with the given patterns.
+std::shared_ptr<FileCollector> createFileCollector(
+  std::initializer_list<std::string> patterns);
+
+std::shared_ptr<FileCollector> createFileCollector(
+  const std::vector<std::string>& patterns);
 
 }  // namespace qli
 #endif  // __QLI_QLI_FILE_COLLECTOR_H__

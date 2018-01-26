@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
       <Configuration>Debug</Configuration>
@@ -22,13 +22,13 @@
     <ProjectGuid>{17086bfd-fdf4-4942-9be4-4c8d13b255d7}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
     <RootNamespace>qli_parser</RootNamespace>
-    <WindowsTargetPlatformVersion>8.1</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformVersion>10.0.16299.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v140</PlatformToolset>
+    <PlatformToolset>v141</PlatformToolset>
     <UseOfMfc>
     </UseOfMfc>
     <UseOfAtl>
@@ -40,7 +40,7 @@
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v140</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
-    <PlatformToolset>v140</PlatformToolset>
+    <PlatformToolset>v141</PlatformToolset>
     <UseOfMfc>
     </UseOfMfc>
     <UseOfAtl>
@@ -50,7 +50,7 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v140</PlatformToolset>
+    <PlatformToolset>v141</PlatformToolset>
     <UseOfMfc>
     </UseOfMfc>
     <UseOfAtl>
@@ -60,7 +60,7 @@
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <WholeProgramOptimization>true</WholeProgramOptimization>
-    <PlatformToolset>v140</PlatformToolset>
+    <PlatformToolset>v141</PlatformToolset>
     <UseOfMfc>
     </UseOfMfc>
     <UseOfAtl>
@@ -131,7 +131,7 @@
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
-      <AdditionalIncludeDirectories>../../../../../src/austria/code;../../../../../src/austria/posix/code;../../../../../src/austria/win32/code;../../../../../src/boost/code/work.winx64/install/include/boost-1_62;../../../../../src/clang/llvm-3.9.0.src/include;../../../../../src/cmd_optns/code;../../../../../src/cmd_optns/win32/code;../../../../../src/cmd_optns/win32/projects/cmdoptns-x/cmdoptns/ClassLibrary1;../../../../../src/dxflib/code;../../../../../src/gratlib/code;../../../../../src/hpcopy/code;../../../../../src/hptlink/code;../../../../../src/libxml2/code/work.winx64/install/include/libxml2;../../../../../src/libxml2/code/work.winx64/install/include/libxml2/libxml;../../../../../src/mxs_tools/code;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/Encode;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/auto/DBI;../../../../../src/openssl/code/work.winx64/install/include;../../../../../src/qli_parser/code;../../../../../src/qli_parser/code/llvm;../../../../../src/qli_parser/code/llvm/Analysis;../../../../../src/qli_parser/code/llvm/ExecutionEngine;../../../../../src/qli_parser/code/llvm/Support;../../../../../src/qli_parser/code/llvm/Target;../../../../../src/qli_parser/code/llvm/Transforms;../../../../../src/sqlite/code/patch;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../../../../../src/austria/code;../../../../../src/austria/posix/code;../../../../../src/austria/win32/code;../../../../../src/boost/code/work.winx64/install/include/boost-1_62;../../../../../src/clang/llvm-3.9.0.src/include;../../../../../src/cmd_optns/code;../../../../../src/cmd_optns/win32/code;../../../../../src/cmd_optns/win32/projects/cmdoptns-x/cmdoptns/ClassLibrary1;../../../../../src/dxflib/code;../../../../../src/gfxlib/code;../../../../../src/gratlib/code;../../../../../src/hpcopy/code;../../../../../src/hptlink/code;../../../../../src/libxml2/code/work.winx64/install/include/libxml2;../../../../../src/libxml2/code/work.winx64/install/include/libxml2/libxml;../../../../../src/mxs_tools/code;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/Encode;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/auto/DBI;../../../../../src/openssl/code/work.winx64/install/include;../../../../../src/qli_parser/code;../../../../../src/qli_parser/code/llvm;../../../../../src/qli_parser/code/llvm/Analysis;../../../../../src/qli_parser/code/llvm/ExecutionEngine;../../../../../src/qli_parser/code/llvm/Support;../../../../../src/qli_parser/code/llvm/Target;../../../../../src/qli_parser/code/llvm/Transforms;../../../../../src/sqlite/code/patch;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <SuppressStartupBanner>false</SuppressStartupBanner>
     </ClCompile>
     <Link>
@@ -173,7 +173,7 @@
       <MinimalRebuild>true</MinimalRebuild>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
-      <AdditionalIncludeDirectories>../../../../../src/austria/code;../../../../../src/austria/posix/code;../../../../../src/austria/win32/code;../../../../../src/boost/code/release.winx64/install/include/boost-1_62;../../../../../src/clang/llvm-3.9.0.src/include;../../../../../src/cmd_optns/code;../../../../../src/cmd_optns/win32/code;../../../../../src/cmd_optns/win32/projects/cmdoptns-x/cmdoptns/ClassLibrary1;../../../../../src/dxflib/code;../../../../../src/gratlib/code;../../../../../src/hpcopy/code;../../../../../src/hptlink/code;../../../../../src/libxml2/code/release.winx64/install/include/libxml2;../../../../../src/libxml2/code/release.winx64/install/include/libxml2/libxml;../../../../../src/mxs_tools/code;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/Encode;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/auto/DBI;../../../../../src/openssl/code/release.winx64/install/include;../../../../../src/qli_parser/code;../../../../../src/qli_parser/code/llvm;../../../../../src/qli_parser/code/llvm/Analysis;../../../../../src/qli_parser/code/llvm/ExecutionEngine;../../../../../src/qli_parser/code/llvm/Support;../../../../../src/qli_parser/code/llvm/Target;../../../../../src/qli_parser/code/llvm/Transforms;../../../../../src/sqlite/code/patch;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../../../../../src/austria/code;../../../../../src/austria/posix/code;../../../../../src/austria/win32/code;../../../../../src/boost/code/release.winx64/install/include/boost-1_62;../../../../../src/clang/llvm-3.9.0.src/include;../../../../../src/cmd_optns/code;../../../../../src/cmd_optns/win32/code;../../../../../src/cmd_optns/win32/projects/cmdoptns-x/cmdoptns/ClassLibrary1;../../../../../src/dxflib/code;../../../../../src/gfxlib/code;../../../../../src/gratlib/code;../../../../../src/hpcopy/code;../../../../../src/hptlink/code;../../../../../src/libxml2/code/release.winx64/install/include/libxml2;../../../../../src/libxml2/code/release.winx64/install/include/libxml2/libxml;../../../../../src/mxs_tools/code;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/Encode;../../../../../src/openssl/code/perl/ActivePerl-5.24.0.2400-MSWin32-x64-300558/perl/lib/auto/DBI;../../../../../src/openssl/code/release.winx64/install/include;../../../../../src/qli_parser/code;../../../../../src/qli_parser/code/llvm;../../../../../src/qli_parser/code/llvm/Analysis;../../../../../src/qli_parser/code/llvm/ExecutionEngine;../../../../../src/qli_parser/code/llvm/Support;../../../../../src/qli_parser/code/llvm/Target;../../../../../src/qli_parser/code/llvm/Transforms;../../../../../src/sqlite/code/patch;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <SuppressStartupBanner>false</SuppressStartupBanner>
     </ClCompile>
     <Link>
@@ -186,8 +186,8 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
   <ItemGroup>
-    <ClInclude Include="..\..\..\code\linear_simple.h" />
-    <ClInclude Include="..\..\..\code\linear_simple_io.h" />
+    <ClInclude Include="..\..\..\code\old_linear_simple.h" />
+    <ClInclude Include="..\..\..\code\old_linear_simple_io.h" />
     <ClInclude Include="..\..\..\code\qli_debug_header.h" />
     <ClInclude Include="..\..\..\code\qli_diagnostic.h" />
     <ClInclude Include="..\..\..\code\qli_expression_constants.h" />

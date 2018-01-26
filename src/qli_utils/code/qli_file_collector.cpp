@@ -11,7 +11,7 @@ namespace qli {
 namespace {
   class FileCollectorImpl : public FileCollector {
    public:
-    FileCollectorImpl(const std::string& pattern) : pattern(pattern) {}
+    FileCollectorImpl(const std::vector<std::string>& patterns) : patterns(patterns) {}
 
     void fetchNextEntry(bool first) {
       if (has_next) return;
@@ -24,7 +24,7 @@ namespace {
 
           const at::FilePath full_path(dir_iter->DirName() / name);
           if (!at::Directory::Exists(full_path)) {
-            if (name.Match(pattern)) {
+            if (matchAny(name)) {
               current = full_path;
               has_next = true;
               return;
@@ -38,6 +38,15 @@ namespace {
 
       dir_iter = nullptr;
       curdir.clear();
+    }
+
+    bool matchAny(const at::FilePath& name) {
+      for (auto i = patterns.cbegin(); i != patterns.cend(); ++i) {
+        if (name.Match(*i)) {
+          return true;
+        }
+      }
+      return false;
     }
 
     // Check for the next file.
@@ -104,12 +113,20 @@ namespace {
     std::list<at::Directory> curdir;
     std::list<at::Directory> dirs;
     std::list<at::FilePath> supplied;
-    const std::string pattern;
+    const std::vector<std::string> patterns;
   };
 }
 
-std::shared_ptr<FileCollector> createFileCollector(const std::string& pattern) {
-  return std::shared_ptr<FileCollector>(new FileCollectorImpl(pattern));
+std::shared_ptr<FileCollector> createFileCollector(
+  std::initializer_list<std::string> patterns) {
+  return std::shared_ptr<FileCollector>(
+    new FileCollectorImpl(std::vector<std::string>(patterns)));
 }
+
+std::shared_ptr<FileCollector> createFileCollector(
+  const std::vector<std::string>& patterns) {
+  return std::shared_ptr<FileCollector>(new FileCollectorImpl(patterns));
+}
+
 
 }  // namespace qli

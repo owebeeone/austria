@@ -1545,7 +1545,7 @@ public:
 
         /*  This makes the necessary state changes on the lead side.
          */
-        WrapLeadAssociate( i_lead, i_mutex );
+        this->WrapLeadAssociate( i_lead, i_mutex );
 
     } // end AideAssociate
 

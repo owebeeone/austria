@@ -6,6 +6,7 @@
 #include "qli_extents.h"
 #include "qli_render_visitor.h"
 #include "qli_svg_render.h"
+#include "qli_init_list.h"
 
 #include "linear_simple.h"
 #include "linear_simple_io.h"
@@ -205,7 +206,8 @@ struct ArgValues {
       std::cout << "\trecursive scan directories = " << recursive << "\n";
       std::cout << "\tout dir format = " << out_dir_format << "\n";
       std::cout << "\tout file name format = " << out_file_format << "\n";
-      std::cout << "\tqli match pattern = " << qliMatchPattern << "\n";
+      std::cout << "\tqli match pattern = ";
+      qli::container_out(std::cout, qliMatchPattern) << "\n";
       std::cout << "\tfiles and folders to be processed:\n";
       for (auto& value : foldersOrFilesToCheck) {
         std::cout << "\t\t" << value << "\n";
@@ -226,7 +228,9 @@ struct ArgValues {
 
   bool printProgress = printProgressArg.numSet;
 
-  std::string qliMatchPattern{ qliMatchExtensionArg.LastValue("*.[qQ][lL][iI]") };
+  std::vector<std::string> qliMatchPattern{ 
+    qli::convert_initializer<std::string>(
+      qliMatchExtensionArg.allValues({"*.[qQ][lL][iI]", "*.[Cc][Ss][Qq]"})) };
 
   std::vector<std::string> foldersOrFilesToCheck{
     foldersOrFilesToProcessArg.values, 
@@ -449,7 +453,7 @@ public:
     std::shared_ptr<SvgCoverterResourceFactory> sc{ new SvgCoverterResourceFactory() };
 
     std::shared_ptr<qli::FileCollector> files = qli::createFileCollector(
-      argValues.qliMatchPattern);
+      { argValues.qliMatchPattern });
 
     for (auto& value : argValues.foldersOrFilesToCheck) {
       files->addFileSpec(value);

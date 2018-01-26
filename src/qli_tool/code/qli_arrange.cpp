@@ -126,7 +126,7 @@ public:
   void computeCollisionData(const std::string& arrangeDirStr) {
 
     std::shared_ptr<qli::FileCollector> files{ 
-      qli::createFileCollector(argValues.qliMatchPattern) };
+      qli::createFileCollector({argValues.qliMatchPattern}) };
 
     // We need to scan files in the arrangement directory as well so
     // we don't add files already in there.

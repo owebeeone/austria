@@ -107,7 +107,7 @@ void UrlString::UrlDecode()
 
 static void appendEscape( std::string &i_dest, unsigned char i_c )
 {
-	static char *hex = "0123456789abcdef";
+	static const char hex[] = "0123456789abcdef";
 
 	i_dest.append( 1u, '%' );
 	i_dest.append( 1u, hex[ 0x0f & (i_c >> 4) ] );

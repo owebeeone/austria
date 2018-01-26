@@ -277,6 +277,12 @@ public:
         {
             return numValue ? values[ numValue - 1 ] : i_default;
         }
+
+        // Returns an initializer list of all values.
+        std::initializer_list<const char*> allValues(const std::initializer_list<const char*> i_default)
+        {
+          return numValue ? std::initializer_list<const char*>(values, values + numValue) : i_default;
+        }
         
 };
         

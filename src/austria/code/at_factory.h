@@ -25,6 +25,7 @@
 
 #include <map>
 #include <sstream>
+#include <typeinfo>
 
 // Austria namespace
 namespace at
@@ -2314,7 +2315,9 @@ class FactoryImpl0P
 {
     public:
 
-    typedef typename FactoryImpl0P::t_CreatorType        t_RegistryCreatorType;
+    typedef typename 
+      CreatorImpl0P< w_ImplementorType, w_InterfaceType, w_KeyType >::t_CreatorType t_RegistryCreatorType;
+
 
     FactoryImpl0P(
         w_KeyType                                     i_key,
@@ -2405,7 +2408,7 @@ class FactoryImpl2P
 {
     public:
 
-    typedef typename FactoryImpl2P::t_CreatorType        t_RegistryCreatorType;
+      typedef typename CreatorImpl2P< w_ImplementorType, w_InterfaceType, w_KeyType, w_arg_1, w_arg_2 >::t_CreatorType t_RegistryCreatorType;
 
     FactoryImpl2P(
         w_KeyType                                     i_key,

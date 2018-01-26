@@ -1207,7 +1207,8 @@ public:
 
     void NotifyDone(const FileError &fe)
     {
-        this->CallLead().VoidCall ( &FileNotifyLeadInterface::IOCompleted, this, fe);
+        auto temp = this;
+        this->CallLead().VoidCall ( &FileNotifyLeadInterface::IOCompleted, temp, fe);
         this->CallLead().VoidCall ( &FileNotifyLeadInterface::Cancel );
     }
 

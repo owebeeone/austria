@@ -1,6 +1,6 @@
 
-#if !defined(__QLI_LINEAR_SIMPLE_IO_H__)
-#define __QLI_LINEAR_SIMPLE_IO_H__
+#if !defined(__GFXLIB_LINEAR_SIMPLE_IO_H__)
+#define __GFXLIB_LINEAR_SIMPLE_IO_H__
 
 #include "linear_simple.h"
 
@@ -36,4 +36,4 @@ std::ostream& operator<<(std::ostream& out, const mat<M, N, T>& v) {
 
 }
 
-#endif  // __QLI_LINEAR_SIMPLE_IO_H__
+#endif  // __GFXLIB_LINEAR_SIMPLE_IO_H__

@@ -189,7 +189,7 @@ class CleanFilesImpl : public ToolInterface {
     std::shared_ptr<CleanFilesChecker> sc{ new CleanFilesChecker(&argValues) };
 
     std::shared_ptr<qli::FileCollector> files = qli::createFileCollector(
-      argValues.qliMatchPattern);
+      { argValues.qliMatchPattern });
 
     for (auto& value : argValues.foldersOrFilesToCheck) {
       files->addFileSpec(value);

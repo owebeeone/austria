@@ -1,6 +1,6 @@
 
-#if !defined(__QLI_LINEAR_SIMPLE_H__)
-#define __QLI_LINEAR_SIMPLE_H__
+#if !defined(__GFXLIB_LINEAR_SIMPLE_H__)
+#define __GFXLIB_LINEAR_SIMPLE_H__
 
 // Simple linear algebra header only template library.
 //
@@ -22,6 +22,40 @@ struct prmo {
   typedef decltype((T1)0 + (T2)0) add_type;
   typedef decltype((T1)0 - (T2)0) sub_type;
   typedef decltype((T1)0 * (T2)0) mul_type;
+
+  inline static add_type add(const T1& v1, const T2& v2) {
+    return v1 + v2;
+  }
+
+  inline static add_type sub(const T1& v1, const T2& v2) {
+    return v1 - v2;
+  }
+
+  inline static add_type mul(const T1& v1, const T2& v2) {
+    return v1 * v2;
+  }
+};
+
+template <unsigned int N, typename T>
+class vec;
+
+template <typename T1, unsigned N, typename T2>
+struct prmo<T1, vec<N, T2>> {
+  typedef vec<N, typename prmo<T1, T2>::add_type> add_type;
+  typedef vec<N, typename prmo<T1, T2>::sub_type> sub_type;
+  typedef vec<N, typename prmo<T1, T2>::mul_type> mul_type;
+
+  inline static add_type add(const T1& v1, const vec<N, T2>& v2) {
+    return v1 + v2;
+  }
+
+  inline static add_type sub(const T1& v1, const vec<N, T2>& v2) {
+    return v1 - v2;
+  }
+
+  inline static add_type mul(const T1& v1, const vec<N, T2>& v2) {
+    return v2.scale(v1);
+  }
 };
 
 template <typename T>
@@ -182,6 +216,17 @@ vec<3, typename prmo<T1,T2>::mul_type> cross(const vec<3, T1>& u, const vec<3, T
   };
 }
 
+// vec hadmond product
+template <unsigned N, typename T1, typename T2>
+vec<N, typename prmo<T1, T2>::mul_type> had_prod(const vec<N, T1>& v1, const vec<N, T2>& v2) {
+  vec<N, typename prmo<T1, T2>::mul_type> result;
+  for (int i = 0; i < N; ++i) {
+    result.val[i] = prmo<T1, T2>::mul(v1.val[i], v2.val[i]);
+  }
+  return result;
+}
+
+
 template <unsigned M, unsigned N, typename T>
 class mat {
 public:
@@ -325,7 +370,7 @@ mat<M, N, typename prmo<T1,T2>::mul_type> operator*(const mat<M, O, T1>& v1, con
     for (int j = 0; j < N; ++j) {
       RT v = RT();
       for (int k = 0; k < O; ++k) {
-        v = v + v1(i, k) * v2(k, j);
+        v = v + prmo<T1, T2>::mul(v1(i, k), v2(k, j));
       }
       result(i, j) = v;
     }
@@ -341,7 +386,7 @@ vec<M, typename prmo<T1,T2>::mul_type> operator*(const mat<M, N, T1>& v1, const 
   for (int i = 0; i < M; ++i) {
     RT v = RT();
     for (int k = 0; k < N; ++k) {
-      v = v + v1(i, k) * v2(k);
+      v = v + prmo<T1, T2>::mul(v1(i, k), v2(k));
     }
     result.val[i] = v;
   }
@@ -356,7 +401,7 @@ vec<N, typename prmo<T1,T2>::mul_type> operator*(const vec<M, T1>& v1, const mat
   for (int i = 0; i < N; ++i) {
     RT v = RT();
     for (int k = 0; k < M; ++k) {
-      v = v + v2(k, i) * v1(k);
+      v = v + prmo<T1, T2>::mul(v1(k), v2(k, i));
     }
     result.val[i] = v;
   }
@@ -366,5 +411,5 @@ vec<N, typename prmo<T1,T2>::mul_type> operator*(const vec<M, T1>& v1, const mat
 }
 
 
-#endif  // __QLI_LINEAR_SIMPLE_H__
+#endif  // __GFXLIB_LINEAR_SIMPLE_H__
 
