@@ -7,6 +7,7 @@
 #include "cleanup_utils.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 #include <comsvcs.h>
@@ -62,6 +63,54 @@ public:
       endSequence();
       needle_state = isOn;
     }
+  }
+
+
+  // Draws a cubic bezier.
+  virtual void cubicBezier(
+    const qli::Vec& start,
+    const qli::Vec& cp1,
+    const qli::Vec& cp2,
+    const qli::Vec& end) override {
+
+    move_current_pos(start);
+    Vec2D screen_pos = project(end);
+
+    if (!args.off_transparent || needle_state) {
+      set_pen_color();
+
+      Vec2D cp1_proj{ project(cp1) };
+      Vec2D cp2_proj{ project(cp2) };
+      POINT points[3]{ 
+          {
+            static_cast<long>(std::round(cp1_proj(0))),
+            static_cast<long>(std::round(cp1_proj(1))),
+          },
+          {
+            static_cast<long>(std::round(cp2_proj(0))),
+            static_cast<long>(std::round(cp2_proj(1))),
+          },
+          {
+            static_cast<long>(std::round(screen_pos(0))),
+            static_cast<long>(std::round(screen_pos(1))),
+          },
+        };
+
+      PolyBezierTo(hdc, &points[0], 3);
+    } else {
+      MoveToEx(hdc,
+        static_cast<int>(std::round(screen_pos(0))),
+        static_cast<int>(std::round(screen_pos(1))),
+        nullptr);
+    }
+    current_model_pos = end;
+    current_screen_pos = screen_pos;
+  }
+
+  // Draws a cubic bezier.
+  void cubicBezier(
+    const ls::vec<4, qli::Vec>& control_vec) override {
+    cubicBezier(control_vec(0), control_vec(1), control_vec(2), control_vec(3));
   }
 
   // TODO - large angles still broken - see "apple blossum border 5.qli"
