@@ -190,6 +190,7 @@
     <ClCompile Include="..\..\..\code\csq_parser.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\..\code\csq_extents.h" />
     <ClInclude Include="..\..\..\code\csq_model.h" />
     <ClInclude Include="..\..\..\code\csq_parser.h" />
   </ItemGroup>

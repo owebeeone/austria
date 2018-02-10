@@ -5,6 +5,7 @@
 
 #include "qli_expression_model.h"
 #include "qli_diagnostic.h"
+#include "qli_parse_result.h"
 
 #include <cmath>
 #include <functional>
@@ -97,19 +98,6 @@ public:
 
 class QliProgram;
 class QliExecutorBase;
-
-// Provided by clients, one per file.
-class ProcessorResource {
-public:
-  virtual ~ProcessorResource() {}
-
-  virtual const std::string& filename() = 0;
-  virtual std::istream& inputStream() = 0;
-  virtual std::ostream& errorOutStream() = 0;
-  virtual std::ostream& logOutStream() = 0;
-
-  virtual void parseResult(const std::shared_ptr<QliProgram>& result) = 0;
-};
 
 // Provided by client to create context for processing a single file.
 template <typename constness>
@@ -280,7 +268,7 @@ public:
 
 
 // Contains a QLI program.
-class QliProgram {
+class QliProgram : public ParseResult {
 public:
   virtual ~QliProgram() = default;
 
@@ -288,7 +276,7 @@ public:
     instructions.push_back(instruction);
   }
 
-  bool has_errors() {
+  bool has_errors() const override {
     return !errors.empty();
   }
 

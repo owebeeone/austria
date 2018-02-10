@@ -58,10 +58,7 @@
     <ClInclude Include="..\..\..\code\qli_render_visitor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\code\old_linear_simple.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\code\old_linear_simple_io.h">
+    <ClInclude Include="..\..\..\code\qli_parse_result.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

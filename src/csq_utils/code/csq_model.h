@@ -1,8 +1,10 @@
 #if !defined(__CSQ_CSQ_MODEL_H__)
 #define __CSQ_CSQ_MODEL_H__
 
+#include "spline_cubic.h"
 #include "qli_geometry.h"
 #include "qli_diagnostic.h"
+#include "qli_parse_result.h"
 
 #include <vector>
 #include <list>
@@ -12,6 +14,7 @@ namespace csq {
 
 using qli::ExprType;
 using qli::Vec;
+using qli::Extents;
 using qli::SourceLocation;
 using qli::QliError;
 using qli::Diagnostic;
@@ -23,9 +26,9 @@ class CurveTo;
 class Visitor {
 public:
   virtual ~Visitor() = default;
-  virtual void visit(const MoveTo* command) {}
-  virtual void visit(const LineTo* command) {}
-  virtual void visit(const CurveTo* command) {}
+  virtual bool visit(const MoveTo* command) { return true; }
+  virtual bool visit(const LineTo* command) { return true; }
+  virtual bool visit(const CurveTo* command) { return true; }
 
   // Called on termination.
   virtual void result() {}
@@ -38,7 +41,13 @@ class CsqCommand {
 public:
   virtual ~CsqCommand() = default;
 
-  virtual void visit(Visitor* visitor) = 0;
+  virtual bool visit(Visitor* visitor) const = 0;
+
+  virtual Extents extents() const = 0;
+
+  virtual const Vec getStartPoint() const = 0;
+
+  virtual const Vec getEndPoint() const = 0;
 };
 
 class MoveTo : public CsqCommand {
@@ -47,8 +56,20 @@ public:
     : point(point)
   {}
 
-  virtual void visit(Visitor* visitor) {
-    visitor->visit(this);
+  bool visit(Visitor* visitor) const override {
+    return visitor->visit(this);
+  }
+
+  Extents extents() const override {
+    return { point, point };
+  }
+
+  const Vec getStartPoint() const override {
+    return point;
+  }
+
+  const Vec getEndPoint() const override {
+    return point;
   }
 
   Vec point;
@@ -56,30 +77,62 @@ public:
 
 class LineTo : public CsqCommand {
  public:
-  LineTo(const Vec& point)
-    : point(point)
+  LineTo(const Vec& start, const Vec& point)
+    : start(start), point(point)
   {}
 
-  virtual void visit(Visitor* visitor) {
-    visitor->visit(this);
+  bool visit(Visitor* visitor) const override {
+    return visitor->visit(this);
   }
 
-  Vec point;
+  Extents extents() const override {
+    return { ls::min(start, point), ls::max(start, point) };
+  } 
+
+  const Vec getStartPoint() const override {
+    return start;
+  }
+
+  const Vec getEndPoint() const override {
+    return point;
+  }
+
+  const Vec start;
+  const Vec point;
 };
 
 class CurveTo : public CsqCommand {
 public:
-  CurveTo(const Vec& controlStart, const Vec& controlEnd, const Vec& point)
-    : controlStart(controlStart), controlEnd(controlEnd), point(point)
+  CurveTo(const Vec& start, 
+          const Vec& controlStart, 
+          const Vec& controlEnd, 
+          const Vec& point)
+    : spline{ start, controlStart, controlEnd, point }
   {}
 
-  virtual void visit(Visitor* visitor) {
-    visitor->visit(this);
+  bool visit(Visitor* visitor) const override {
+    return visitor->visit(this);
+  }
+  
+  Extents extents() const override {
+    auto tmp = spline.extents();
+    return { tmp(0), tmp(1) };
   }
 
-  Vec controlStart;
-  Vec controlEnd;
-  Vec point;
+  const Vec getStartPoint() const override {
+    return spline.startPoint();
+  }
+
+  const Vec getEndPoint() const override {
+    return spline.endPoint();
+  }
+
+  virtual const ls::vec<4, Vec>& getControlVector() const {
+    return spline.controlVector();
+  }
+
+private:
+  const sp::cubic_spline<Vec::type> spline;
 };
 
 class CsqException {
@@ -103,7 +156,7 @@ public:
 };
 
 // The result of parsing a CSQ file.
-class CsqProgram {
+class CsqProgram : public qli::ParseResult {
 public:
   CsqProgram() = default;
   virtual ~CsqProgram() = default;
@@ -116,7 +169,7 @@ public:
     comments.push_back(comment);
   }
 
-  bool has_errors() {
+  bool has_errors() const override {
     return !errors.empty();
   }
 
@@ -152,6 +205,18 @@ public:
     return commands.end();
   }
 
+  // Runs sequentially through all commands. If a command visit returns
+  // false, the traveral is terminated and false is returned.
+  virtual bool run(Visitor* visitor) const {
+    for (auto i = begin(); i != end(); ++i) {
+      if (!(*i)->visit(visitor)) {
+        return false;
+      }
+    }
+    visitor->result();
+    return true;
+  }
+
   // The source file name (if generated from file).
   std::string filename;
   std::vector<Diagnostic> errors;
@@ -165,20 +230,25 @@ public:
 class CsqProgramBuilder {
  public:
   
-  virtual void addLineTo(const Vec& point) {
+  virtual void addMoveTo(const Vec& point) {
     std::shared_ptr<CsqCommand> moveTo{ new MoveTo(point) };
     program->add(moveTo);
+    currentPoint = point;
   }
 
-  virtual void addMoveTo(const Vec& point) {
-    std::shared_ptr<CsqCommand> lineTo{ new LineTo(point) };
+  virtual void addLineTo(const Vec& point) {
+    std::shared_ptr<CsqCommand> lineTo{ new LineTo(currentPoint, point) };
     program->add(lineTo);
+    currentPoint = point;
   }
+
   virtual void addCurveTo(
     const Vec& controlStart, const Vec& controlEnd, const Vec& point) {
 
-    std::shared_ptr<CsqCommand> curveTo{ new CurveTo(controlStart, controlEnd, point) };
+    std::shared_ptr<CsqCommand> curveTo{ 
+      new CurveTo(currentPoint, controlStart, controlEnd, point) };
     program->add(curveTo);
+    currentPoint = point;
   }
 
   void report_error(
@@ -208,7 +278,18 @@ class CsqProgramBuilder {
 
  private:
   std::shared_ptr<CsqProgram> program{ new CsqProgram() };
+  Vec currentPoint{ 0, 0 };
 };
+
+class VisitorFactory {
+public:
+  virtual ~VisitorFactory() = default;
+  virtual std::shared_ptr<Visitor> create(
+    const csq::CsqProgram& program,
+    const std::shared_ptr<qli::ProcessorResource>& processorResource) const = 0;
+};
+
+using VisitorFactoryList = std::list<std::shared_ptr<VisitorFactory>>;
 
 } // namespace qli
 

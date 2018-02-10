@@ -186,8 +186,6 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
   <ItemGroup>
-    <ClInclude Include="..\..\..\code\old_linear_simple.h" />
-    <ClInclude Include="..\..\..\code\old_linear_simple_io.h" />
     <ClInclude Include="..\..\..\code\qli_debug_header.h" />
     <ClInclude Include="..\..\..\code\qli_diagnostic.h" />
     <ClInclude Include="..\..\..\code\qli_expression_constants.h" />
@@ -198,6 +196,7 @@
     <ClInclude Include="..\..\..\code\qli_model.h" />
     <ClInclude Include="..\..\..\code\qli_parser.h" />
     <ClInclude Include="..\..\..\code\qli_parser_def.h" />
+    <ClInclude Include="..\..\..\code\qli_parse_result.h" />
     <ClInclude Include="..\..\..\code\qli_render.h" />
     <ClInclude Include="..\..\..\code\qli_render_visitor.h" />
     <ClInclude Include="..\..\..\code\qli_syntax_checker.h" />

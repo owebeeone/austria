@@ -120,4 +120,36 @@ AT_DefineTest(MatVec, LinearSimple, "Matrix of vector operations")
 
 AT_RegisterTest(MatVec, LinearSimple);
 
+AT_DefineTest(VectorFunction, LinearSimple, "vector functiona and slice operations")
+{
+  using Vec2 = ls::vec<2, double>;
+  using Vec4V = ls::vec<4, Vec2>;
+  using Vec4 = ls::vec<4, double>;
+
+  void Run()
+  {
+
+    const Vec4V controlPoints{ Vec2{ 1, 2 }, Vec2{ 3, 4 }, Vec2{ 5, 6 }, Vec2{ 7, 8 } };
+
+    const Vec4 slice0{ 1, 3, 5 ,7 };
+    const Vec4 slice1{ 2, 4, 6, 8 };
+
+    Vec4 res;
+    res = ls::slice_vec<0>(controlPoints);
+    AT_TCAssert(res == slice0, "slice broken");
+
+    res = ls::slice_vec<1>(controlPoints);
+    AT_TCAssert(res == slice1, "slice broken");
+
+    res = ls::slice_vec(0, controlPoints);
+    AT_TCAssert(res == slice0, "slice broken");
+
+    res = ls::slice_vec(1, controlPoints);
+    AT_TCAssert(res == slice1, "slice broken");
+
+  }
+};
+
+AT_RegisterTest(VectorFunction, LinearSimple);
+
 } // anon namespace

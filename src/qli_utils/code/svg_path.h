@@ -410,6 +410,9 @@ public:
   }
 
   bool is_smooth_from(const PathItem* previous) const {
+    if (!previous) {
+      return false;
+    }
     const CubicBezier* other =
         dynamic_cast<const CubicBezier*>(previous->get_last());
     if (!other) {

@@ -85,7 +85,7 @@ class StlProcessorResource : public ProcessorResource {
     return std::cerr;
   }
 
-  void parseResult(const std::shared_ptr<QliProgram>& result) override {
+  void parseResult(const std::shared_ptr<ParseResult>& result) override {
     inputStream_.close();
     if (result->has_errors()) {
       ++syntaxChecker->errorCount;

@@ -4,6 +4,17 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 VisualStudioVersion = 15.0.27130.2010
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "qlitool", "qlitool.vcxproj", "{0E27D46F-568F-4073-9937-817CAC4D79BA}"
+	ProjectSection(ProjectDependencies) = postProject
+		{95151512-F036-42B5-BD29-33F1BF82835C} = {95151512-F036-42B5-BD29-33F1BF82835C}
+		{BA62182D-D9AE-4250-81DE-3053997CFB3C} = {BA62182D-D9AE-4250-81DE-3053997CFB3C}
+		{A3325940-C39A-4CA0-94C8-9991980FA6DA} = {A3325940-C39A-4CA0-94C8-9991980FA6DA}
+		{FB1D9040-A3E9-43D8-B75F-580EAB72FBD1} = {FB1D9040-A3E9-43D8-B75F-580EAB72FBD1}
+		{872C7279-6802-414C-A240-E78920DB11C7} = {872C7279-6802-414C-A240-E78920DB11C7}
+		{056A7AA2-E365-4F81-BA23-8EF290A322E3} = {056A7AA2-E365-4F81-BA23-8EF290A322E3}
+		{9C377BB5-381D-4376-B4E2-3E1B29C40F58} = {9C377BB5-381D-4376-B4E2-3E1B29C40F58}
+		{62940CDD-941A-488A-BAD0-28C99C8B5202} = {62940CDD-941A-488A-BAD0-28C99C8B5202}
+		{17086BFD-FDF4-4942-9BE4-4C8D13B255D7} = {17086BFD-FDF4-4942-9BE4-4C8D13B255D7}
+	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "austria", "..\..\..\..\austria\win32\projects\austria\austria.vcxproj", "{056A7AA2-E365-4F81-BA23-8EF290A322E3}"
 EndProject
@@ -14,10 +25,22 @@ EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "fmtlib", "..\..\..\..\fmtlib\win32\projects\fmtlib\fmtlib.vcxproj", "{62940CDD-941A-488A-BAD0-28C99C8B5202}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "qli_parser", "..\..\..\..\qli_parser\win32\projects\qli_parser\qli_parser.vcxproj", "{17086BFD-FDF4-4942-9BE4-4C8D13B255D7}"
+	ProjectSection(ProjectDependencies) = postProject
+		{872C7279-6802-414C-A240-E78920DB11C7} = {872C7279-6802-414C-A240-E78920DB11C7}
+		{056A7AA2-E365-4F81-BA23-8EF290A322E3} = {056A7AA2-E365-4F81-BA23-8EF290A322E3}
+	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "csqtool", "..\..\..\..\csq_utils\win32\projects\csqtool\csqtool.vcxproj", "{FB1D9040-A3E9-43D8-B75F-580EAB72FBD1}"
+	ProjectSection(ProjectDependencies) = postProject
+		{95151512-F036-42B5-BD29-33F1BF82835C} = {95151512-F036-42B5-BD29-33F1BF82835C}
+		{872C7279-6802-414C-A240-E78920DB11C7} = {872C7279-6802-414C-A240-E78920DB11C7}
+	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "gfxlib", "..\..\..\..\gfxlib\win32\projects\gfxlib\gfxlib.vcxproj", "{95151512-F036-42B5-BD29-33F1BF82835C}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "qli_utils", "..\..\..\..\qli_utils\win32\projects\qli_utils\qli_utils.vcxproj", "{872C7279-6802-414C-A240-E78920DB11C7}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "qli_tool_util", "..\..\..\..\qli_tool_util\win32\projects\qli_tool_util\qli_tool_util.vcxproj", "{A3325940-C39A-4CA0-94C8-9991980FA6DA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -91,6 +114,22 @@ Global
 		{95151512-F036-42B5-BD29-33F1BF82835C}.Release|x64.Build.0 = Release|x64
 		{95151512-F036-42B5-BD29-33F1BF82835C}.Release|x86.ActiveCfg = Release|Win32
 		{95151512-F036-42B5-BD29-33F1BF82835C}.Release|x86.Build.0 = Release|Win32
+		{872C7279-6802-414C-A240-E78920DB11C7}.Debug|x64.ActiveCfg = Debug|x64
+		{872C7279-6802-414C-A240-E78920DB11C7}.Debug|x64.Build.0 = Debug|x64
+		{872C7279-6802-414C-A240-E78920DB11C7}.Debug|x86.ActiveCfg = Debug|Win32
+		{872C7279-6802-414C-A240-E78920DB11C7}.Debug|x86.Build.0 = Debug|Win32
+		{872C7279-6802-414C-A240-E78920DB11C7}.Release|x64.ActiveCfg = Release|x64
+		{872C7279-6802-414C-A240-E78920DB11C7}.Release|x64.Build.0 = Release|x64
+		{872C7279-6802-414C-A240-E78920DB11C7}.Release|x86.ActiveCfg = Release|Win32
+		{872C7279-6802-414C-A240-E78920DB11C7}.Release|x86.Build.0 = Release|Win32
+		{A3325940-C39A-4CA0-94C8-9991980FA6DA}.Debug|x64.ActiveCfg = Debug|x64
+		{A3325940-C39A-4CA0-94C8-9991980FA6DA}.Debug|x64.Build.0 = Debug|x64
+		{A3325940-C39A-4CA0-94C8-9991980FA6DA}.Debug|x86.ActiveCfg = Debug|Win32
+		{A3325940-C39A-4CA0-94C8-9991980FA6DA}.Debug|x86.Build.0 = Debug|Win32
+		{A3325940-C39A-4CA0-94C8-9991980FA6DA}.Release|x64.ActiveCfg = Release|x64
+		{A3325940-C39A-4CA0-94C8-9991980FA6DA}.Release|x64.Build.0 = Release|x64
+		{A3325940-C39A-4CA0-94C8-9991980FA6DA}.Release|x86.ActiveCfg = Release|Win32
+		{A3325940-C39A-4CA0-94C8-9991980FA6DA}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

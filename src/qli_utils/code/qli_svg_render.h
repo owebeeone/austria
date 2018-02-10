@@ -250,6 +250,22 @@ public:
       new svg_path::Arc(start, {radius, radius}, 0., arcb, sweep, end)));
   }
 
+  void cubicBezier(
+    const qli::Vec& start,
+    const qli::Vec& cp1,
+    const qli::Vec& cp2,
+    const qli::Vec& end) override {
+    add_path_item(std::shared_ptr<svg_path::CubicBezier>(
+      new svg_path::CubicBezier(start, cp1, cp2, end)));
+  }
+
+  void cubicBezier(
+    const ls::vec<4, qli::Vec>& control_vec) override {
+    add_path_item(std::shared_ptr<svg_path::CubicBezier>(
+      new svg_path::CubicBezier(
+        control_vec(0), control_vec(1), control_vec(2), control_vec(3))));
+  }
+
   void line(const Vec& start, const Vec& end) override {
     add_path_item(std::shared_ptr<svg_path::Line>(
       new svg_path::Line(start, end)));

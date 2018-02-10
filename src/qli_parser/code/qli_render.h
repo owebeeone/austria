@@ -28,6 +28,17 @@ public:
     bool sweep,
     const Vec& end) = 0;
 
+  // Draws a cubic bezier.
+  virtual void cubicBezier(
+    const qli::Vec& start,
+    const qli::Vec& cp1,
+    const qli::Vec& cp2,
+    const qli::Vec& end) = 0;
+
+  // Draws a cubic bezier.
+  virtual void cubicBezier(
+    const ls::vec<4, qli::Vec>& control_vec) = 0;
+
   // Draws line.
   virtual void line(const Vec& start, const Vec& end) = 0;
 

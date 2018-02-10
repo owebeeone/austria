@@ -14,6 +14,7 @@
 //
 
 #include <initializer_list>
+#include <functional>
 
 namespace ls {
 
@@ -70,6 +71,7 @@ template <unsigned int N, typename T>
 class vec {
 public:
   typedef T type;
+  enum { size = N };
 
   vec() {
     for (int i = 0; i < N; ++i) {
@@ -174,7 +176,7 @@ template <unsigned N, typename T1, typename T2>
 typename prmo<T1,T2>::mul_type operator*(const vec<N, T1>& v1, const vec<N, T2>& v2) {
   typename prmo<T1,T2>::mul_type result{};
   for (int i = 0; i < N; ++i) {
-    result = result + v1.val[i] * v2.val[i];
+    result = result + prmo<T1, T2>::mul(v1.val[i], v2.val[i]);
   }
   return result;
 }
@@ -216,7 +218,7 @@ vec<3, typename prmo<T1,T2>::mul_type> cross(const vec<3, T1>& u, const vec<3, T
   };
 }
 
-// vec hadmond product
+// vec Hadmond product. element-wise multiplication.
 template <unsigned N, typename T1, typename T2>
 vec<N, typename prmo<T1, T2>::mul_type> had_prod(const vec<N, T1>& v1, const vec<N, T2>& v2) {
   vec<N, typename prmo<T1, T2>::mul_type> result;
@@ -226,6 +228,29 @@ vec<N, typename prmo<T1, T2>::mul_type> had_prod(const vec<N, T1>& v1, const vec
   return result;
 }
 
+// Returns a vector with the given function applied to all elements in the parameter vector.
+template <typename F, unsigned N, typename T1>
+auto apply_func(F func, const vec<N, T1>& v1) {
+  vec<N, decltype(func(T1{ 0 }))> result;
+  for (int i = 0; i < N; ++i) {
+    result.val[i] = func(v1.val[i]);
+  }
+  return result;
+}
+
+// Takes a vector of vector and splits out an index.
+template <unsigned I, unsigned N, unsigned M, typename T1>
+auto slice_vec(const vec<N, vec<M, T1>>& v1) {
+  auto func = [](const vec<M, T1>& v) -> auto { return v.val[I]; };
+  return apply_func(func, v1);
+}
+
+// Takes a vector of vector and splits out an index passed as a parameter.
+template <unsigned N, unsigned M, typename T1>
+auto slice_vec(unsigned i, const vec<N, vec<M, T1>>& v1) {
+  auto func = [i](const vec<M, T1>& v) -> auto { return v.val[i]; };
+  return apply_func(func, v1);
+}
 
 template <unsigned M, unsigned N, typename T>
 class mat {

@@ -25,5 +25,8 @@
     <ClCompile Include="..\..\..\test\tst_linear_simple.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\test\tst_spline_cubic.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

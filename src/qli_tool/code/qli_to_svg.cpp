@@ -8,6 +8,9 @@
 #include "qli_svg_render.h"
 #include "qli_init_list.h"
 
+#include "csq_model.h"
+#include "csq_extents.h"
+
 #include "linear_simple.h"
 #include "linear_simple_io.h"
 #include "cmdline_utils.h"
@@ -24,6 +27,7 @@
 #include <sstream>
 #include <vector>
 #include <locale>
+#include <map>
 
 namespace qlit { namespace {
 // Command Line Options
@@ -34,7 +38,6 @@ ost::CommandOption* command_option_list = 0;
 
 using Dimension = ls::vec<2, long>;
 
-
 class DimentionArg : public ost::CommandOptionArg {
 public:
   DimentionArg(
@@ -43,7 +46,7 @@ public:
     const char* inDescription,
     bool inRequired = false,
     ost::CommandOption** ppNext = & ost::defaultCommandOptionList
-  ) : ost::CommandOptionArg(inOptionLetter, inOptionLetter, inDescription, inRequired, ppNext)
+  ) : ost::CommandOptionArg(inOptionName, inOptionLetter, inDescription, inRequired, ppNext)
   {}
 
   bool addDimension(const char* arg) {
@@ -159,7 +162,19 @@ ost::CommandOptionArg outFilenameFormatArg(
 
 // Pattern to match QLI files when recursively tracersing files.
 ost::CommandOptionArg qliMatchExtensionArg(
-  "suffix", nullptr, "QLI file matching pattern. e.g. *.qli",
+  "name", "p", "QLI file matching pattern. e.g. -p *.qli -p *.csq",
+  false, &command_option_list
+);
+
+// Default parser use.
+ost::CommandOptionArg defaultParserArg(
+  "default", "d", "default parser to use - CSQ for csq parser, QLI for qli parser",
+  false, &command_option_list
+);
+
+// Do not use file extension to select parser.
+ost::CommandOptionNoArg noExtensionParserArg(
+  "noext", "x", "Do not use file extension to select parser",
   false, &command_option_list
 );
 
@@ -175,6 +190,44 @@ ost::CommandOptionCollect foldersOrFilesToProcessArg(
   false, &command_option_list
 );
 
+struct ArgValues;
+
+class ParserDetail {
+public:
+  virtual ~ParserDetail() = default;
+
+  virtual std::string name() const = 0;
+
+  virtual std::shared_ptr<const qli::ProcessorFileTypeHandler> getHandler(
+    const ArgValues& argValues, const qli::QliSvgParams& params) const = 0;
+};
+
+class ArgDefaults {
+public:
+  ArgDefaults();
+
+  std::map<std::string, const ParserDetail*> parserMap;
+  const ParserDetail* defaultdefaultParserDetail;
+};
+
+const ArgDefaults& argDefaults = *new ArgDefaults();
+
+// Returns the selected parser given the parser names.
+const ParserDetail* getDefaultParser(
+  const char* arg, const ParserDetail* defaultdefaultParserDetail) {
+  if (arg == nullptr) {
+    return defaultdefaultParserDetail;
+  }
+  auto result = argDefaults.parserMap.find(arg);
+
+  if (result == argDefaults.parserMap.cend()) {
+    return nullptr;
+  }
+
+  auto value = *result;
+
+  return value.second;
+}
 
 struct SvgArgValues {
   void outputVerbose() const {
@@ -208,6 +261,8 @@ struct ArgValues {
       std::cout << "\tout file name format = " << out_file_format << "\n";
       std::cout << "\tqli match pattern = ";
       qli::container_out(std::cout, qliMatchPattern) << "\n";
+      std::cout << "\tignore extension = " << (noExtension ? "true" : "false") << "\n";
+      std::cout << "\tdefault parser = " << (defaultParser ? defaultParser->name() : "none") << "\n";
       std::cout << "\tfiles and folders to be processed:\n";
       for (auto& value : foldersOrFilesToCheck) {
         std::cout << "\t\t" << value << "\n";
@@ -232,6 +287,13 @@ struct ArgValues {
     qli::convert_initializer<std::string>(
       qliMatchExtensionArg.allValues({"*.[qQ][lL][iI]", "*.[Cc][Ss][Qq]"})) };
 
+  bool noExtension = noExtensionParserArg.numSet;
+
+  const ParserDetail* defaultParser = 
+    getDefaultParser(
+        defaultParserArg.LastValue(nullptr), 
+        argDefaults.defaultdefaultParserDetail);
+
   std::vector<std::string> foldersOrFilesToCheck{
     foldersOrFilesToProcessArg.values, 
     foldersOrFilesToProcessArg.values + foldersOrFilesToProcessArg.numValue };
@@ -246,14 +308,14 @@ public:
     : Base(filename, syntaxChecker)
   {}
 
-  void parseResult(const std::shared_ptr<qli::QliProgram>& result) override {
+  void parseResult(const std::shared_ptr<qli::ParseResult>& result) override {
     Base::parseResult(result);
   }
 };
 
 class SvgCoverterResourceFactory : public qli::SyntaxCheckerBase {
 public:
-  virtual std::shared_ptr<qli::ProcessorResource> newProcessorResource(
+  std::shared_ptr<qli::ProcessorResource> newProcessorResource(
     const std::string& filename) override {
     return std::shared_ptr<qli::ProcessorResource>(new SvgStlProcessorResource(filename, this));
   }
@@ -277,44 +339,15 @@ public:
 class SvgRenderVisitorContext {
 public:
   SvgRenderVisitorContext(
-    qli::QliExecutorBase* executor, 
+    const qli::Extents& extents,
     const qli::QliSvgParams& params,
     const ArgValues& argValues,
     const std::shared_ptr<qli::ProcessorResource>& resource) 
     : params(params), 
       argValues(argValues),
-      extents(qli::computeExtents(executor)),
+      extents(extents),
       resource(resource)
   {}
-
-  const qli::QliSvgParams& params;
-  const ArgValues& argValues;
-  qli::Extents extents;
-  qli::ExprContext exprContext;
-  qli::QliProgramContext progContext;
-  std::shared_ptr<qli::ProcessorResource> resource;
-
-  qli::QliSvgRender renderer{ extents, params };
-};
-
-class SvgRenderVisitor : public SvgRenderVisitorContext, public qli::QliRenderVisitor {
-public:
-  SvgRenderVisitor(
-      qli::QliExecutorBase* executor, 
-      const qli::QliSvgParams& params,
-      const ArgValues& argValues,
-      const std::shared_ptr<qli::ProcessorResource>& resource) 
-    : SvgRenderVisitorContext(executor, params, argValues, resource),
-      qli::QliRenderVisitor(executor, &exprContext, &progContext, &renderer)
-  {}
-
-  void result(const qli::QliResult& result) override {
-    if (result.hasError()) {
-      return;
-    }
-
-    writeSvg();
-  }
 
   void sendErrorMessage(const std::string& message) {
     resource->errorOutStream() << message << "\n";
@@ -332,11 +365,11 @@ public:
     std::string path_name = file.Head().StlString();
     std::string base_name = file.Tail().Root().StlString();
 
-    std::function<at::FilePath (const std::string&)> convert = [&] (const std::string& fmtstr) {
+    std::function<at::FilePath(const std::string&)> convert = [&](const std::string& fmtstr) {
       return at::FilePath(
         fmt::format(fmtstr, fmt::arg("path_name", path_name), fmt::arg("base_name", base_name)));
     };
-    
+
     at::FilePath outName = convert(argValues.out_dir_format) / convert(argValues.out_file_format);
 
     if (argValues.verbose) {
@@ -354,7 +387,8 @@ public:
           "SVG output: Directory creation failed: " + outName.Head().StlString());
         return;
       }
-    } catch (at::ExceptionDerivation<at::DirectoryCreateFailed>& ex) {
+    }
+    catch (at::ExceptionDerivation<at::DirectoryCreateFailed>& ex) {
       sendErrorMessageWithLastError(
         "SVG output: Directory creation failed: " + outName.Head().StlString());
       return;
@@ -371,6 +405,89 @@ public:
     pattern->out(outf);
     outf.close();
   }
+
+  const qli::QliSvgParams& params;
+  const ArgValues& argValues;
+  qli::Extents extents;
+  qli::ExprContext exprContext;
+  qli::QliProgramContext progContext;
+  std::shared_ptr<qli::ProcessorResource> resource;
+
+  qli::QliSvgRender renderer{ extents, params };
+};
+
+class QliSvgRenderVisitor : public SvgRenderVisitorContext, public qli::QliRenderVisitor {
+public:
+  QliSvgRenderVisitor(
+      qli::QliExecutorBase* executor, 
+      const qli::QliSvgParams& params,
+      const ArgValues& argValues,
+      const std::shared_ptr<qli::ProcessorResource>& resource) 
+    : SvgRenderVisitorContext(
+          qli::computeExtents(executor), params, argValues, resource),
+      qli::QliRenderVisitor(executor, &exprContext, &progContext, &renderer)
+  {}
+
+  void result(const qli::QliResult& result) override {
+    if (result.hasError()) {
+      return;
+    }
+    writeSvg();
+  }
+};
+
+// SVG renderer for CSQ files.
+class CsqSvgRenderVisitor : public SvgRenderVisitorContext, public csq::Visitor {
+public:
+  CsqSvgRenderVisitor(
+    const csq::CsqProgram& program,
+    const qli::QliSvgParams& params,
+    const ArgValues& argValues,
+    const std::shared_ptr<qli::ProcessorResource>& resource)
+    : SvgRenderVisitorContext(
+          csq::computeExtents(program), params, argValues, resource)
+  {}
+
+  bool visit(const csq::MoveTo* command) override {
+    moveTo(command, false);
+    return true;
+  }
+
+  void moveTo(const csq::CsqCommand* command, bool isVisible) {
+    const csq::Vec& loc = command->getStartPoint();
+    if (is_cur_loc_set) {
+      is_cur_loc_set = true;
+    } else if (cur_loc != loc) {
+      renderer.needle(false);
+      needle_down = false;
+      renderer.line(cur_loc, loc);
+    }
+    cur_loc = command->getEndPoint();
+    if (isVisible && !needle_down) {
+      renderer.needle(true);
+      needle_down = true;
+    }
+  }
+
+  bool visit(const csq::LineTo* command) override {
+    moveTo(command, true);
+    renderer.line(command->getStartPoint(), command->getEndPoint());
+    return true;
+  }
+
+  bool visit(const csq::CurveTo* command) override {
+    moveTo(command, true);
+    renderer.cubicBezier(command->getControlVector());
+    return true;
+  }
+
+  void result() override {
+    writeSvg();
+  }
+
+  bool is_cur_loc_set{ false };
+  bool needle_down{ false };
+  csq::Vec cur_loc{ 0, 0 };
 };
 
 class SvgRenderVisitorFactory : public qli::VisitorFactory<qli::Const> {
@@ -386,8 +503,29 @@ public:
     qli::QliExecutorBase* executor) override {
 
     std::shared_ptr<qli::QliRenderVisitor> visitor{
-      new SvgRenderVisitor(executor, params, argValues, resource) };
+      new QliSvgRenderVisitor(executor, params, argValues, resource) };
 
+    return visitor;
+  }
+
+  const qli::QliSvgParams& params;
+  const ArgValues& argValues;
+};
+
+class SvgCsqRenderVisitorFactory : public csq::VisitorFactory {
+public:
+  SvgCsqRenderVisitorFactory(
+    const qli::QliSvgParams& params,
+    const ArgValues& argValues)
+    : params(params), argValues(argValues)
+  {}
+
+  std::shared_ptr<csq::Visitor> create(
+    const csq::CsqProgram& program,
+    const std::shared_ptr<qli::ProcessorResource>& processorResource) const override {
+
+    std::shared_ptr<csq::Visitor> visitor{
+      new CsqSvgRenderVisitor(program, params, argValues, processorResource) };
     return visitor;
   }
 
@@ -436,6 +574,69 @@ public:
     return performConversion(argValues, svgArgValues);
   }
 
+  class QliParserDetail : public ParserDetail {
+  public:
+
+    std::string name() const override {
+      return "qli";
+    }
+
+    std::shared_ptr<const qli::ProcessorFileTypeHandler> getHandler(
+      const ArgValues& argValues, const qli::QliSvgParams& params) const override {
+
+      std::shared_ptr<qli::VisitorFactory<qli::Const>> factory{
+        new SvgRenderVisitorFactory(params, argValues) };
+
+      qli::VisitorFactoryList<qli::Const> factList{
+        new qli::VisitorFactoryListImpl<qli::Const> };
+      factList->push_back(factory);
+
+      std::shared_ptr<SvgCoverterResourceFactory> sc{ new SvgCoverterResourceFactory() };
+
+      std::shared_ptr<qli::ProcessorFileTypeHandler> handler =
+        qli::createQliProcessorFileTypeHandler(nullptr, factList, sc);
+
+      return handler;
+    }
+
+    static const QliParserDetail* get() {
+      static const QliParserDetail* parserDetail = new QliParserDetail();
+      return parserDetail;
+    }
+  };
+
+
+  class CsqParserDetail : public ParserDetail {
+  public:
+
+    std::string name() const override {
+      return "csq";
+    }
+
+    virtual std::shared_ptr<const qli::ProcessorFileTypeHandler> getHandler(
+      const ArgValues& argValues, const qli::QliSvgParams& params) const override {
+
+      std::shared_ptr<csq::VisitorFactory> factory{
+        new SvgCsqRenderVisitorFactory(params, argValues) };
+
+      std::shared_ptr<csq::VisitorFactoryList> factList{
+        new csq::VisitorFactoryList() };
+      factList->push_back(factory);
+
+      std::shared_ptr<SvgCoverterResourceFactory> sc{ new SvgCoverterResourceFactory() };
+
+      std::shared_ptr<qli::ProcessorFileTypeHandler> handler =
+          qli::createCsqProcessorFileTypeHandler(factList, sc);
+
+      return handler;
+    }
+
+    static const CsqParserDetail* get() {
+      static const CsqParserDetail* parserDetail = new CsqParserDetail();
+      return parserDetail;
+    }
+  };
+
   int performConversion(const ArgValues& argValues, const SvgArgValues& svgArgValues) {
     argValues.outputVerbose();
     svgArgValues.outputVerbose();
@@ -448,8 +649,8 @@ public:
       svgArgValues.offColor,  // std::string off_color;
       svgArgValues.lineWidth  // svg_path::SvgType line_width;
     };
+    qli::QliSvgParams qliSvgParams{ svgRenderArgs };
 
-    qli::QliSvgParams params{svgRenderArgs};
     std::shared_ptr<SvgCoverterResourceFactory> sc{ new SvgCoverterResourceFactory() };
 
     std::shared_ptr<qli::FileCollector> files = qli::createFileCollector(
@@ -461,16 +662,25 @@ public:
 
     files->setRecursive(argValues.recursive);
 
-    std::shared_ptr<qli::VisitorFactory<qli::Const>> factory{
-        new SvgRenderVisitorFactory(params, argValues) };
+    std::shared_ptr<qli::ProcessorFileTypeHandlerList> fileTypeHandlerList;
+    if (!argValues.noExtension) {
+      fileTypeHandlerList.reset(new qli::ProcessorFileTypeHandlerList());
+      for (auto i : argDefaults.parserMap) {
+        fileTypeHandlerList->push_back(
+          i.second->getHandler(argValues, qliSvgParams));
+      }
+    } else if (argValues.defaultParser == nullptr) {
+      // No parsers selected. No point continuing.
+      std::cerr << "No parsers selected. --noext and --default <parser> not found.";
+      return 1;
+    }
 
-    qli::VisitorFactoryList<qli::Const> factList{
-        new qli::VisitorFactoryListImpl<qli::Const> };
-
-    factList->push_back(factory);
+    auto defaultHandler = argValues.defaultParser
+      ? argValues.defaultParser->getHandler(argValues, qliSvgParams) 
+      : qli::createUnknownProcessorFileTypeHandler(sc);
 
     std::shared_ptr<qli::FilesProcessor> processor =
-        qli::createFilesProcessor(files, nullptr, factList, sc);
+        qli::createFilesProcessor(files, defaultHandler, fileTypeHandlerList);
 
     processor->processAllFiles();
 
@@ -480,6 +690,20 @@ public:
   int argc;
   const char** argv;
 };
+
+ArgDefaults::ArgDefaults()
+  : parserMap{
+      { 
+        ConvertFilesToSvgImpl::CsqParserDetail::get()->name(), 
+        ConvertFilesToSvgImpl::CsqParserDetail::get() 
+      },
+      { 
+        ConvertFilesToSvgImpl::QliParserDetail::get()->name(),
+        ConvertFilesToSvgImpl::QliParserDetail::get() 
+      },
+    },
+  defaultdefaultParserDetail{ ConvertFilesToSvgImpl::QliParserDetail::get() }
+{}
 
 AT_MakeFactory2P("to_svg", ConvertFilesToSvgImpl, ToolInterface, std::string, int, const char**);
 

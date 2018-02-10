@@ -2,7 +2,7 @@
 #include "qli_clean_files.h"
 #include "qli_tool_interface.h"
 #include "cmdline_utils.h"
-
+#include "qli_init_list.h"
 #include "qli_syntax_checker.h"
 
 #include "at_factory.h"
@@ -39,8 +39,8 @@ ost::CommandOptionArg cleanedSuffixArg(
 );
 
 // Pattern to match QLI files when recursively tracersing files.
-ost::CommandOptionArg qliMatchPatternArg(
-  "name", "p", "QLI file matching pattern.",
+ost::CommandOptionArg qliMatchExtensionArg(
+  "name", "p", "QLI file matching pattern. e.g. -p *.qli -p *.csq",
   false, &command_option_list
 );
 
@@ -66,7 +66,8 @@ struct ArgValues {
     if (verbose) {
       std::cout << "Operation information:" << "\n";
       std::cout << "\tsuffix for cleaned files = " << cleanedSuffix << "\n";
-      std::cout << "\tqli match pattern = " << qliMatchPattern << "\n";
+      std::cout << "\tqli match pattern = ";
+      qli::container_out(std::cout, qliMatchPattern) << "\n";
       std::cout << "\tfiles and folders to be checked:\n";
       for (auto& value : foldersOrFilesToCheck) {
         std::cout << "\t\t" << value << "\n";
@@ -76,8 +77,12 @@ struct ArgValues {
 
   bool testOnly{ testOnlyArg.numSet != 0 };
   int verbose{ verboseArg.numSet };
-  std::string cleanedSuffix{ cleanedSuffixArg.LastValue(".qli_cleaned") };
-  std::string qliMatchPattern{ qliMatchPatternArg.LastValue("*.[qQ][lL][iI]") };
+  std::string cleanedSuffix{ cleanedSuffixArg.LastValue("_cleaned") };
+
+  std::vector<std::string> qliMatchPattern{
+    qli::convert_initializer<std::string>(
+      qliMatchExtensionArg.allValues({ "*.[qQ][lL][iI]", "*.[Cc][Ss][Qq]" })) };
+
   std::vector<std::string> foldersOrFilesToCheck{
     foldersOrFilesToCheckArg.values, 
     foldersOrFilesToCheckArg.values + foldersOrFilesToCheckArg.numValue };
@@ -96,7 +101,7 @@ public:
     : BaseType(filename, syntaxChecker)
   { }
 
-  virtual void parseResult(const std::shared_ptr<qli::QliProgram>& result) override {
+  virtual void parseResult(const std::shared_ptr<qli::ParseResult>& result) override {
     BaseType::parseResult(result);
 
     if (result->has_errors()) {
@@ -112,7 +117,7 @@ public:
     }
   }
 
-  virtual void processErrorResult(const std::shared_ptr<qli::QliProgram>& result) {
+  virtual void processErrorResult(const std::shared_ptr<qli::ParseResult>& result) {
     const ArgValues& argValues = *(syntaxChecker->argValuesPtr);
 
     at::FilePath newFilename{ filename() + argValues.cleanedSuffix };
@@ -131,6 +136,15 @@ public:
   }
 };
 
+// Hanlder for unknown files.
+class UnknownFilesResource : public qli::StlProcessorResource<> {
+public:
+  typedef qli::StlProcessorResource<> BaseType;
+  UnknownFilesResource(const std::string& filename, qli::SyntaxCheckerBase* syntaxChecker)
+    : BaseType(filename, syntaxChecker)
+  { }
+};
+
 class CleanFilesChecker : public qli::SyntaxChecker<CleanFilesCheckerBase> {
  public:
    CleanFilesChecker(const ArgValues* argValuesPtr) {
@@ -141,6 +155,22 @@ class CleanFilesChecker : public qli::SyntaxChecker<CleanFilesCheckerBase> {
      const std::string& filename) override {
      return std::shared_ptr<qli::ProcessorResource>(new CleanFilesResource(filename, this));
    }
+};
+
+class CleanFilesUnknownChecker : public qli::SyntaxChecker<> {
+public:
+  CleanFilesUnknownChecker(const ArgValues* argValuesPtr)
+    : argValuesPtr(argValuesPtr) 
+  {}
+
+  virtual std::shared_ptr<qli::ProcessorResource> newProcessorResource(
+    const std::string& filename) override {
+    CleanFilesResource* x;
+    return std::shared_ptr<qli::ProcessorResource>(
+        new UnknownFilesResource(filename, this));
+  }
+
+  const ArgValues* const argValuesPtr;
 };
 
 class CleanFilesImpl : public ToolInterface {
@@ -173,7 +203,6 @@ class CleanFilesImpl : public ToolInterface {
       return 1;
     }
 
-
     if (foldersOrFilesToCheckArg.numValue == 0) {
       std::cerr << "no input files\n";
       return 1;
@@ -195,8 +224,22 @@ class CleanFilesImpl : public ToolInterface {
       files->addFileSpec(value);
     }
 
+    // Only allow extension only selection of file.
+    std::shared_ptr<qli::ProcessorFileTypeHandler> qliHandler =
+      qli::createQliProcessorFileTypeHandler(nullptr, nullptr, sc);
+
+    std::shared_ptr<qli::ProcessorFileTypeHandler> csqHandler =
+      qli::createCsqProcessorFileTypeHandler(nullptr, sc);
+
+    std::shared_ptr<qli::ProcessorFileTypeHandlerList> fileTypeHandlerList(
+        new qli::ProcessorFileTypeHandlerList{ qliHandler, csqHandler });
+
+    // No renaming of unknown file types. So we have a special file type handler.
+    auto defaultHandler = qli::createUnknownProcessorFileTypeHandler(
+        std::shared_ptr<CleanFilesUnknownChecker>(new CleanFilesUnknownChecker(&argValues)));
+
     std::shared_ptr<qli::FilesProcessor> processor =
-      qli::createFilesProcessor(files, nullptr, nullptr, sc);
+      qli::createFilesProcessor(files, defaultHandler, fileTypeHandlerList);
 
     processor->processAllFiles();
 
@@ -207,7 +250,6 @@ class CleanFilesImpl : public ToolInterface {
 
     return 0;
   }
-
 
   int argc;
   const char** argv;

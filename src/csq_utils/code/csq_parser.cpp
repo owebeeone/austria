@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <regex>
 #include <string>
+#include <cstdio>
+
 
 namespace csq {
 
@@ -22,6 +24,33 @@ enum class CommandType : char {
   CURVE_TO = '3',
   UNKNOWN = 0
 };
+
+template <typename T>
+class FormatStr;
+
+template <>
+class FormatStr<float> {
+public:
+  enum { COMMENT_SIZE = 300 };
+  static const char* const fmt;
+};
+const char* const FormatStr<float>::fmt = "%f,%f,%c # %299c";
+
+template <>
+class FormatStr<double> {
+public:
+  enum { COMMENT_SIZE = 300 };
+  static const char* const fmt;
+};
+const char* const FormatStr<double>::fmt = "%lf,%lf,%c # %299c";
+
+template <>
+class FormatStr<long double> {
+public:
+  enum { COMMENT_SIZE = 300 };
+  static const char* const fmt;
+};
+const char* const FormatStr<long double>::fmt = "%Lf,%Lf,%c # %299c";
 
 const int TOO_MANY_ERRORS_COUNT = 5;
 
@@ -98,6 +127,7 @@ class CsqParserImpl : public Parser {
                 break;
               }
             }
+            break;
           }
           case ParserState::CURVETO_SECOND: {
             if (command != CommandType::CURVE_TO) {
@@ -148,14 +178,14 @@ class CsqParserImpl : public Parser {
 
   // Parses command line and returns point and command on success.
   // Also adds comments in file if line has comments.
-  bool isCommand(const std::string& str, Vec& point, CommandType& command) {
+  bool isCommandOld(const std::string& str, Vec& point, CommandType& command) {
     std::smatch match;
     if (!std::regex_search(str, match, COMMAND_REGEX)) {
       return false;
     }
 
-    const std::string& commandStr = match[3];
-    char commandValue = commandStr.data()[0];
+    const std::string commandStr = match[3];
+    char commandValue = commandStr.c_str()[0];
     switch (commandValue) {
       case '0':
       case '1':
@@ -169,11 +199,46 @@ class CsqParserImpl : public Parser {
     }
 
     point.val[0] = std::stod(match[1]);
-    point.val[2] = std::stod(match[2]);
+    point.val[1] = std::stod(match[2]);
 
     // Each command line may have a comment.
-    if (match[4].matched && match[4].length() > 0) {
-      const std::string& comment = match[4];
+    const auto& commentMatch = match[4];
+    if (commentMatch.matched && commentMatch.length() > 0) {
+      const std::string& comment = commentMatch;
+      builder.addComment(comment);
+    }
+
+    return true;
+  }
+
+  // Parses command line and returns point and command on success.
+  // Also adds comments in file if line has comments.
+  bool isCommand(const std::string& str, Vec& point, CommandType& command) {
+    Vec::type* p0 = &point.val[0];
+    Vec::type* p1 = &point.val[1];
+    char commandValue;
+    char comment[FormatStr<Vec::type>::COMMENT_SIZE];
+
+    int count = sscanf(
+      str.c_str(), FormatStr<Vec::type>::fmt, p0, p1, &commandValue, &comment);
+
+    if (count < 3) {
+      return false;
+    }
+    switch (commandValue) {
+      case '0':
+      case '1':
+      case '3': {
+        command = static_cast<CommandType>(commandValue);
+        break;
+      }
+      default: {
+        return false;
+      }
+    }
+
+    // Each command line may have a comment.
+    if (count > 3) {
       builder.addComment(comment);
     }
 
