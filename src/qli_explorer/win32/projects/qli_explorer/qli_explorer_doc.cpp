@@ -3,13 +3,13 @@
 #include "stdafx.h"
 #include <propkey.h>
 #include "qli_explorer_doc.h"
+#include "cleanup_utils.h"
 
 HRESULT qli_explorer_doc::LoadFromStream(IStream* pStream, DWORD grfMode)
 {
-	// Load from stream your document data
-	doc->load(pStream);
-	return doc->hasErrors() ? S_SERDSR : S_OK;
-  return S_OK;
+  // Load from stream your document data
+  doc->load(pStream);
+  return doc->hasErrors() ? S_SERDSR : S_OK;
 }
 
 void qli_explorer_doc::InitializeSearchContent()
@@ -41,9 +41,11 @@ void qli_explorer_doc::SetSearchContent(CString& value)
 
 void qli_explorer_doc::OnDrawThumbnail(HDC hDrawDC, LPRECT lprcBounds)
 {
-	HBRUSH hDrawBrush = CreateSolidBrush(RGB(255, 255, 255));
-	FillRect(hDrawDC, lprcBounds, hDrawBrush);
-  DeleteObject(hDrawBrush);
+  {
+    win_utils::handle_closer<HBRUSH> hDrawBrush{
+      CreateSolidBrush(RGB(255, 255, 255)) };
+    FillRect(hDrawDC, lprcBounds, hDrawBrush);
+  }
 
   doc->render(hDrawDC, false, *lprcBounds);
 }

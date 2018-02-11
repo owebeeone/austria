@@ -36,5 +36,8 @@
     <ClInclude Include="..\..\..\code\csq_extents.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\code\csq_render_visitor.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

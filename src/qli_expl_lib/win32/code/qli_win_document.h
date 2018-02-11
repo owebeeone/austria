@@ -25,6 +25,7 @@ public:
 
 std::shared_ptr<QliExplorerDoc> newQliExplorerDoc();
 
+std::shared_ptr<QliExplorerDoc> newCsqExplorerDoc();
 }
 
 #endif  // __QLI_EXPL_QLI_WIN_DOCUMENT_H__

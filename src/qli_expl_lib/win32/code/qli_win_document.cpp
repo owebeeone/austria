@@ -1,5 +1,8 @@
 
 #include "qli_win_document.h"
+#include "tokenizer.h"
+
+using namespace qli_expl_internal;
 
 #undef min
 #undef max
@@ -21,42 +24,18 @@ namespace {
 class SearchVisitor : public qli::Visitor<qli::Const> {
 public:
   void visit(const qli::RemComment* instruction) override {
-    tokenize(instruction->comment);
+    tokens.add(instruction->comment);
   }
 
   void visit(const qli::QuoteComment* instruction) override {
-    tokenize(instruction->comment);
+    tokens.add(instruction->comment);
   }
 
   void visit(const qli::NoOperation* instruction) override {
-    tokenize(instruction->comment);
-  }
-  
-  void tokenize(const std::string& str) {
-    std::string builder;
-
-    for (char ch : str) {
-      if (std::isblank(ch)) {
-        if (!builder.empty()) {
-          tokens.insert(builder);
-          builder.clear();
-        }
-      } else {
-        builder.push_back(ch);
-      }
-    }
+    tokens.add(instruction->comment);
   }
 
-  std::string get() const {
-    std::string tokens_out;
-    for (const std::string& i : tokens) {
-      tokens_out.append(i);
-      tokens_out.push_back(';');
-    }
-    return tokens_out;
-  }
-
-  std::unordered_set<std::string> tokens;
+  tokenizer tokens;
 };
 
 class QliExplorerDocImpl : public qli_expl::QliExplorerDoc {
@@ -66,7 +45,7 @@ class QliExplorerDocImpl : public qli_expl::QliExplorerDoc {
 
     SearchVisitor search_visitor;
     executor.run(&search_visitor);
-    return search_visitor.get();
+    return search_visitor.tokens.get();
   }
 
   void load(IStream* pStream) override {

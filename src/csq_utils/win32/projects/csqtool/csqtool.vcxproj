@@ -193,5 +193,6 @@
     <ClInclude Include="..\..\..\code\csq_extents.h" />
     <ClInclude Include="..\..\..\code\csq_model.h" />
     <ClInclude Include="..\..\..\code\csq_parser.h" />
+    <ClInclude Include="..\..\..\code\csq_render_visitor.h" />
   </ItemGroup>
 </Project>

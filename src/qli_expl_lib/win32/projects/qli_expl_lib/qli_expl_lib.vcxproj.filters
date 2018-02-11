@@ -25,9 +25,15 @@
     <ClInclude Include="..\..\code\gdi_qli_render.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\code\tokenizer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\code\qli_win_document.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\code\csq_win_document.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

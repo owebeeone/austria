@@ -1,0 +1,28 @@
+HKCR
+{
+	NoRemove CLSID
+	{
+		ForceRemove {2ba528a5-99f8-4d2c-a0db-bef479ca25d3} = s 'Filter Handler Class'
+		{
+			InprocServer32 = s '%MODULE%'
+			{
+				val ThreadingModel = s 'Both'
+			}
+			TypeLib = s '{144db425-b1f3-4994-8b51-296af3b60564}'
+			Version = s '1.0'
+		}
+
+		ForceRemove {c1864855-6111-4e2b-aea1-9a68c26fe8e0} = s 'Filter Handler Class'
+		{
+			ForceRemove PersistentAddinsRegistered = s ''
+			{
+				{89BCB740-6119-101A-BCB7-00DD010655AF} = s '{2ba528a5-99f8-4d2c-a0db-bef479ca25d3}'
+			}
+		}
+	}
+
+	NoRemove .csq
+	{
+		NoRemove PersistentHandler = s '{c1864855-6111-4e2b-aea1-9a68c26fe8e0}'
+	}
+}

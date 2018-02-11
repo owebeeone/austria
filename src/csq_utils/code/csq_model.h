@@ -217,6 +217,12 @@ public:
     return true;
   }
 
+  virtual void scanComments(std::function<void (const std::string&)> visitor) const {
+    for (auto comment : comments) {
+      visitor(comment);
+    }
+  }
+
   // The source file name (if generated from file).
   std::string filename;
   std::vector<Diagnostic> errors;

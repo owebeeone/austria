@@ -36,6 +36,28 @@ public:
       args(args),
       hdc(hdc) {
   }
+
+  static double clamp_gte0(double val) {
+    return val < 0 ? 0 : val;
+  }
+
+  static GdiQliRenderArgs DefaultArgs(bool is_preview, const RECT& rect) {
+    double width = rect.right - rect.left;
+    double height = rect.bottom - rect.top;
+    double minside = std::min(width, height);
+    double margin = std::ceil(minside * 0.075);
+    double framed_width = clamp_gte0(width - 2 * margin);
+    double framed_height = clamp_gte0(height - 2 * margin);
+    qli_expl::GdiQliRenderArgs args{
+      { width, height },  // size
+      { (width - framed_width) / 2, (height - framed_height) / 2 },  // margin
+      { (rect.right + rect.left) / 2., (rect.bottom + rect.top) / 2. },  // centre
+      RGB(0, 0, 0),
+      is_preview ? RGB(255, 0, 0) : RGB(255, 255, 255),
+      !is_preview
+    };
+    return args;
+  }
   
   static GdiType computeScale(
     const qli::Extents& extents, const GdiQliRenderArgs& args) {
