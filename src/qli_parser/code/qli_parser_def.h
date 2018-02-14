@@ -305,7 +305,7 @@ public:
   struct WorkAroundMsvcOptimizerBug {
     WorkAroundMsvcOptimizerBug(SyntaxSpec* phis) : phis(phis) {}
     
-#if 1 // Make 0 to show bug.
+#if 0 // Make 0 to show bug.
     struct Pointer {
       Pointer(SyntaxSpec* phis) : phis(phis->from()) {}
       Pointer(const Pointer& other)
