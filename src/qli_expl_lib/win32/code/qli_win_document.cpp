@@ -80,20 +80,9 @@ class QliExplorerDocImpl : public qli_expl::QliExplorerDoc {
 
     qli::QliExecutor executor(prog);
     qli::Extents extents = qli::computeExtents(&executor);
-    double width = rect.right - rect.left;
-    double height = rect.bottom - rect.top;
-    double minside = std::min(width, height);
-    double margin = std::ceil(minside * 0.075);
-    double framed_width = clamp_gte0(width - 2 * margin);
-    double framed_height = clamp_gte0(height - 2 * margin);
-    qli_expl::GdiQliRenderArgs args {
-        {width, height},  // size
-        {(width - framed_width) / 2, (height - framed_height) / 2},  // margin
-        {(rect.right + rect.left) / 2., (rect.bottom + rect.top) / 2.},  // centre
-        RGB(0, 0, 0),
-        is_preview ? RGB(255, 0, 0) : RGB(255, 255, 255),
-        !is_preview
-      };
+
+    qli_expl::GdiQliRenderArgs args =
+      qli_expl::GdiQliRender::DefaultArgs(is_preview, rect);
 
     qli_expl::GdiQliRender gdi_render(hdc, extents, args);
 
