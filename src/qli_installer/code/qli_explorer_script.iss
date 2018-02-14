@@ -33,17 +33,43 @@ SolidCompression=yes
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-Source: "install_files\concrt140.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "install_files\csq_explorer.dll"; DestDir: "{app}"; Flags: regserver
+Source: "install_files\concrt140.dll"; DestDir: "{app}\bin"; Flags: ignoreversion
+Source: "install_files\csq_explorer.dll"; DestDir: "{app}\bin"; Flags: regserver
 Source: "install_files\LICENSE.TXT"; DestDir: "{app}"; Flags: ignoreversion
-Source: "install_files\msvcp140.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "install_files\qli_explorer.dll"; DestDir: "{app}"; Flags: regserver
-Source: "install_files\qlitool.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "install_files\msvcp140.dll"; DestDir: "{app}\bin"; Flags: ignoreversion
+Source: "install_files\qli_explorer.dll"; DestDir: "{app}\bin"; Flags: regserver
+Source: "install_files\qlitool.exe"; DestDir: "{app}\bin"; Flags: ignoreversion
 Source: "install_files\README.TXT"; DestDir: "{app}"; Flags: ignoreversion
-Source: "install_files\vcamp140.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "install_files\vccorlib140.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "install_files\vcruntime140.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "install_files\vcamp140.dll"; DestDir: "{app}\bin"; Flags: ignoreversion
+Source: "install_files\vccorlib140.dll"; DestDir: "{app}\bin"; Flags: ignoreversion
+Source: "install_files\vcruntime140.dll"; DestDir: "{app}\bin"; Flags: ignoreversion
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
+
+[Registry]
+Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\Session Manager\Environment"; \
+    ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}\bin"; \
+    Check: NeedsAddPath(ExpandConstant('{app}\bin'))
 
 [Icons]
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
+
+[Code]
+
+function NeedsAddPath(Param: string): boolean;
+var
+  OrigPath: string;
+begin
+  if not RegQueryStringValue(
+    HKEY_LOCAL_MACHINE,
+    'SYSTEM\CurrentControlSet\Control\Session Manager\Environment',
+    'Path', OrigPath)
+  then begin
+    Result := True;
+    exit;
+  end;
+  { look for the path with leading and trailing semicolon }
+  { Pos() returns 0 if not found }
+  Result :=
+    (Pos(';' + UpperCase(Param) + ';', ';' + UpperCase(OrigPath) + ';') = 0) and
+    (Pos(';' + UpperCase(Param) + '\;', ';' + UpperCase(OrigPath) + ';') = 0); 
+end;
