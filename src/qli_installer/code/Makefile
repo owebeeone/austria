@@ -21,6 +21,7 @@ include Makefile.xsi
 
 .PHONY: create_installer
 create_installer: $(MXS_BUILDDIR)
+	tar xzvf redist.tgz
 	cd ../../qli_tool/win32/projects/qlitool && cmd /c build.bat
 	cd ../../qli_explorer/win32/projects/qli_explorer && cmd /c build.bat
 	cd ../../csq_explorer/win32/projects/csq_explorer && cmd /c build.bat
