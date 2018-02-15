@@ -150,7 +150,7 @@
       <ModuleDefinitionFile>.\qli_explorer.def</ModuleDefinitionFile>
       <AdditionalDependencies>comsvcs.lib;qli_expl_lib.lib;qli_parser.lib;qli_utils.lib;fmtlib.lib;austria.lib;wininet.lib;ws2_32.lib;DbgHelp.lib;Rpcrt4.lib;libxml2_a.lib;libcrypto.lib;libssl.lib;CRYPT32.LIB;ole32.lib;User32.lib;Advapi32.lib;Gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>../../../../../src/austria/win32/projects/austria/work.winx64;../../../../../src/boost/code/work.winx64/install/lib;../../../../../src/clang/llvm-3.9.0.src/Debug/lib;../../../../../src/cmd_optns/win32/projects/cmdoptns/work.winx64;../../../../../src/fmtlib/win32/projects/fmtlib/work.winx64;../../../../../src/libxml2/code/work.winx64/install/lib;../../../../../src/openssl/code/work.winx64/install/lib;../../../../../src/qli_expl_lib/win32/projects/qli_expl_lib/work.winx64;../../../../../src/qli_explorer/win32/projects/x64/Debug;../../../../../src/qli_parser/win32/projects/qli_parser/work.winx64;../../../../../src/qli_utils/win32/projects/qli_utils/work.winx64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <RegisterOutput>true</RegisterOutput>
+      <RegisterOutput>false</RegisterOutput>
     </Link>
     <PostBuildEvent>
       <Command>cacls.exe "$(TargetPath)" /G Users:r /E</Command>
@@ -227,7 +227,7 @@
       <AdditionalLibraryDirectories>../../../../../src/austria/win32/projects/austria/release.winx64;../../../../../src/boost/code/release.winx64/install/lib;../../../../../src/clang/llvm-3.9.0.src/Debug/lib;../../../../../src/cmd_optns/win32/projects/cmdoptns/release.winx64;../../../../../src/fmtlib/win32/projects/fmtlib/release.winx64;../../../../../src/libxml2/code/release.winx64/install/lib;../../../../../src/openssl/code/release.winx64/install/lib;../../../../../src/qli_expl_lib/win32/projects/qli_expl_lib/release.winx64;../../../../../src/qli_explorer/win32/projects/x64/Debug;../../../../../src/qli_parser/win32/projects/qli_parser/release.winx64;../../../../../src/qli_utils/win32/projects/qli_utils/release.winx64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
-      <RegisterOutput>true</RegisterOutput>
+      <RegisterOutput>false</RegisterOutput>
     </Link>
     <PostBuildEvent>
       <Command>cacls.exe "$(TargetPath)" /G Users:r /E</Command>

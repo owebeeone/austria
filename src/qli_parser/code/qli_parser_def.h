@@ -305,7 +305,7 @@ public:
   struct WorkAroundMsvcOptimizerBug {
     WorkAroundMsvcOptimizerBug(SyntaxSpec* phis) : phis(phis) {}
     
-#if 0 // Make 0 to show bug.
+#if 1 // Make 0 to show bug.
     struct Pointer {
       Pointer(SyntaxSpec* phis) : phis(phis->from()) {}
       Pointer(const Pointer& other)
@@ -324,7 +324,10 @@ public:
 #else
     typedef SyntaxSpec* Pointer;
 #endif
-
+    virtual Pointer get() const {
+      return phis;
+    }
+  private:
     Pointer phis;
   };
 
@@ -381,7 +384,7 @@ public:
     void operator()(const WorkAroundMsvcOptimizerBug& waob, RuleValueType& value) const {
       // std::cout << "name=" << waob.phis->name << " program=" << waob.phis->program << std::endl;
       // std::cout << "name=" << waob.phis->name << " this=" << waob.phis.phis << std::endl;
-      (*(waob.phis->program))->add(value.instructionPtr);
+      (*(waob.get()->program))->add(value.instructionPtr);
     }
   };
 

@@ -58,7 +58,7 @@ const int TOO_MANY_ERRORS_COUNT = 5;
 // The following characters can be comments.
 const std::regex CSQLI_PREFIX{ "^#CSQLI\\s*(\\S.*)?" };
 
-#define M_COMMENT_REGEX "\\s*#\\s*(\\S.*)?"
+#define M_COMMENT_REGEX "\\s*(?:#|(?:[Nn][Oo](?:\\s*[Ii][Nn][Ff][Oo])?))\\s*(\\S.*)?"
 const std::regex COMMENT_REGEX{ "^" M_COMMENT_REGEX };
 
 #define FLOAT_REGEX \
