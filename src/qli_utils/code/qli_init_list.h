@@ -9,7 +9,7 @@
 namespace qli {
 
 template <typename R, typename T>
-std::vector<R> convert_initializer(std::initializer_list<T> in) {
+std::vector<R> convert_initializer(const T& in) {
   std::vector<R> builder;
   for (auto i = in.begin(); i != in.end(); ++i) {
     builder.push_back(R(*i));
