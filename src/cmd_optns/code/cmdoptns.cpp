@@ -579,9 +579,9 @@ public:
                 
                 for ( int i = 0; i < num_options; i ++ ) {
 
-                        CommandOption   * to = opt_list[ i ];
-                        char                    * begin = "\t";
-                        char                    * obegin = "\t";
+                        CommandOption * to = opt_list[ i ];
+                        const char * begin = "\t";
+                        const char * obegin = "\t";
 
                         to = opt_list[ i ];
 

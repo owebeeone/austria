@@ -141,6 +141,18 @@ endif
 endif
 endif
 
+ifeq ($(BUILDM_UNAME_S),Linux)
+ifeq ($(BUILDM_UNAME_M),armv7l)
+ifeq ($(INL_M32_BUILD),1)
+MXI_REALARCH=armv7l_32
+export MXI_REALARCH
+else
+MXI_REALARCH=armv7l_64
+export MXI_REALARCH
+endif
+endif
+endif
+
 MXI_BUILDARCH=$(MXI_REALARCH)
 export MXI_BUILDARCH
 
@@ -161,7 +173,7 @@ MXI_ARCH=$(MXI_BUILDARCH)
 endif
 
 # Special defines for yasql
-BUILDM_SUPPORTED_ARCHS=gx86_32 gx86_64 mipsl mipsb sspc win32 winx64 ppc sparc darwin
+BUILDM_SUPPORTED_ARCHS=gx86_32 gx86_64 mipsl mipsb sspc win32 winx64 ppc sparc darwin armv7l_32 armv7l_64
 
 #
 # Pick the build architecture
@@ -221,6 +233,7 @@ INL_OFFICIAL_BUILD_SUFFIX=_$(if $(BUILD_OFFICIAL_NUMBER),$(BUILD_OFFICIAL_NUMBER
 INL_OFFICIAL_BUILD_VERSION_NUMERIC=$(if $(BUILD_OFFICIAL_NUMBER),$(shell echo $(BUILD_OFFICIAL_NUMBER) | bc),$(shell date +%y%j | bc))
 
 BUILDM_CFLAGS=\
+	-std=c++14 \
 	-Wreturn-type -W -Wpointer-arith -pipe -ggdb3 -fcheck-new -fPIC $(BUILDM_RELEASE_FLAGS) \
 	-D_POSIX_THREADS -D_POSIX_THREAD_SAFE_FUNCTIONS -D_REENTRANT -DACE_HAS_AIO_CALLS \
 	-DBUILD_VERSION=$(INL_OFFICIAL_BUILD_VERS) -DBUILD_ARCH=$(MXI_ARCH) \
