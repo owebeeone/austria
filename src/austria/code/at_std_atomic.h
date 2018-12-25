@@ -150,7 +150,7 @@ AUSTRIA_EXPORT AtomicExchangeableValue AtomicCompareExchange(
 ) {
   auto& val = *reinterpret_cast<volatile std::atomic<AtomicExchangeableValue>*>(io_mem_loc);
   // WARNING: This is not atomic. It can give false positives.
-  return val.compare_exchange_strong(i_cmp, i_val) ? i_cmp : val;
+  return val.compare_exchange_strong(i_cmp, i_val) ? i_cmp : AtomicExchangeableValue(val);
 }
 
 // ======== AtomicCompareExchangePointer ==============================
@@ -172,7 +172,7 @@ AUSTRIA_EXPORT AtomicExchangeablePointer AtomicCompareExchange(
 ) {
   auto& val = *reinterpret_cast<volatile std::atomic<AtomicExchangeablePointer>*>(io_mem_loc);
   // WARNING: This is not atomic. It can give false positives.
-  return val.compare_exchange_strong(i_cmp, i_val) ? i_cmp : val;
+  return val.compare_exchange_strong(i_cmp, i_val) ? i_cmp : AtomicExchangeablePointer(val);
 }
 
 }; // namespace
