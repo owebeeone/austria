@@ -29,9 +29,9 @@ namespace at {
  * atomic operations.
  */
 
-using AtomicCountType = std::int32_t ;
+using AtomicCountType = std::int32_t;
 using StdAtomicCountType = std::atomic<AtomicCountType>;
-static_assert(sizeof(AtomicCountType) == sizeof(StdAtomicCountType));
+static_assert(sizeof(AtomicCountType) == sizeof(StdAtomicCountType), "This is required for this work around");
 
 // ======== AtomicIncrement ===========================================
 /**
