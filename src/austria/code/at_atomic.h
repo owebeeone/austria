@@ -9,7 +9,7 @@
 // 
 /**
  * at_atomic.h
- *
+ *  DEPRECATED - Use std::atomic for new code.
  */
 
 #ifndef x_at_atomic_h_x

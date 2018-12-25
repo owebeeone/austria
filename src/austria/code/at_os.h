@@ -171,12 +171,22 @@ public:
 
     static const unsigned s_cpu_count;
 
+#ifndef AT_USE_STD_ATOMIC
+#define AT_USE_STD_ATOMIC 1
+#endif
+
 #if defined(WIN32) || defined(_WIN32)
 
 #include "at_win32_pragmas.h"
 
 #define AT_OS_CPP_I             "at_win32_os.cpp.i"
+
+#if __cplusplus > 201100U || AT_USE_STD_ATOMIC
+#define AT_ATOMIC_H             "at_std_atomic.h"
+#else
 #define AT_ATOMIC_H             "at_win32_atomic.h"
+#endif
+
 #define AT_THREAD_H             "at_win32_thread.h"
 #define AT_THREAD_CCP_I         "at_win32_thread_cpp.i"
 #define AT_STACK_TRACE_CPP_I    "at_null_header.h"
@@ -202,7 +212,13 @@ public:
 #elif defined(__APPLE__)
 
 #define AT_OS_CPP_I             "at_darwin_os.cpp.i"
+
+#if __cplusplus > 201100U ||  || AT_USE_STD_ATOMIC
+#define AT_ATOMIC_H             "at_std_atomic.h"
+#else
 #define AT_ATOMIC_H             "at_darwin_atomic.h"
+#endif
+
 #define AT_THREAD_H             "at_darwin_thread.h"
 #define AT_THREAD_CCP_I         "at_darwin_thread_cpp.i"
 #define AT_STACK_TRACE_CPP_I    "at_darwin_stack_trace_cpp.i"
@@ -224,7 +240,11 @@ public:
 #else
 
 #define AT_OS_CPP_I             "at_gx86_os.cpp.i"
+#if __cplusplus > 201100U  || AT_USE_STD_ATOMIC
+#define AT_ATOMIC_H             "at_std_atomic.h"
+#else
 #define AT_ATOMIC_H             "at_gx86_atomic.h"
+#endif
 #define AT_THREAD_H             "at_gx86_thread.h"
 #define AT_THREAD_CCP_I         "at_gx86_thread_cpp.i"
 #define AT_STACK_TRACE_CPP_I    "at_gx86_stack_trace_cpp.i"
