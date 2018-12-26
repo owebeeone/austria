@@ -24,6 +24,7 @@
 #include "at_types.h"
 
 #include "at_pointers.h"
+#include "at_atomic.h"
 
 // Austria namespace
 namespace at
@@ -2400,17 +2401,17 @@ public:
      */
 
     template < typename w_ClassRefRhs, typename w_RefTraitsRhs >
-    PtrView< w_ClassRef, w_RefTraitsRhs > SwapPtrCompare(
+    SwapResult SwapPtrCompare(
         Ptr< w_ClassRefRhs, w_RefTraitsRhs >    & i_ptr,
         w_ClassRef                                i_compare
     ) {
 
-        w_ClassRef l_result = m_ptrVal.SwapPtrCompare(
+        auto l_result = m_ptrVal.SwapPtrCompare(
             i_ptr.m_ptrVal.SingleThreadedAccess(),
             i_compare
         );
 
-        if ( l_result == i_compare )
+        if ( l_result == SwapResult::WAS_SWAPPED )
         {
             i_ptr.m_ptrVal.SwapPtr( l_result );
         }
