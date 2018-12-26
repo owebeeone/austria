@@ -209,7 +209,7 @@ class PtrClassRefWrapperMT
  * thread safe increment and decrements of counts.
  */
 
-using PtrRefCountType = std::uint32_t;
+using PtrRefCountType = AtomicCount;
 
 AUSTRIA_TEMPLATE_EXPORT(PtrTarget_Generic, AtomicCount)
 typedef PtrTarget_Generic<PtrRefCountType> PtrTarget_MT;
@@ -235,7 +235,7 @@ class PtrTarget_Helpers< PtrRefCountType, w_ptr_style_traits >
         const PtrTarget_Generic<AtomicCount, w_ptr_style_traits> * i_ptr
     )
     {
-        return 1 == std::uint32_t(i_ptr->GetRefCount());
+        return 1 == i_ptr->GetRefCount();
     }
 };
 
