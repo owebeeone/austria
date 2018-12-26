@@ -213,7 +213,7 @@ namespace at
         class w_lock_policy = LogManagerLockPolicy_SingleThreaded,
         template<
             class w_types,
-            class w_lock_policy,
+            class w_lock_policy_1,
             class w_caster
         > class w_writer_policy = LogManagerWriterPolicy_Default
     >
@@ -668,8 +668,8 @@ namespace at
         class w_mgr_type,
         class w_output_policy,
         template<
-            class w_mgr_type,
-            class w_output_policy,
+            class w_mgr_type_1,
+            class w_output_policy_1,
             class w_caster
         > class w_format_policy = LogWriterFormatPolicy_Default
     >
