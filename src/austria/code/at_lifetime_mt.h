@@ -235,7 +235,7 @@ class PtrTarget_Helpers< PtrRefCountType, w_ptr_style_traits >
         const PtrTarget_Generic<AtomicCount, w_ptr_style_traits> * i_ptr
     )
     {
-        return 1 == i_ptr->m_ref_count.Get();
+        return 1 == i_ptr->GetRefCount();
     }
 };
 
