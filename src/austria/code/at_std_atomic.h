@@ -58,7 +58,7 @@ inline AtomicCountType AtomicIncrement(
 * @return The value contained in the pointer before being incremented.
 */
 
-AUSTRIA_EXPORT AtomicCountType AtomicDecrement(
+inline AtomicCountType AtomicDecrement(
   volatile AtomicCountType    * io_val
 ) {
   auto& val = *reinterpret_cast<volatile StdAtomicCountType*>(io_val);
@@ -75,7 +75,7 @@ AUSTRIA_EXPORT AtomicCountType AtomicDecrement(
 * @return The value contained in the pointer before being added
 */
 
-AUSTRIA_EXPORT AtomicCountType AtomicBump(
+inline AtomicCountType AtomicBump(
   volatile AtomicCountType    * io_val,
   AtomicCountType               i_add_val
 ) {
@@ -115,7 +115,7 @@ typedef std::int32_t AtomicExchangeableValue;
  * @return the previous value pointed to by io_mem_loc
  */
 
-AUSTRIA_EXPORT AtomicExchangeablePointer AtomicExchange(
+inline AtomicExchangeablePointer AtomicExchange(
   volatile AtomicExchangeablePointer      * io_mem_loc,
   AtomicExchangeablePointer                 i_val
 ) {
@@ -123,7 +123,7 @@ AUSTRIA_EXPORT AtomicExchangeablePointer AtomicExchange(
   return aptr.exchange(i_val);
 }
 
-AUSTRIA_EXPORT AtomicExchangeableValue AtomicExchange(
+inline AtomicExchangeableValue AtomicExchange(
   volatile AtomicExchangeableValue      * io_mem_loc,
   AtomicExchangeableValue                 i_val
 ) {
@@ -143,7 +143,7 @@ AUSTRIA_EXPORT AtomicExchangeableValue AtomicExchange(
  * @return The original value in the memory location
  */
 
-AUSTRIA_EXPORT AtomicExchangeableValue AtomicCompareExchange(
+inline AtomicExchangeableValue AtomicCompareExchange(
   volatile AtomicExchangeableValue      * io_mem_loc,
   AtomicExchangeableValue                 i_val,
   AtomicExchangeableValue                 i_cmp
@@ -165,7 +165,7 @@ AUSTRIA_EXPORT AtomicExchangeableValue AtomicCompareExchange(
 * @return The original value in the memory location
 */
 
-AUSTRIA_EXPORT AtomicExchangeablePointer AtomicCompareExchange(
+inline AtomicExchangeablePointer AtomicCompareExchange(
   volatile AtomicExchangeablePointer      * io_mem_loc,
   AtomicExchangeablePointer                 i_val,
   AtomicExchangeablePointer                 i_cmp

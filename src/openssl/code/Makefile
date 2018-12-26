@@ -1,6 +1,6 @@
 # For information on OpenSSL go to: http://www.openssl.org/
 
-IN_EX_VERS_STR=1.1.0b
+IN_EX_VERS_STR=1.1.1a
 IN_EX_PACKAGE_NAME=openssl
 IN_EX_EXTRACT_METHOD=TGZ
 IN_EX_URL_SRC=ftp://ftp.openssl.org/source/

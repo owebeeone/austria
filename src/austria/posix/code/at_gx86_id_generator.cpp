@@ -7,6 +7,7 @@
 #include "at_assert.h"
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <unistd.h>
 #include <fcntl.h>
 #include <cstdlib>
 #include <vector>
@@ -21,12 +22,20 @@ struct UUID_Basic
     at::Uint64  m_uuid[2];
 };
 
+#if BUILD_ARCH_gx86_32 || BUILD_ARCH_x86_64
 inline at::Uint64 rdtsc()
 {
     at::Uint64 l_ticks;
     __asm__ __volatile__("rdtsc" : "=A" (l_ticks));
     return l_ticks;
 } 
+#elif BUILD_ARCH_armv7l_32
+inline uint32_t rdtsc() {
+  uint32_t a;
+  asm volatile ("mrc     p15, 0, %0, c0, c1, 1" : "=r"(a) : : );
+  return a;
+}
+#endif
 
 const char s_filename[] = "/dev/urandom";
 

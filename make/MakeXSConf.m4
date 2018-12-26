@@ -143,6 +143,11 @@ endif
 
 ifeq ($(BUILDM_UNAME_S),Linux)
 ifeq ($(BUILDM_UNAME_M),armv7l)
+
+ifeq ($(INL_M32_BUILD),)
+INL_M32_BUILD=1
+endif
+
 ifeq ($(INL_M32_BUILD),1)
 MXI_REALARCH=armv7l_32
 export MXI_REALARCH
@@ -155,6 +160,28 @@ endif
 
 MXI_BUILDARCH=$(MXI_REALARCH)
 export MXI_BUILDARCH
+
+ifeq ($MXI_BUILDARCH,armv7l_64)
+INL_ARCH_CFLAG=-m64
+endif
+
+ifeq ($MXI_BUILDARCH,gx86_32)
+INL_ARCH_CFLAG=-m32
+endif
+
+ifeq ($MXI_BUILDARCH,powerpc)
+INL_ARCH_CFLAG=-m32
+endif
+
+ifeq ($MXI_BUILDARCH,Darwin)
+INL_ARCH_CFLAG=-m32
+endif
+
+ifndef INL_ARCH_CFLAG
+INL_ARCH_CFLAG=
+endif
+export INL_ARCH_CFLAG
+
 
 ifneq ($(findstring CYGWIN,$(BUILDM_UNAME_S)),)
 MXI_REALARCH=win32
@@ -237,7 +264,7 @@ BUILDM_CFLAGS=\
 	-Wreturn-type -W -Wpointer-arith -pipe -ggdb3 -fcheck-new -fPIC $(BUILDM_RELEASE_FLAGS) \
 	-D_POSIX_THREADS -D_POSIX_THREAD_SAFE_FUNCTIONS -D_REENTRANT -DACE_HAS_AIO_CALLS \
 	-DBUILD_VERSION=$(INL_OFFICIAL_BUILD_VERS) -DBUILD_ARCH=$(MXI_ARCH) \
-	$(if $(filter-out %64,$(MXI_ARCH)),-m32)
+	-DBUILD_ARCH_$(MXI_ARCH)=1 $(INL_ARCH_CFLAG)
 
 ING_SHELL_COMMAND= \
 	HT_SUFFIX=$(INL_OFFICIAL_BUILD_SUFFIX); export HT_SUFFIX; \

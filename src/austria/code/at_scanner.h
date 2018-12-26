@@ -24,6 +24,8 @@
 #include <memory>
 #include <cassert>
 
+#include <cstring>
+
 namespace at
 {
 

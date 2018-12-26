@@ -430,7 +430,7 @@ class AideTwin_Basic
 
         m_lead = i_lead;
 
-        WrapLeadAssociate( i_lead );
+        this->WrapLeadAssociate( i_lead );
 
         return;
 
@@ -456,7 +456,7 @@ class AideTwin_Basic
             m_lead = 0;
             w_app_aide_twin_traits::AppAideCloseNotify_Internal( this, i_completion_code );
             
-            WrapLeadCompleted( l_lead, i_completion_code );
+            this->WrapLeadCompleted( l_lead, i_completion_code );
         }
 
         return;

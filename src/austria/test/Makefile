@@ -13,7 +13,7 @@ IN_LINKOBJS = \
 	../../libxml2/code/$(MXS_BUILDPREFIX)install/lib/libxml2.a \
 	../../openssl/code/$(MXS_BUILDPREFIX)install/lib/libcrypto.a
 
-IN_LIBS = z m dl
+IN_LIBS = z m dl rt
 
 #IN_LDFLAGS = -static
 
