@@ -197,7 +197,7 @@ public:
 template <typename w_type>
 class AtomicExchange_Ptr
 {
-    volatile at::atomic<w_type> m_data;
+    volatile std::atomic<w_type> m_data;
 public:
 
 

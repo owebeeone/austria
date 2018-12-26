@@ -17,6 +17,7 @@
 
 #include "at_exports.h"
 #include "at_lifetime.h"
+#include "at_atomic.h"
 
 #include <atomic>
 #include <cstdint>
