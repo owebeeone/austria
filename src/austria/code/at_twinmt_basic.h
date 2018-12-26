@@ -1113,7 +1113,7 @@ protected:
                 Lock<Mutex> l_lock(*l_mutex);
     
                 // do an atomic compare exchange
-                if ( 0 == m_mutexPtr.SwapPtrCompare( l_mutex, 0 ) )
+                if ( SwapResult::WAS_SWAPPED == m_mutexPtr.SwapPtrCompare( l_mutex, 0 ) )
                 {
                     // This should now be impossible.
                     AT_Assert( m_twin == 0 );
