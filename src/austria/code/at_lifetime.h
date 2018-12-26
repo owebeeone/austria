@@ -410,7 +410,7 @@ class PtrTarget_Helpers
         const PtrTarget_Generic<w_count_t,w_ptr_style_traits> * i_ptr
     )
     {
-        return 1 == i_ptr->m_ref_count;
+        return 1 == i_ptr->GetRefCount();
     }
 };
 
