@@ -197,8 +197,8 @@ public:
 template <typename w_type>
 class AtomicExchange_Ptr
 {
-    volatile AtomicExchangeablePointer      m_data;
-    public:
+    volatile at::atomic<w_type> m_data;
+public:
 
 
     // ======== AtomicExchange_Ptr ====================================
@@ -239,7 +239,7 @@ class AtomicExchange_Ptr
 
     inline void Set( w_type i_data )
     {
-        m_data = i_data;
+      m_data.store(i_data);
     }
 
     // ======== Exchange =============================================
@@ -253,12 +253,7 @@ class AtomicExchange_Ptr
 
     inline w_type Exchange( w_type i_val )
     {
-        return static_cast<w_type>(
-            AtomicExchange(
-                & m_data,
-                static_cast<AtomicExchangeablePointer>( i_val )
-            )
-        );
+      return m_data.exchange(i_val);
     }
 
     // ======== CompareExchange =======================================
@@ -278,15 +273,8 @@ class AtomicExchange_Ptr
         w_type                  i_val,
         w_type                  i_compare
     ) {
-        return static_cast<w_type>(
-            AtomicCompareExchange(
-                & m_data,
-                static_cast<AtomicExchangeablePointer>( i_val ),
-                static_cast<AtomicExchangeablePointer>( i_compare )
-            )
-        );
+      return SwapResult(m_data.compare_exchange_strong(i_compare, i_val));
     }    
-    
 };
 
 // ======== AtomicExchange_Val =========================================
