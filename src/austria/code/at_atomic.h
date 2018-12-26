@@ -269,7 +269,7 @@ public:
      * @return The original value
      */
 
-    inline w_type CompareExchange(
+    inline SwapResult CompareExchange(
         w_type                  i_val,
         w_type                  i_compare
     ) {
