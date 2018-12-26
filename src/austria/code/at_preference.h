@@ -1653,7 +1653,7 @@ namespace at
     class PreferenceManagerErrorPolicy_Null;
 
     template<
-        class w_lock_policy,
+        class w_lock_policy_2,
         class w_caster
     >
     class PreferenceManagerDBPolicy_Default;
@@ -1669,7 +1669,7 @@ namespace at
         class w_lock_policy = PreferenceManagerLockPolicy_SingleThreaded,
         class w_error_policy = PreferenceManagerErrorPolicy_Null,
         template<
-            class w_lock_policy,
+            class w_lock_policy_1,
             class w_caster
         > class w_db_policy = PreferenceManagerDBPolicy_Default
     >
@@ -1722,7 +1722,7 @@ namespace at
         class w_lock_policy,
         class w_error_policy,
         template<
-            class w_lock_policy,
+            class w_lock_policy_1,
             class w_caster
         > class w_db_policy
     >
