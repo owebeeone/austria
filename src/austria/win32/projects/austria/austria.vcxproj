@@ -323,6 +323,7 @@
     <ClInclude Include="..\..\..\code\at_static_init.h" />
     <ClInclude Include="..\..\..\code\at_status_report.h" />
     <ClInclude Include="..\..\..\code\at_status_report_basic.h" />
+    <ClInclude Include="..\..\..\code\at_std_atomic.h" />
     <ClInclude Include="..\..\..\code\at_string_conv.h" />
     <ClInclude Include="..\..\..\code\at_thread.h" />
     <ClInclude Include="..\..\..\code\at_timer.h" />

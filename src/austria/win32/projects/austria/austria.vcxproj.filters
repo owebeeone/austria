@@ -510,5 +510,8 @@
     <ClInclude Include="..\..\code\safe-ctype.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\code\at_std_atomic.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

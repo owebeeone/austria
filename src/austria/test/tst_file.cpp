@@ -242,25 +242,15 @@ class LeadApplication : public LeadTwinMT_Basic< FileNotifyLeadInterface >
     //
     static int s_count;     // protect all Read/decrement access with Mutex g_lead_count_lock
 
-    at::Conditional m_cond;
-	at::Mutex m_mutex;
-	bool m_done;
+    at::Mutex m_mutex;
+    at::Conditional m_cond{ m_mutex };
+    bool m_done{ false };
 	
-    LeadApplication () : m_cond ( m_mutex )
-	{
-	    m_done = false;
-	    m_index = 0;
-	}
+    LeadApplication() {}
 	
-	LeadApplication ( int i_index ) : m_cond ( m_mutex )
-	{
-	    m_done = false;
-	    m_index = i_index;
-	}
+	  LeadApplication( int i_index ) : m_index{ i_index } {}
 	
-	~LeadApplication ()
-	{
-	}
+	  ~LeadApplication() {}
     
     virtual void IOCompleted ( FileContext* o_filecontext, const FileErrorBasic &i_fe )
     {
@@ -300,7 +290,7 @@ class LeadApplication : public LeadTwinMT_Basic< FileNotifyLeadInterface >
     }
 
     protected:
-	    int m_index;
+      int m_index{ 0 };
 };
 
 // A global File for MultiThreaded testing
