@@ -17,7 +17,9 @@
 
 #include "at_exports.h"
 #include "at_lifetime.h"
-#include "at_atomic.h"
+
+#include <atomic>
+#include <cstdint>
 
 
 // Austria namespace
@@ -114,7 +116,7 @@ class PtrClassRefWrapperMT
             {
                 
                 // See if we can atomically set this thing
-                if ( m_ptr.CompareExchange( reinterpret_cast<w_ClassRef>( 1 ), l_ptr ) == l_ptr )
+                if ( m_ptr.CompareExchange( reinterpret_cast<w_ClassRef>( 1 ), l_ptr ) == SwapResult::WAS_SWAPPED)
                 {
                     // Woo hoo - this pointer is ours.
     
@@ -154,7 +156,7 @@ class PtrClassRefWrapperMT
             else
             {
                 // See if we can atomically set this thing
-                if ( m_ptr.CompareExchange( i_ptr, l_ptr ) == l_ptr )
+                if ( m_ptr.CompareExchange( i_ptr, l_ptr ) == SwapResult::WAS_SWAPPED)
                 {
                     return l_ptr;
                 }
@@ -174,7 +176,7 @@ class PtrClassRefWrapperMT
      * @return The value of m_ptr before this operation took place
      */
 
-    inline w_ClassRef SwapPtrCompare(
+    inline SwapResult SwapPtrCompare(
         w_ClassRef          i_new_ptr,
         w_ClassRef          i_cmp_ptr
     ) {
@@ -206,11 +208,13 @@ class PtrClassRefWrapperMT
  * thread safe increment and decrements of counts.
  */
 
+using PtrRefCountType = std::uint32_t;
+
 AUSTRIA_TEMPLATE_EXPORT(PtrTarget_Generic, AtomicCount)
-typedef PtrTarget_Generic<AtomicCount> PtrTarget_MT;
+typedef PtrTarget_Generic<PtrRefCountType> PtrTarget_MT;
 
 template <typename w_ptr_style_traits>
-class PtrTarget_Helpers< AtomicCount, w_ptr_style_traits >
+class PtrTarget_Helpers< PtrRefCountType, w_ptr_style_traits >
 {
     public:
 
@@ -242,7 +246,7 @@ class PtrTarget_Helpers< AtomicCount, w_ptr_style_traits >
  */
 
 AUSTRIA_TEMPLATE_EXPORT2(PtrTarget_Generic, AtomicCount, PtrVirtualStyle)
-typedef PtrTarget_Generic<AtomicCount, PtrVirtualStyle> PtrTarget_MTVirtual;
+typedef PtrTarget_Generic<PtrRefCountType, PtrVirtualStyle> PtrTarget_MTVirtual;
 
 
 }; // namespace

@@ -17,6 +17,13 @@
 
 #include "at_exports.h"
 #include "at_os.h"
+#include <atomic>
+
+
+enum class SwapResult : bool {
+  WAS_SWAPPED = true,
+  NO_SWAP = false
+};
 
 //
 // AT_ATOMIC_H is defined in at_os.h and provides a platform specific
@@ -292,7 +299,7 @@ class AtomicExchange_Ptr
 template <typename w_type>
 class AtomicExchange_Val
 {
-    volatile AtomicExchangeableValue        m_data;
+    volatile std::atomic<w_type> m_data;
     public:
 
 
@@ -304,7 +311,7 @@ class AtomicExchange_Val
      */
 
     AtomicExchange_Val( w_type i_init_val )
-      : m_data( AtomicExchangeableValue( i_init_val ) )
+      : m_data(i_init_val)
     {
     }
 
@@ -322,7 +329,7 @@ class AtomicExchange_Val
 
     inline w_type Get() const
     {
-        return m_data;
+        return static_cast<w_type>(m_data);
     }
 
     // ======== Set ===================================================
@@ -334,7 +341,7 @@ class AtomicExchange_Val
 
     inline void Set( w_type i_data )
     {
-        m_data = i_data;
+        m_data.store(i_data);
     }
 
     // ======== Exchange =============================================
@@ -348,12 +355,7 @@ class AtomicExchange_Val
 
     inline w_type Exchange( w_type i_val )
     {
-        return w_type(
-            AtomicExchange(
-                & m_data,
-                AtomicExchangeableValue( i_val )
-            )
-        );
+      return m_data.exchange(i_val);
     }
     
     // ======== CompareExchange =======================================
@@ -366,22 +368,15 @@ class AtomicExchange_Val
      * @param i_val the new value for this object
      * @param i_compare The value that is compared to the destination
      *          before the exchange is made.
-     * @return The original value
+     * @return SwapResult indicating result.
      */
 
-    inline w_type CompareExchange(
+    inline SwapResult CompareExchange(
         w_type                  i_val,
         w_type                  i_compare
     ) {
-        return w_type(
-            AtomicCompareExchange(
-                & m_data,
-                AtomicExchangeableValue( i_val ),
-                AtomicExchangeableValue( i_compare )
-            )
-        );
-    }    
-    
+      return SwapResult(m_data.compare_exchange_strong(i_compare, i_val));
+    } 
 };
 
 }; // namespace
