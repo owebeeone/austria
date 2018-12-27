@@ -129,8 +129,7 @@ public:
     inline AtomicCountType Bump(
         AtomicCountType         i_add_val
     ) {
-      auto result{ m_atomic_count += i_add_val };
-      return result - i_add_val;
+      return m_atomic_count.fetch_add(i_add_val);
     }
 
     // ======== Exchange ==============================================
