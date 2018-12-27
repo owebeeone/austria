@@ -110,8 +110,8 @@ AT_DefineTest( BasicTest, TwinMT, "Basic test" ),
 
     void Run()
     {
-
-        Ptr< MutexRefCount * >  m_mutex = new MutexRefCount( Mutex::Recursive );
+        auto newObj = new MutexRefCount(Mutex::Recursive);
+        Ptr< MutexRefCount * >  m_mutex = newObj;
 
         m_aide->AideAssociate( m_lead, m_mutex );
 
