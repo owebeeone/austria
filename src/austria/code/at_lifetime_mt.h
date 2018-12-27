@@ -209,13 +209,11 @@ class PtrClassRefWrapperMT
  * thread safe increment and decrements of counts.
  */
 
-using PtrRefCountType = AtomicCount;
-
 AUSTRIA_TEMPLATE_EXPORT(PtrTarget_Generic, AtomicCount)
-typedef PtrTarget_Generic<PtrRefCountType> PtrTarget_MT;
+typedef PtrTarget_Generic<AtomicCount> PtrTarget_MT;
 
 template <typename w_ptr_style_traits>
-class PtrTarget_Helpers< PtrRefCountType, w_ptr_style_traits >
+class PtrTarget_Helpers< AtomicCount, w_ptr_style_traits >
 {
     public:
 
@@ -235,7 +233,7 @@ class PtrTarget_Helpers< PtrRefCountType, w_ptr_style_traits >
         const PtrTarget_Generic<AtomicCount, w_ptr_style_traits> * i_ptr
     )
     {
-        return 1 == i_ptr->GetRefCount();
+        return 1 == i_ptr->m_ref_count.Get();
     }
 };
 
@@ -247,7 +245,7 @@ class PtrTarget_Helpers< PtrRefCountType, w_ptr_style_traits >
  */
 
 AUSTRIA_TEMPLATE_EXPORT2(PtrTarget_Generic, AtomicCount, PtrVirtualStyle)
-typedef PtrTarget_Generic<PtrRefCountType, PtrVirtualStyle> PtrTarget_MTVirtual;
+typedef PtrTarget_Generic<AtomicCount, PtrVirtualStyle> PtrTarget_MTVirtual;
 
 
 }; // namespace

@@ -47,7 +47,7 @@ class AUSTRIA_EXPORT AtomicCount
      * AtomicCountType is a fundamental compiler type.
      */
 
-    volatile AtomicCountType                m_atomic_count;
+    volatile std::atomic<AtomicCountType> m_atomic_count;
 
 public:
 
@@ -72,7 +72,7 @@ public:
 
     inline AtomicCountType operator ++()
     {
-        return AtomicIncrement( & m_atomic_count ) + 1;
+      return ++m_atomic_count;
     }
 
     // ======== operator --() =========================================
@@ -80,36 +80,30 @@ public:
      *  
      * @return the count
      */
-
     inline AtomicCountType operator --()
     {
-        return AtomicDecrement( & m_atomic_count ) - 1;
+        return --m_atomic_count;
     }
-    
 
     // ======== operator ++(int) ======================================
     /**
      *  
      * @return the count
      */
-
     inline AtomicCountType operator ++(int)
     {
-        return AtomicIncrement( & m_atomic_count );
+        return m_atomic_count++;
     }
-
     
     // ======== operator --(int) ======================================
     /**
      *  
      * @return the count
      */
-
     inline AtomicCountType operator --(int)
     {
-        return AtomicDecrement( & m_atomic_count );
+        return m_atomic_count--;
     }
-
 
     // ======== Get ===================================================
     /**
@@ -120,12 +114,10 @@ public:
      *
      * @return nothing
      */
-
     inline AtomicCountType Get() const
     {
-        return m_atomic_count;
+        return static_cast<AtomicCountType>(m_atomic_count);
     }
-
 
     // ======== Bump ==================================================
     /**
@@ -134,13 +126,12 @@ public:
      * @param i_add_val The value to add
      * @return The value before adding
      */
-
     inline AtomicCountType Bump(
         AtomicCountType         i_add_val
     ) {
-        return AtomicBump( & m_atomic_count, i_add_val );
+      auto result{ m_atomic_count += i_add_val };
+      return result - i_add_val;
     }
-
 
     // ======== Exchange ==============================================
     /**
@@ -154,12 +145,8 @@ public:
     inline AtomicCountType Exchange(
         AtomicCountType         i_new_val
     ) {
-        return AtomicExchange(
-            & m_atomic_count,
-            i_new_val
-        );
+      return m_atomic_count.exchange(i_new_val);
     }
-
 
     // ======== CompareExchange =======================================
     /**
@@ -172,18 +159,12 @@ public:
      * @return The previous of this
      */
 
-    inline AtomicCountType CompareExchange(
+    inline SwapResult CompareExchange(
         AtomicCountType         i_new_val,
         AtomicCountType         i_compare_val
     ) {
-        return AtomicCompareExchange(
-            & m_atomic_count,
-            i_new_val,
-            i_compare_val
-        );
+      return SwapResult(m_atomic_count.compare_exchange_strong(i_compare_val, i_new_val));
     }
-
-    
 };
 
 
