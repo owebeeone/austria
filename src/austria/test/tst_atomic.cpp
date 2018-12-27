@@ -71,15 +71,15 @@ AT_DefineTest( Basic, Atomic, "Test basic atomic operations" )
 
         AT_TCAssert( m_c.Get() == 0, "Exchanged value not set to 0" );
 
-        int         l_v4 = m_c.CompareExchange( 2, 0 );
+        auto        l_v4 = m_c.CompareExchange( 2, 0 );
 
-        AT_TCAssert( l_v4 == 0, "Exchanged value is not the same as the initial value" );
+        AT_TCAssert( l_v4 == SwapResult::WAS_SWAPPED, "Exchanged value is not the same as the initial value" );
 
         AT_TCAssert( m_c.Get() == 2, "Exchanged value not set to 2" );
 
-        int         l_v5 = m_c.CompareExchange( 3, 0 );
+        auto         l_v5 = m_c.CompareExchange( 3, 0 );
 
-        AT_TCAssert( l_v5 == 2, "Should be 2\n" );
+        AT_TCAssert( l_v5 == SwapResult::NO_SWAP, "Should not have swapped\n" );
 
         AT_TCAssert( m_c.Get() == 2, "Exchanged value should remain set to 2" );
         
