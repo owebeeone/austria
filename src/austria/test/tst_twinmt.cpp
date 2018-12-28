@@ -115,12 +115,25 @@ AT_DefineTest( BasicTest, TwinMT, "Basic test" ),
         PtrView< MutexRefCount * >  m_null = nullptr;
 
         {
-          ThreadSafeMutexPtr ptr1{ m_mutex };
+          Ptr< MutexRefCount * >  l_mutex{ m_mutex };
+          ThreadSafeMutexPtr ptr1;
+
+          AT_TCAssert((SwapResult::WAS_SWAPPED == ptr1.SwapPtrCompare(l_mutex, 0)), "Should have swapped");
+          ptr1 = m_null;
+
+          AT_TCAssert((SwapResult::WAS_SWAPPED == ptr1.SwapPtrCompare(l_mutex, 0)), "Should have swapped");
           ptr1 = m_null;
         }
 
         {
+          Ptr< MutexRefCount * >  l_mutex{ m_mutex };
           ThreadSafeMutexPtr ptr1{ m_mutex };
+          ptr1 = m_null;
+
+          AT_TCAssert((SwapResult::WAS_SWAPPED == ptr1.SwapPtrCompare(l_mutex, 0)), "Should have swapped");
+          ptr1 = m_null;
+
+          AT_TCAssert((SwapResult::WAS_SWAPPED == ptr1.SwapPtrCompare(l_mutex, 0)), "Should have swapped");
           ptr1 = m_null;
         }
 
