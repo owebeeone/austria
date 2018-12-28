@@ -112,6 +112,17 @@ AT_DefineTest( BasicTest, TwinMT, "Basic test" ),
     {
         auto newObj = new MutexRefCount(Mutex::Recursive);
         Ptr< MutexRefCount * >  m_mutex = newObj;
+        PtrView< MutexRefCount * >  m_null = nullptr;
+
+        {
+          ThreadSafeMutexPtr ptr1{ m_mutex };
+          ptr1 = m_null;
+        }
+
+        {
+          ThreadSafeMutexPtr ptr1{ m_mutex };
+          ptr1 = m_null;
+        }
 
         m_aide->AideAssociate( m_lead, m_mutex );
 

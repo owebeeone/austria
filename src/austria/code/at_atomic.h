@@ -207,7 +207,7 @@ public:
 
     inline w_type Get() const
     {
-        return static_cast<w_type>( m_data );
+      return m_data.load();
     }
 
     // ======== Set ===================================================
