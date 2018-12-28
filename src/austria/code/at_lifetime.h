@@ -2406,12 +2406,12 @@ public:
         w_ClassRef                                i_compare
     ) {
 
-        auto newval = i_ptr.m_ptrVal.SingleThreadedAccess();
-        auto l_result = m_ptrVal.SwapPtrCompare(newval, i_compare);
+        w_ClassRef newval = i_ptr.m_ptrVal.SingleThreadedAccess();
+        SwapResult l_result = m_ptrVal.SwapPtrCompare(newval, i_compare);
 
         if ( l_result == SwapResult::WAS_SWAPPED )
         {
-            i_ptr.m_ptrVal.SwapPtr(newval);
+            i_ptr.m_ptrVal.SwapPtr(i_compare);
         }
 
         return l_result;
