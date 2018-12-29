@@ -345,10 +345,9 @@ class FileThread : public Task, public LeadApplication
                 	
                 	return;
                 }
-
             }
 
-			// Wait here for IOComplete or destructor to Unlock Us
+            // Wait here for IOComplete or destructor to Unlock Us
             Lock<Mutex> l_m( m_mutex );
             if (!m_done)
             {
@@ -396,15 +395,15 @@ AT_DefineTest( AF_MultiWriteAsync, Files, "Multi Write Async" )
 
             // This is necessary because the offset sepecified in the write
             // may not yet be valid
-			wfmultiple.SetLength ( NUM_SINGLEWRITES * 5 );
+            wfmultiple.SetLength ( NUM_SINGLEWRITES * 5 );
 			
             for ( int w = 0; w < NUM_SINGLEWRITES; w++ )
             {
-				std::ostringstream message;
-				message << std::setw(4) << w << "\n";
+                std::ostringstream message;
+                message << std::setw(4) << w << "\n";
                 std::cout << w << "W+ "; //buffer << std::endl;
                 file_buffer[w].SetLength ( 5 );
-				file_buffer[w].SetData ( message.str() );
+                file_buffer[w].SetData ( message.str() );
                 wfmultiple.Seek ( w * 5, BaseFile::SeekBegin );
                 leadwrite[w] = new LeadApplication ( w );
                 if ( false == wfmultiple.WriteAsync ( file_buffer[w], leadwrite[w] ) )
