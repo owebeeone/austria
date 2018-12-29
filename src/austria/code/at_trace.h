@@ -83,7 +83,7 @@ inline w_TR Trace(
 
     if (g_tracing) {
       std::ostringstream l_strm;
-      l_strm << "- " << getTaskTraceId() << " " << i_str << "( ";
+      l_strm << "+ " << getTaskTraceId() << " " << i_str << "( ";
       printTraceIdArgs(l_strm, i_params...) << " ):" << i_line;
       l_strm << " = " << l_result << std::endl;
       std::cerr << l_strm.str();
