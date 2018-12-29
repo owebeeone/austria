@@ -18,10 +18,81 @@
 
 #include "at_thread.h"
 
+#include <iomanip> 
+
 // Austria namespace
 namespace at
 {
 
+inline std::string getTaskTraceId() {
+  std::ostringstream l_strm;
+  l_strm << "0x" << std::hex << Task::GetSelfId();
+  return l_strm.str();
+}
+
+
+inline std::ostream& printTraceIdArgs(std::ostream& outs) {
+  return outs;
+}
+
+template <
+  typename w_Tp1
+>
+inline std::ostream& printTraceIdArgs(std::ostream& outs, w_Tp1& arg) {
+  outs << arg;
+  return outs;
+}
+
+// ======== Trace =====================================================
+/**
+ * Trace is a template function that can be used to print the input
+ * and output of arbitrary function calls (up to 4 parameters.
+ *
+ * @return the return value of the function
+ */
+
+template <
+  typename w_Tp1,
+  typename w_Tp2,
+  typename... w_Tps
+>
+inline std::ostream& printTraceIdArgs(std::ostream& outs, w_Tp1& arg1, w_Tp2& arg2, w_Tps...& args) {
+  outs << arg << ", ";
+  return printTraceIdArgs(outs, arg2, args...);
+}
+
+template <
+  typename w_TR,
+  typename... w_Tp,
+  typename... w_Tactual
+>
+inline w_TR Trace(
+  w_TR (*i_func)(w_Tp... fargs),
+  const char * i_str,
+  int i_line,
+  w_Tactual... i_params
+) {
+    if (g_tracing) {
+      std::ostringstream l_strm;
+      l_strm << "- " << getTaskTraceId() << " " << i_str << "( ";
+      printTraceIdArgs(i_params...) << " ):" << i_line << std::endl;
+      std::cerr << l_strm.str();
+    }
+
+    w_TR l_result = (*i_func)(i_params...);
+
+    if (g_tracing) {
+      std::ostringstream l_strm;
+      l_strm << "- " << getTaskTraceId() << " " << i_str << "( ";
+      printTraceIdArgs(i_params...) << " ):" << i_line;
+      l_strm << " = " << l_result << std::endl;
+      std::cerr << l_strm.str();
+    }
+
+    return l_result;
+}
+
+#if 0
 
 // ======== Trace =====================================================
 /**
@@ -206,6 +277,7 @@ inline w_TR Trace(
     
     return l_result;
 }
+#endif
 
 }; // namespace
 
