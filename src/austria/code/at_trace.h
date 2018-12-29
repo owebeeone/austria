@@ -38,9 +38,19 @@ inline std::ostream& printTraceIdArgs(std::ostream& outs) {
 template <
   typename w_Tp1
 >
-inline std::ostream& printTraceIdArgs(std::ostream& outs, w_Tp1& arg) {
+inline std::ostream& printTraceIdArgs(std::ostream& outs, w_Tp1&& arg) {
   outs << arg;
   return outs;
+}
+
+template <
+  typename w_Tp1,
+  typename w_Tp2,
+  typename... w_Tps
+>
+inline std::ostream& printTraceIdArgs(std::ostream& outs, w_Tp1&& arg1, w_Tp2&& arg2, w_Tps...&& args) {
+  outs << arg1 << ", ";
+  return printTraceIdArgs(outs, arg2, args...);
 }
 
 // ======== Trace =====================================================
@@ -50,16 +60,6 @@ inline std::ostream& printTraceIdArgs(std::ostream& outs, w_Tp1& arg) {
  *
  * @return the return value of the function
  */
-
-template <
-  typename w_Tp1,
-  typename w_Tp2,
-  typename... w_Tps
->
-inline std::ostream& printTraceIdArgs(std::ostream& outs, w_Tp1& arg1, w_Tp2& arg2, w_Tps...& args) {
-  outs << arg << ", ";
-  return printTraceIdArgs(outs, arg2, args...);
-}
 
 template <
   typename w_TR,
