@@ -48,7 +48,7 @@ template <
   typename w_Tp2,
   typename... w_Tps
 >
-inline std::ostream& printTraceIdArgs(std::ostream& outs, w_Tp1&& arg1, w_Tp2&& arg2, w_Tps...&& args) {
+inline std::ostream& printTraceIdArgs(std::ostream& outs, w_Tp1&& arg1, w_Tp2&& arg2, w_Tps&&... args) {
   outs << arg1 << ", ";
   return printTraceIdArgs(outs, arg2, args...);
 }
