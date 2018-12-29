@@ -75,7 +75,7 @@ inline w_TR Trace(
     if (g_tracing) {
       std::ostringstream l_strm;
       l_strm << "- " << getTaskTraceId() << " " << i_str << "( ";
-      printTraceIdArgs(i_params...) << " ):" << i_line << std::endl;
+      printTraceIdArgs(l_strm, i_params...) << " ):" << i_line << std::endl;
       std::cerr << l_strm.str();
     }
 
@@ -84,7 +84,7 @@ inline w_TR Trace(
     if (g_tracing) {
       std::ostringstream l_strm;
       l_strm << "- " << getTaskTraceId() << " " << i_str << "( ";
-      printTraceIdArgs(i_params...) << " ):" << i_line;
+      printTraceIdArgs(l_strm, i_params...) << " ):" << i_line;
       l_strm << " = " << l_result << std::endl;
       std::cerr << l_strm.str();
     }
