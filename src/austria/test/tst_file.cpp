@@ -101,109 +101,109 @@ at::Conditional g_lead_conditional ( g_lead_count_lock );
  */
 class AUSTRIA_EXPORT FileBuffer
 {
-    public: 
+  public: 
 
-        static at::Ptr< at::Pool * > m_pool;
+      static at::Ptr< at::Pool * > m_pool;
 
-        FileBuffer ( Int64 i_length ) : m_buf ( 0 ) 
-        {
-            Create ();
-            {
-                if ( m_buf )
-                {
-                    m_buf.Get ()->SetAllocated ( i_length );
-                }
-            }
-        }
+      FileBuffer ( Int64 i_length ) : m_buf ( 0 ) 
+      {
+          Create ();
+          {
+              if ( m_buf )
+              {
+                  m_buf.Get ()->SetAllocated ( i_length );
+              }
+          }
+      }
 
-        FileBuffer () : m_buf ( 0 ) 
-        {
-            Create ();
-        }
+      FileBuffer () : m_buf ( 0 ) 
+      {
+          Create ();
+      }
 
-        void SetLength ( Int64 i_length )
-        {
-            if ( m_buf ) 
-            {
-                m_buf.Get ()->SetAllocated ( i_length );
-            }
-        }
+      void SetLength ( Int64 i_length )
+      {
+          if ( m_buf ) 
+          {
+              m_buf.Get ()->SetAllocated ( i_length );
+          }
+      }
 
-        Int64 GetLength () const
-        {
-            if ( m_buf ) 
-            {
-                return m_buf.Get ()->Region ().m_allocated;
-            }
+      Int64 GetLength () const
+      {
+          if ( m_buf ) 
+          {
+              return m_buf.Get ()->Region ().m_allocated;
+          }
 
-            return 0;
-        }
+          return 0;
+      }
 
-        void SetData ( unsigned char* bytearray, Int64 i_length = -1 )
-        {
-            Int64 length;
-            if ( i_length == -1 )
-                length = GetLength ();
-            else
-                length = i_length;
+      void SetData ( unsigned char* bytearray, Int64 i_length = -1 )
+      {
+          Int64 length;
+          if ( i_length == -1 )
+              length = GetLength ();
+          else
+              length = i_length;
 
-            if ( m_buf )
-            {
-                char* _str = new char[ length ];
-                memcpy ( _str, bytearray, length );
+          if ( m_buf )
+          {
+              char* _str = new char[ length ];
+              memcpy ( _str, bytearray, length );
 
-                SetLength ( length );
-                m_buf.Get ()->Set ( _str );
+              SetLength ( length );
+              m_buf.Get ()->Set ( _str );
 
-                delete [] _str;
-            }
-        }
+              delete [] _str;
+          }
+      }
 
-        void SetData ( const std::string& bytearray )
-        {
-            if ( m_buf )
-            {
-                SetLength ( bytearray.length () );
-                m_buf.Get ()->Set ( bytearray );
-            }
-        }
+      void SetData ( const std::string& bytearray )
+      {
+          if ( m_buf )
+          {
+              SetLength ( bytearray.length () );
+              m_buf.Get ()->Set ( bytearray );
+          }
+      }
 
-        operator const at::PtrDelegate < at::Buffer* > ()
-        {
-            return m_buf;
-        }
+      operator const at::PtrDelegate < at::Buffer* > ()
+      {
+          return m_buf;
+      }
 
-        operator const at::PtrView < at::Buffer* > ()
-        {
-            return m_buf;
-        }
+      operator const at::PtrView < at::Buffer* > ()
+      {
+          return m_buf;
+      }
 
-        operator const at::Ptr < at::Buffer* > ()
-        {
-            return m_buf;
-        }
+      operator const at::Ptr < at::Buffer* > ()
+      {
+          return m_buf;
+      }
 
-        at::PtrDelegate < at::Buffer* > GetData () const
-        {
-            return m_buf;
-        }
+      at::PtrDelegate < at::Buffer* > GetData () const
+      {
+          return m_buf;
+      }
 
-        std::string String () const
-        {
-            AT_Assert ( m_buf );
+      std::string String () const
+      {
+          AT_Assert ( m_buf );
 
-            return m_buf.Get ()->Region ().String ();
-        }
+          return m_buf.Get ()->Region ().String ();
+      }
 
-        void* GetRaw () const
-        {
-            if ( m_buf )
-                return static_cast<void *> ( m_buf.Get ()->Region ().m_mem ); 
+      void* GetRaw () const
+      {
+          if ( m_buf )
+              return static_cast<void *> ( m_buf.Get ()->Region ().m_mem ); 
 
-            return 0;
-        }
+          return 0;
+      }
 
-    protected:
+protected:
 
     void Create ()
     {
@@ -222,8 +222,8 @@ class AUSTRIA_EXPORT FileBuffer
 
         return m_pool;
     }
-    private:
-        at::Ptr< at::Buffer* > m_buf;
+private:
+    at::Ptr< at::Buffer* > m_buf;
 };
 
 /**
@@ -266,12 +266,12 @@ class LeadApplication : public LeadTwinMT_Basic< FileNotifyLeadInterface >
 
     virtual void Cancel(void)
     {
-		// cancel twin before posting waiting threads who want to destruct us
-		this->LeadCancel();
+        // cancel twin before posting waiting threads who want to destruct us
+        this->LeadCancel();
         {
-			// activity completion
+            // activity completion
             Lock<Mutex> l_m ( m_mutex );
-	        m_done = true;
+            m_done = true;
             m_cond.Post ();
         }
 
@@ -279,13 +279,13 @@ class LeadApplication : public LeadTwinMT_Basic< FileNotifyLeadInterface >
 
             // internal i/o completion
             Lock<Mutex> g_l( g_lead_count_lock );
-	        if ( --s_count == 0 )
-	        {
+	          if ( --s_count == 0 )
+	          {
 	            std::cout << "\nLead test counter reached Zero!\n";
                 g_lead_conditional.Post ();
-	        }
-	        else
-		        std::cout << " S" << s_count << " ";
+	          }
+	          else
+		          std::cout << " S" << s_count << " ";
         }
     }
 
@@ -310,7 +310,7 @@ class FileThread : public Task, public LeadApplication
         FileThread ( int i_index ) : LeadApplication ( i_index ) {}
         ~FileThread () 
         { 
-			Wait ();
+            Wait ();
         }
 
         void Work ()
@@ -329,8 +329,8 @@ class FileThread : public Task, public LeadApplication
 
             }
 
-			std::ostringstream message;
-			message << "[" << int(m_index) << "Thread id=" << std::setw(4) << int(tid) << " ";
+            std::ostringstream message;
+            message << "[" << int(m_index) << "Thread id=" << std::setw(4) << int(tid) << " ";
 
             FileBuffer fbuf ( 21 );
             fbuf.SetData ( message.str() );
