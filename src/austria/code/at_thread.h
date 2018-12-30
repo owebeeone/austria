@@ -352,7 +352,7 @@ class AUSTRIA_EXPORT MutexRefCount
      * MutexRefCount constructor has the same signature as
      * a regular mutex.
      */
-    MutexRefCount( MutexType i_type = Recursive)
+    MutexRefCount( MutexType i_type = NonRecursive )
       : Mutex( i_type )
     {
     }

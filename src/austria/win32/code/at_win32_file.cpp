@@ -1182,7 +1182,7 @@ public:
         m_buffer = i_br;
         m_basefile = &i_file;
 
-        this->AideAssociate(i_lead,m_twinMutex);
+        this->AideAssociate(i_lead, m_twinMutex);
         ::ZeroMemory(&ol,sizeof(ol));
         ol.Offset = (DWORD)(m_basefile->GetPosition() & 0xffffffff);
         ol.OffsetHigh = (DWORD)((m_basefile->GetPosition() >> 32) & 0xffffffff);
