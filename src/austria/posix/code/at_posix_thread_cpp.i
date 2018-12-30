@@ -322,38 +322,42 @@ Task::~Task()
  *
  */
 
-class MutexAttr
-{
-    public:
+class MutexAttrInitializer {
+public:
 
-    MutexAttr( int i_kind )
-    {
-        pthread_mutexattr_init( m_attr );
-        if ( pthread_mutexattr_settype( m_attr, i_kind ) != 0 )
-        {
-            AT_Abort();
-        }
+  MutexAttrInitializer(int i_kind) {
+    pthread_mutexattr_init(m_attr);
+    if (pthread_mutexattr_settype(m_attr, i_kind) != 0) {
+      AT_Abort();
     }
+  }
 
-    ~MutexAttr()
-    {
-        pthread_mutexattr_destroy( m_attr );
-    }
-    
-    pthread_mutexattr_t * GetAttr()
-    {
-        return m_attr;
-    }
-    
-    pthread_mutexattr_t                 m_attr[ 1 ];
+  ~MutexAttrInitializer() {
+    pthread_mutexattr_destroy(m_attr);
+  }
 
+  pthread_mutexattr_t * GetAttr() {
+    return m_attr;
+  }
+
+  pthread_mutexattr_t                 m_attr[1];
+
+};
+
+template <int kind>
+class MutexAttr {
+public:
+  static pthread_mutexattr_t * GetAttr() {
+    static MutexAttrInitializer* mutexAttrInitializer = new MutexAttrInitializer(kind);
+    return mutexAttrInitializer->GetAttr();
+  }
 };
 
 // AT_MUTEX_ATTR_* is defined in at_*_thread.h because some of these
 // attributes are non-POSIX (or we want to use a non-POSIX variant).
-MutexAttr       g_MA_Fast( AT_MUTEX_ATTR_FAST );
-MutexAttr       g_MA_Recursive( AT_MUTEX_ATTR_RECURSIVE );
-MutexAttr       g_MA_Check( AT_MUTEX_ATTR_ERRORCHECK );
+using g_MA_Fast = MutexAttr<AT_MUTEX_ATTR_FAST>;
+using g_MA_Recursive = MutexAttr<AT_MUTEX_ATTR_RECURSIVE>;
+using g_MA_Check = MutexAttr<AT_MUTEX_ATTR_ERRORCHECK>;
 
 // ======== Mutex =================================================
 Mutex::Mutex( MutexType i_type )
@@ -364,7 +368,7 @@ Mutex::Mutex( MutexType i_type )
     {
         case NonRecursive :
         {
-            int l_result = Trace( F(pthread_mutex_init), l_mutex, g_MA_Fast.GetAttr() );
+            int l_result = Trace( F(pthread_mutex_init), l_mutex, g_MA_Fast::GetAttr() );
 
             if ( l_result != 0 )
             {
@@ -375,7 +379,7 @@ Mutex::Mutex( MutexType i_type )
         }
         case Recursive :
         {
-            int l_result = Trace( F(pthread_mutex_init), l_mutex, g_MA_Recursive.GetAttr() );
+            int l_result = Trace( F(pthread_mutex_init), l_mutex, g_MA_Recursive::GetAttr() );
             
             if ( l_result != 0 )
             {
@@ -386,7 +390,7 @@ Mutex::Mutex( MutexType i_type )
         }
         case Checking :
         {            
-            int l_result = Trace( F(pthread_mutex_init), l_mutex, g_MA_Check.GetAttr() );
+            int l_result = Trace( F(pthread_mutex_init), l_mutex, g_MA_Check::GetAttr() );
             
             if ( l_result != 0 )
             {
@@ -394,6 +398,9 @@ Mutex::Mutex( MutexType i_type )
             }
             
             break;
+        }
+        default: {
+            AT_Abort();
         }
     }
 }

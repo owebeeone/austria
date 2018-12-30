@@ -153,7 +153,7 @@ namespace at
 
     };
 
-    AtomicCount AsyncSocketContext::m_n = 0;
+    AtomicCount AsyncSocketContext::m_n{ 0 };
 
     /**
     *   CallbackTask  - this thread runs in the background. It waits for new contexts
