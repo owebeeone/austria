@@ -169,7 +169,7 @@ class x_AttributeName_x                                                  \
         return x_AttributeName_x( *this, i_rhs );                        \
     }                                                                    \
                                                                          \
-    const unsigned operator&( const x_AttributeName_x & i_rhs ) const    \
+    unsigned operator&( const x_AttributeName_x & i_rhs ) const          \
     {                                                                    \
         return m_attributes & i_rhs.m_attributes;                        \
     }                                                                    \
