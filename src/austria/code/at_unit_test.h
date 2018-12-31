@@ -425,7 +425,7 @@ inline std::string print_unit_test_args(T&& v, W... w) {
 #define AT_TCAssert( x_expr, ... )                                      \
     if ( !( x_expr ) ) {                                                \
         throw at::TestCase_Exception(                                   \
-            print_unit_test_args( __VA_ARGS__ ),                        \
+            at::print_unit_test_args( __VA_ARGS__ ),                    \
             __FILE__,                                                   \
             __LINE__                                                    \
         );                                                              \
