@@ -240,12 +240,13 @@ namespace at
             do
             {
                 DirEntry entry = di->GetEntry ();
-                std::string file = m_dir_name.String ();
-                if (file == "." || file == "..") {
+                std::string entry_name = entry.m_entry_name.String();
+                if (entry_name == "." || entry_name == "..") {
                   continue;
                 }
+                std::string file = m_dir_name.String ();
                 file += FilePath::s_directory_separator;
-                file += entry.m_entry_name.String ();
+                file += entry_name;
                 entry.m_entry_name = file;
 
                 if ( !entry.IsDirectory () )
