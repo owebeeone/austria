@@ -241,7 +241,10 @@ namespace at
             {
                 DirEntry entry = di->GetEntry ();
                 std::string file = m_dir_name.String ();
-                file += "/";
+                if (file == "." || file == "..") {
+                  continue;
+                }
+                file += FilePath::s_directory_separator;
                 file += entry.m_entry_name.String ();
                 entry.m_entry_name = file;
 
@@ -249,7 +252,7 @@ namespace at
                 {
                     WFile wf ( entry.m_entry_name );
                     wf.SetPermissions ( FilePermission::UserWrite );
-                    if ( false == BaseFile::Remove ( entry.m_entry_name ) )
+                    if (!BaseFile::Remove ( entry.m_entry_name ) )
                     {
                         return false;
                     }
@@ -258,7 +261,9 @@ namespace at
                 {
                     if ( i_delete_sub_directories )
                     {
-                        Remove ( entry.m_entry_name, true );
+                        if (!Remove( entry.m_entry_name, true )) {
+                          return false;
+                        }
                     }
                 }
             }

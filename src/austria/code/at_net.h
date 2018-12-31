@@ -135,7 +135,7 @@ public:
     }
 
     const std::string& Name() const { return m_name; }
-    const unsigned short Port() const { return m_port; }
+    unsigned short Port() const { return m_port; }
 
 protected:
     std::string m_name;
