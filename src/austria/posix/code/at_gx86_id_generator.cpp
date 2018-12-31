@@ -31,9 +31,9 @@ inline at::Uint64 rdtsc()
 } 
 #elif BUILD_ARCH_armv7l_32
 inline uint32_t rdtsc() {
-  uint32_t a;
-  asm volatile ("mrc     p15, 0, %0, c0, c1, 1" : "=r"(a) : : );
-  return a;
+  uint32_t cc = 0;
+  __asm__ volatile ("mrc p15, 0, %0, c9, c13, 0":"=r" (cc));
+  return cc;
 }
 #endif
 
