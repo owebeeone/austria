@@ -21,7 +21,7 @@ void FFSTest()
     l_v = 1;
     AT_TCAssert( FindFirstSet( l_v ) == 1, "Failed the one test" );
     
-    for ( int i = 2; w_T(l_v += l_v); ++ i )
+    for ( int i = 2; l_v += l_v, l_v; ++ i )
     {
         AT_TCAssert( FindFirstSet( l_v ) == i, "Failed the N test l_v=", ToString(l_v), " i=", i, " w_T=",  typeid(w_T).name());
     }
@@ -46,7 +46,6 @@ AT_DefineTest( Basic, FindFirstSetArea, "Basic test" )
         FFSTest<unsigned long>();
         FFSTest<long long>();
         FFSTest<unsigned long long>();
-
 	}
 };
 
