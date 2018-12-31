@@ -20,6 +20,7 @@
 #include "at_types.h"
 #include "at_source_locator.h"
 #include "at_start_up.h"
+#include "at_string_conv.h"
 
 // Austria namespace
 namespace at
@@ -407,10 +408,24 @@ class AUSTRIA_EXPORT TestCase_Exception
  *
  */
 
-#define AT_TCAssert( x_expr, x_description )                            \
+inline std::string print_unit_test_args() {
+  return "";
+}
+
+template <typename T>
+inline std::string print_unit_test_args(T&& v) {
+  return ToString(v);
+}
+
+template <typename T, typename... W>
+inline std::string print_unit_test_args(T&& v, W... w) {
+  return ToString(v) + print_unit_test_args(w...);
+}
+
+#define AT_TCAssert( x_expr, ... )                                      \
     if ( !( x_expr ) ) {                                                \
         throw at::TestCase_Exception(                                   \
-            AT_String( x_description ),                                 \
+            print_unit_test_args( __VA_ARGS__ ),                        \
             __FILE__,                                                   \
             __LINE__                                                    \
         );                                                              \

@@ -1,6 +1,7 @@
 
 #include "at_unit_test.h"
 #include "at_ffs.h"
+#include "at_string_conv.h"
 
 using namespace at;
 
@@ -22,7 +23,7 @@ void FFSTest()
     
     for ( int i = 2; l_v += l_v; ++ i )
     {
-        AT_TCAssert( FindFirstSet( l_v ) == i, "Failed the N test" );
+        AT_TCAssert( FindFirstSet( l_v ) == i, "Failed the N test l_v=", ToString(l_v), " i=", i, " w_T=",  typeid(w_T).name());
     }
 }
 
