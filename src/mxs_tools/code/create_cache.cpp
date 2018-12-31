@@ -226,11 +226,12 @@ static void set_lib_file_patterns()
         add_arg( lib_file_patterns, "gx86_32:*.a" );
         add_arg( lib_file_patterns, "gx86_64:*.a" );
         add_arg( lib_file_patterns, "win32:*.lib" );
-		add_arg( lib_file_patterns, "winx64:*.lib");
+        add_arg( lib_file_patterns, "winx64:*.lib");
         add_arg( lib_file_patterns, "mipsl:*.a;mipsb:*.a" );
         add_arg( lib_file_patterns, "ppc:*.a;sspc:*.a" );
         add_arg( lib_file_patterns, "sparc:*.a" );
         add_arg( lib_file_patterns, "darwin:*.a" );
+        add_arg( lib_file_patterns, "armv7l_32:*.a");
     }
     for ( int i = 0; i < lib_file_pattern_arg.numValue; ++i )
     {
@@ -378,7 +379,7 @@ static void set_architectures()
 {
     if ( ! no_dflt_arch_opt.numSet )
     {
-        add_arg( architectures, "gx86_32,gx86_64,win32,winx64,sparc,darwin" );
+        add_arg( architectures, "gx86_32,gx86_64,win32,winx64,sparc,darwin,armv7l_32" );
         add_arg( architectures, "mipsl,mipsb,ppc,sspc" );
     }
     for ( int i = 0; i < build_arch_arg.numValue; ++i )
@@ -843,7 +844,7 @@ int create_cache( int argc, char** argv )
     set_root_dir();
     set_header_file_patterns();
     set_lib_file_patterns();
-	set_equiv_file_patterns();
+    set_equiv_file_patterns();
     set_excl_dir_opts();
     set_build_types();
     set_architectures();
