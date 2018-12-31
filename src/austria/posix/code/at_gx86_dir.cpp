@@ -194,7 +194,9 @@ namespace at
 
         if ( true == i_delete_if_not_empty )
         {
-            dir.Clear ( true );
+            if (!dir.Clear ( true )) {
+                return false;
+            }
         }
 
         if ( std::remove( i_dir_name.String () ) != 0 )
@@ -273,7 +275,7 @@ namespace at
     }
 
     // ======== Clear =================================================
-    bool Directory::Clear  ( bool i_delete_sub_directories )
+    bool Directory::Clear( bool i_delete_sub_directories )
     {
         at::PtrDelegate <DirIterator *> di = ListEntries ();
 
@@ -283,15 +285,18 @@ namespace at
             {
                 DirEntry entry = di->GetEntry ();
                 std::string file = m_dir_name.String ();
+                if (file == "." || file == "..") {
+                  continue;
+                }
                 file += "/";
                 file += entry.m_entry_name.String ();
                 entry.m_entry_name = file;
 
-                if ( !entry.IsDirectory () )
+                if ( !entry.IsDirectory() )
                 {
-                    WFile wf ( entry.m_entry_name );
-                    wf.SetPermissions ( FilePermission::UserWrite );
-                    if ( false == BaseFile::Remove ( entry.m_entry_name ) )
+                    WFile wf( entry.m_entry_name );
+                    wf.SetPermissions( FilePermission::UserWrite );
+                    if ( false == BaseFile::Remove( entry.m_entry_name ) )
                     {
                         return false;
                     }
@@ -300,7 +305,9 @@ namespace at
                 {
                     if ( i_delete_sub_directories )
                     {
-                        Remove ( entry.m_entry_name, true );
+                        if (!Remove( entry.m_entry_name, true )) {
+                            return false;
+                        }
                     }
                 }
             }
