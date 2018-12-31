@@ -46,27 +46,27 @@ AT_DefineTest( AA_StaticFunctions, Dir, "" )
 	        test++;
 	        for ( int i = 0; i < 6; i++ )
 	        {
-	            std::string file1 ( "level11/File_" );
-	            std::string file2 ( "level11/level2/File_" );
+            std::string file1 ( "level11/File_" );
+            std::string file2 ( "level11/level2/File_" );
 	            
-	 			std::ostringstream stream;
+            std::ostringstream stream;
 	
-				stream.seekp ( 0 );
-				stream << i << std::ends;            
+            stream.seekp ( 0 );
+            stream << i << std::ends;            
 				
-	            file1 += stream.str ();
-	            file2 += stream.str ();
+            file1 += stream.str ();
+            file2 += stream.str ();
 	
-	            WFile wf1 ( FilePath ( file1 ), FileAttr::Create );
-	            if ( wf1.Open () )
-	                wf1.Close ();
+            WFile wf1 ( FilePath ( file1 ), FileAttr::Create );
+            if ( wf1.Open () )
+	              wf1.Close ();
 	
-	            WFile wf2 ( FilePath ( file2 ), FileAttr::Create );
-	            if ( wf2.Open () )
-	            {
-	                //wf2.SetPermissions ( FilePermission::UserRead );
-	                wf2.Close ();
-	            }
+            WFile wf2 ( FilePath ( file2 ), FileAttr::Create );
+            if ( wf2.Open () )
+            {
+	              //wf2.SetPermissions ( FilePermission::UserRead );
+	              wf2.Close ();
+            }
 	        }
 	        
 	        // Remove all the above
