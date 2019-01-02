@@ -385,6 +385,9 @@ class AUSTRIA_EXPORT FilePath
     FilePath RelativePath( const FilePath &  i_path_from,
                                      const FilePath &  i_path_stem ) const;
 
+    const std::string& str() const {
+      return m_name;
+    }
 };
 
 } // namespace at

@@ -29,8 +29,8 @@ void FFSTest()
 
 AT_DefineTest( Basic, FindFirstSetArea, "Basic test" )
 {
-	void Run()
-	{
+    void Run()
+    {
 
         std::cout << "\n#-----" << IsInteger<float>::m_value << "-----#\n";
         std::cout << "#-----" << IsInteger<char>::m_value << "-----#\n";
@@ -46,7 +46,7 @@ AT_DefineTest( Basic, FindFirstSetArea, "Basic test" )
         FFSTest<unsigned long>();
         FFSTest<long long>();
         FFSTest<unsigned long long>();
-	}
+    }
 };
 
 AT_RegisterTest( Basic, FindFirstSetArea );

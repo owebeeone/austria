@@ -21,6 +21,10 @@ namespace {
           first = false;
           const at::DirEntry& entry = dir_iter->GetEntry();
           const at::FilePath& name = entry.m_entry_name;
+          
+          if (name.str() == "." || name.str() == "..") {
+            continue;
+          }
 
           const at::FilePath full_path(dir_iter->DirName() / name);
           if (!at::Directory::Exists(full_path)) {
