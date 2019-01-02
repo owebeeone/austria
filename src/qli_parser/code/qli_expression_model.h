@@ -11,6 +11,8 @@
 #include <unordered_map>
 #include <tuple>
 #include <ostream>
+#include <vector>
+#include <list>
 
 namespace qli {
 

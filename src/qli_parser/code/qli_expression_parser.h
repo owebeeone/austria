@@ -22,6 +22,10 @@ namespace lex = boost::spirit::lex;
 namespace qi = boost::spirit::qi;
 namespace phoenix = boost::phoenix;
 
+using boost::spirit::_1;
+using boost::spirit::_2;
+using boost::spirit::_3;
+
 
 struct ExpressionTokens
 {
@@ -133,7 +137,7 @@ struct ArgType<Ret(Cls::*)(P0&, P1&)> {
 };
 
 template <typename T>
-typename ArgType<T> deduce_params(T member);
+ArgType<T> deduce_params(T member);
 
 #define DEF_FUNC(member, name) \
 boost::phoenix::function<accessor< \

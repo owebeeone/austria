@@ -370,7 +370,7 @@ namespace at_timer
                         l_aide.m_queue_pointer = t_event_queue_pointer();
 
 
-                        bool l_reschedule;
+                        bool l_reschedule = false;
                         bool l_lead_exists =
                             l_aide.CallLead().ReturnCall(
                                 l_reschedule,

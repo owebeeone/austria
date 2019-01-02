@@ -128,7 +128,7 @@ public:
   virtual void initialize(P& wrapper) override {
     for (auto tokenRule : tokenRules) {
       // Note: MSVC has trouble without first taking a reference.
-      auto& lexer_state = wrapper.lexer.self(tokenRule->startState.state(), endState.state());
+      auto&& lexer_state = wrapper.lexer.self(tokenRule->startState.state(), endState.state());
       lexer_state += tokenRule->token;
     }
   }
@@ -263,29 +263,33 @@ struct Syntax : public Initializable<typename SyntaxInitializeParams<P>::Program
 template <typename I, typename P, typename Attribute = boost::spirit::unused_type>
 class SyntaxSpec : public Syntax<P, Attribute> {
 public:
-  typedef I IType;  // Instruction type.
-  typedef SyntaxSpec<I, P, Attribute> BaseType;
+  using IType = I;  // Instruction type.
+  using BaseType = SyntaxSpec<I, P, Attribute>;
+  using Iterator = typename BaseType::Iterator;
+  using skipper_type = typename BaseType::skipper_type;
 
-  typedef InstructionWrapper<IType> RuleValueType;
-  typedef qi::rule<Iterator, RuleValueType(), skipper_type> IRuleType;
+  using RuleValueType = InstructionWrapper<IType>;
+  using RuleType = qi::rule<Iterator, RuleValueType(), skipper_type>;
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+  using InitParams = typename BaseType::InitParams;
+  using ProgramInitParams = typename BaseType::ProgramInitParams;
+  using IRuleType = qi::rule<Iterator, RuleValueType(), skipper_type>;
 
   SyntaxSpec(
       SyntaxCollection& sc,
       const std::string& name,
-      const std::vector<LexerState>& startStates = COMMAND_START,
+      const std::vector<LexerState>& startStates,
       const LexerState endState = INITIAL)
-    : Syntax<P, Attribute>(
-      sc, nameToRegex(name), name, startStates, endState)
+    : Syntax<P, Attribute>( sc, BaseType::nameToRegex(name), name, startStates, endState)
   {}
 
   SyntaxSpec(
       SyntaxCollection& sc,
       const std::string& prefix_regex, 
       const std::string& name,
-      const std::vector<LexerState>& startStates = COMMAND_START,
+      const std::vector<LexerState>& startStates,
       const LexerState endState = INITIAL)
-    : Syntax<P, Attribute>(
-      sc, prefix_regex, name, startStates, endState)
+    : Syntax<P, Attribute>(sc, prefix_regex, name, startStates, endState)
   {}
 
   SyntaxSpec(const SyntaxSpec&) = delete;
@@ -333,7 +337,7 @@ public:
 
 
   virtual void initialize(ProgramInitParams& pip) override {
-    tsc.initializeAll(pip.initParams.parserWrapper);
+    this->tsc.initializeAll(pip.initParams.parserWrapper);
     initializeInstruction(pip.initParams);
 
     // This rule extracts the instruction and adds it to the program.
@@ -345,11 +349,11 @@ public:
 
     // Cascade the rules together.
     if (pip.previousRule == nullptr) {
-      commandRule = ruleDef;
+      this->commandRule = ruleDef;
     } else {
-      commandRule = ruleDef | (*pip.previousRule);
+      this->commandRule = ruleDef | (*pip.previousRule);
     }
-    pip.previousRule = &commandRule;
+    pip.previousRule = &(this->commandRule);
   }
 
   // Helper method for creating lambdas for filling in fields.
@@ -396,13 +400,18 @@ public:
 template <typename P>
 class RemCommentSyntax : public SyntaxSpec<RemComment, P> {
 public:
+  using BaseType = SyntaxSpec<RemComment, P>;
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType;
+
   RemCommentSyntax(SyntaxCollection& sc)
     : BaseType(sc, "REM", { BOL }, COMMENT)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() >> -(ip.terms.MATCH_ALL.rule() [
-      field_fill<std::string>(&IType::comment)
+    this->iRule = this->startToken.rule() >> -(ip.terms.MATCH_ALL.rule() [
+      this->template field_fill<std::string>(&IType::comment)
     ]);
   }
 
@@ -411,30 +420,34 @@ public:
 template <typename P>
 class CircleSyntax : public SyntaxSpec<Circle, P> {
 public:
+  using BaseType = SyntaxSpec<Circle, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType;
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
 
   CircleSyntax(SyntaxCollection& sc)
     : BaseType(sc, "CR", { BOL, MID_LINE }, INITIAL)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() 
+    this->iRule = this->startToken.rule() 
       >> ip.eg.expression[
-        field_fill<Expression>(&IType::radius)
+        this->template field_fill<Expression>(&IType::radius)
       ]
       >> ',' >> ip.eg.expression[
-        field_fill<Expression>(&IType::start_angle)
+        this->template field_fill<Expression>(&IType::start_angle)
       ]
       >> ',' >> ip.eg.expression[
-        field_fill<Expression>(&IType::angle_range)
+        this->template field_fill<Expression>(&IType::angle_range)
       ] 
       >> -(
         '<' >> ip.eg.expression[
-          field_fill<Expression>(&IType::start_speed)
+          this->template field_fill<Expression>(&IType::start_speed)
         ]
       )
       >> -(
         '>' >> ip.eg.expression[
-          field_fill<Expression>(&IType::o)
+          this->template field_fill<Expression>(&IType::o)
         ]
       );
   }
@@ -444,26 +457,31 @@ public:
 template <typename P>
 class VectorPositionSyntax : public SyntaxSpec<VectorPosition, P> {
 public:
+  using BaseType = SyntaxSpec<VectorPosition, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType;
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+
   VectorPositionSyntax(SyntaxCollection& sc)
     : BaseType(sc, "VP", { BOL, MID_LINE }, INITIAL)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() 
+    this->iRule = this->startToken.rule() 
       >> ip.eg.expression[
-        field_fill<Expression>(&IType::d1)
+        this->template field_fill<Expression>(&IType::d1)
       ]
       >> ',' >> ip.eg.expression[
-        field_fill<Expression>(&IType::d2)
+        this->template field_fill<Expression>(&IType::d2)
       ]
       >> -(
         '<' >> ip.eg.expression[
-          field_fill<Expression>(&IType::start_speed)
+          this->template field_fill<Expression>(&IType::start_speed)
         ]
       )
       >> -(
         '>' >> ip.eg.expression[
-          field_fill<Expression>(&IType::o)
+          this->template field_fill<Expression>(&IType::o)
         ]
       );
   }
@@ -472,13 +490,18 @@ public:
 template <typename P>
 class QuoteCommentSyntax : public SyntaxSpec<QuoteComment, P> {
 public:
+  using BaseType = SyntaxSpec<QuoteComment, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType;
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+
   QuoteCommentSyntax(SyntaxCollection& sc)
     : BaseType(sc, "['\\\"]", "quote_comment", { BOL, MID_LINE }, COMMENT)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() >> -(ip.terms.MATCH_ALL.rule()[
-      field_fill<std::string>(&IType::comment)
+    this->iRule = this->startToken.rule() >> -(ip.terms.MATCH_ALL.rule()[
+      this->template field_fill<std::string>(&IType::comment)
     ]);
   }
 };
@@ -486,13 +509,18 @@ public:
 template <typename P>
 class NeedleOnSyntax : public SyntaxSpec<NeedleOn, P> {
 public:
+  using BaseType = SyntaxSpec<NeedleOn, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType;
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+
   NeedleOnSyntax(SyntaxCollection& sc)
     : BaseType(sc, "NO[ \\t]+NEEDLE[ \\t]+ON", "needle_on", { BOL, MID_LINE }, COMMENT)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() >> -(ip.terms.MATCH_ALL.rule()[
-      field_fill<std::string>(&IType::comment)
+    this->iRule = this->startToken.rule() >> -(ip.terms.MATCH_ALL.rule()[
+      this->template field_fill<std::string>(&IType::comment)
     ]);
   }
 };
@@ -500,13 +528,18 @@ public:
 template <typename P>
 class NeedleOffSyntax : public SyntaxSpec<NeedleOff, P> {
 public:
+  using BaseType = SyntaxSpec<NeedleOff, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType;
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+
   NeedleOffSyntax(SyntaxCollection& sc)
     : BaseType(sc, "NO[ \\t]+NEEDLE[ \\t]+OFF", "needle_off", { BOL, MID_LINE }, COMMENT)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() >> -(ip.terms.MATCH_ALL.rule()[
-      field_fill<std::string>(&IType::comment)
+    this->iRule = this->startToken.rule() >> -(ip.terms.MATCH_ALL.rule()[
+      this->template field_fill<std::string>(&IType::comment)
     ]);
   }
 };
@@ -514,13 +547,18 @@ public:
 template <typename P>
 class NoOperationSyntax : public SyntaxSpec<NoOperation, P> {
 public:
+  using BaseType = SyntaxSpec<NoOperation, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType;
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+
   NoOperationSyntax(SyntaxCollection& sc)
     : BaseType(sc, "NO", { BOL, MID_LINE }, COMMENT)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() >> -(ip.terms.MATCH_ALL.rule()[
-      field_fill<std::string>(&IType::comment)
+    this->iRule = this->startToken.rule() >> -(ip.terms.MATCH_ALL.rule()[
+      this->template field_fill<std::string>(&IType::comment)
     ]);
   }
 };
@@ -528,13 +566,18 @@ public:
 template <typename P>
 class LabelSyntax : public SyntaxSpec<Label, P> {
 public:
+  using BaseType = SyntaxSpec<Label, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType;
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+
   LabelSyntax(SyntaxCollection& sc)
     : BaseType(sc, "#", "label", { BOL }, INITIAL)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() >> ip.exprTokens.identifier [
-      field_fill<std::string>(&IType::labelId)
+    this->iRule = this->startToken.rule() >> ip.exprTokens.identifier [
+      this->template field_fill<std::string>(&IType::labelId)
     ];
   }
 };
@@ -542,13 +585,18 @@ public:
 template <typename P>
 class ClearSequenceSyntax : public SyntaxSpec<ClearSequence, P> {
 public:
+  using BaseType = SyntaxSpec<ClearSequence, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType; 
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+
   ClearSequenceSyntax(SyntaxCollection& sc)
     : BaseType(sc, "CS", { BOL, MID_LINE }, COORD_SYSTEM)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() >> -(ip.terms.COORD.rule()[
-      field_fill<std::string>(&IType::axis)
+    this->iRule = this->startToken.rule() >> -(ip.terms.COORD.rule()[
+      this->template field_fill<std::string>(&IType::axis)
     ]);
   }
 };
@@ -556,13 +604,18 @@ public:
 template <typename P>
 class VectorMotionSyntax : public SyntaxSpec<VectorMotion, P> {
 public:
+  using BaseType = SyntaxSpec<VectorMotion, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType; 
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+
   VectorMotionSyntax(SyntaxCollection& sc)
     : BaseType(sc, "VM", { BOL, MID_LINE }, PLANES_STATE)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() >> -(ip.terms.PLANES.rule()[
-      field_fill<std::string>(&IType::planes)
+    this->iRule = this->startToken.rule() >> -(ip.terms.PLANES.rule()[
+      this->template field_fill<std::string>(&IType::planes)
     ]);
   }
 };
@@ -570,6 +623,12 @@ public:
 template <typename P>
 class VectorSequenceEndSyntax : public SyntaxSpec<VectorSequenceEnd, P> {
 public:
+  using BaseType = SyntaxSpec<VectorSequenceEnd, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType; 
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+  using RootRuleType = typename BaseType::RootRuleType;
+
   VectorSequenceEndSyntax(SyntaxCollection& sc)
     : BaseType(sc, "VE", { BOL, MID_LINE }, INITIAL)
   {}
@@ -577,8 +636,8 @@ public:
   virtual void initializeInstruction(InitParams& ip) override {
     veArg = '?';
 
-    iRule = startToken.rule() >> -(veArg[
-      field_fill_const(&IType::arg, true)
+    this->iRule = this->startToken.rule() >> -(veArg[
+      this->template field_fill_const(&IType::arg, true)
     ]);
   }
 
@@ -588,26 +647,31 @@ public:
 template <typename P>
 class WWSyntax : public SyntaxSpec<WW, P> {
 public:
+  using BaseType = SyntaxSpec<WW, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType; 
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+
   // Not sure what the correct syntax for this is as it's undocumented.
   WWSyntax(SyntaxCollection& sc)
     : BaseType(sc, "WW([ \\t]*=?)", "WW", { BOL, MID_LINE }, INITIAL)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() 
+    this->iRule = this->startToken.rule() 
       >> -(
         ip.eg.expression[
-          field_fill<Expression>(&IType::unknown1)
+          this->template field_fill<Expression>(&IType::unknown1)
         ]
       )
       >> -(
         ',' >> ip.eg.expression[
-          field_fill<Expression>(&IType::unknown2)
+          this->template field_fill<Expression>(&IType::unknown2)
         ]
       )
       >> -(
         ',' >> ip.eg.expression[
-          field_fill<Expression>(&IType::unknown3)
+          this->template field_fill<Expression>(&IType::unknown3)
         ]
       );
   }
@@ -616,26 +680,31 @@ public:
 template <typename P>
 class ANSyntax : public SyntaxSpec<AN, P> {
 public:
+  using BaseType = SyntaxSpec<AN, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType;
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+
   // Not sure what the correct syntax for this is as it's undocumented.
   ANSyntax(SyntaxCollection& sc)
     : BaseType(sc, "AN", { BOL, MID_LINE }, INITIAL)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() 
+    this->iRule = this->startToken.rule() 
       >> -(
         ip.eg.expression[
-          field_fill<Expression>(&IType::unknown1)
+          this->template field_fill<Expression>(&IType::unknown1)
         ]
       )
       >> -(
         ',' >> ip.eg.expression[
-          field_fill<Expression>(&IType::unknown2)
+          this->template field_fill<Expression>(&IType::unknown2)
         ]
       )
       >> -(
         ',' >> ip.eg.expression[
-          field_fill<Expression>(&IType::unknown3)
+          this->template field_fill<Expression>(&IType::unknown3)
         ]
       );
   }
@@ -644,13 +713,18 @@ public:
 template <typename P>
 class BeginSyntax : public SyntaxSpec<Begin, P> {
 public:
+  using BaseType = SyntaxSpec<Begin, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType;
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+
   BeginSyntax(SyntaxCollection& sc)
     : BaseType(sc, "BG", { BOL, MID_LINE }, COORD_SYSTEM)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() >> -(ip.terms.COORD.rule()[
-      field_fill<std::string>(&IType::axis)
+    this->iRule = this->startToken.rule() >> -(ip.terms.COORD.rule()[
+      this->template field_fill<std::string>(&IType::axis)
     ]);
   }
 };
@@ -658,26 +732,31 @@ public:
 template <typename P>
 class EndSyntax : public SyntaxSpec<End, P> {
 public:
+  using BaseType = SyntaxSpec<End, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType;
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+
   EndSyntax(SyntaxCollection& sc)
     : BaseType(sc, "EN", { BOL, MID_LINE }, INITIAL)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() 
+    this->iRule = this->startToken.rule() 
       >> -(
         -(
           ip.eg.expression[
-            field_fill<Expression>(&IType::m)
+            this->template field_fill<Expression>(&IType::m)
           ]
         )
         >> -(
           ',' >> -(ip.eg.expression[
-            field_fill<Expression>(&IType::n)
+            this->template field_fill<Expression>(&IType::n)
           ])
         )
         >> -(
           ',' >> -(ip.eg.expression[
-            field_fill<Expression>(&IType::r)
+            this->template field_fill<Expression>(&IType::r)
           ])
         )
       );
@@ -687,13 +766,18 @@ public:
 template <typename P>
 class AfterMoveSyntax : public SyntaxSpec<AfterMove, P> {
 public:
+  using BaseType = SyntaxSpec<AfterMove, P>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType;
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
+
   AfterMoveSyntax(SyntaxCollection& sc)
     : BaseType(sc, "AM", { BOL, MID_LINE }, COORD_SYSTEM)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() >> -(ip.terms.COORD.rule()[
-      field_fill<std::string>(&IType::axis)
+    this->iRule = this->startToken.rule() >> -(ip.terms.COORD.rule()[
+      this->template field_fill<std::string>(&IType::axis)
     ]);
   }
 };
@@ -701,13 +785,17 @@ public:
 template <typename P>
 class AssignVariableSyntax : public SyntaxSpec<AssignVariable, P, std::string> {
 public:
+  using BaseType = SyntaxSpec<AssignVariable, P, std::string>;
+  using InitParams = typename BaseType::InitParams;
+  using IType = typename BaseType::IType;
+  using SyntaxCollection = typename BaseType::SyntaxCollection;
 
   AssignVariableSyntax(SyntaxCollection& sc)
     : BaseType(sc, IDENTIFIER_REGEX + "[ \\t]*=", "assign", { BOL, MID_LINE }, INITIAL)
   {}
 
   virtual void initializeInstruction(InitParams& ip) override {
-    iRule = startToken.rule() [
+    this->iRule = this->startToken.rule() [
       bind(
         [](InstructionWrapper<IType>& result, const std::string& value) {
           // Removes the "[ \\t]*=" suffix. End must have at least '='.
@@ -726,7 +814,7 @@ public:
         _1
       )
     ] >> -(ip.eg.expression[
-      field_fill<Expression>(&IType::rhs)
+      this->template field_fill<Expression>(&IType::rhs)
     ]);
   }
 };
@@ -739,7 +827,7 @@ struct QliParser {
     ExpressionTokens& exprTokens
   ) : sharedTerms(pw) {
 
-    Syntax<PW>::ProgramInitParams params{
+    typename Syntax<PW>::ProgramInitParams params{
       {pw, eg, exprTokens, sharedTerms}, builder, nullptr};
 
     sc.initializeAll(params);
