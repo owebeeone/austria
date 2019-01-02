@@ -74,14 +74,14 @@ public:
   enum { size = N };
 
   vec() {
-    for (int i = 0; i < N; ++i) {
+    for (unsigned int i = 0; i < N; ++i) {
       val[i] = T();
     }
   }
 
   template <typename T2>
   vec(const vec<N, T2>& other) {
-    for (int i = 0; i < N; ++i) {
+    for (unsigned int i = 0; i < N; ++i) {
       val[i] = other.val[i];
     }
   }
@@ -103,7 +103,7 @@ public:
   
   template <typename T2>
   vec& operator=(const vec<N, T2>& other) {
-    for (int i = 0; i < N; ++i) {
+    for (unsigned int i = 0; i < N; ++i) {
       val[i] = other.val[i];
     }
     return * this;
@@ -111,7 +111,7 @@ public:
 
   vec operator-() const {
     vec result;
-    for (int i = 0; i < N; ++i) {
+    for (unsigned int i = 0; i < N; ++i) {
       result.val[i] = -val[i];
     }
     return result;
@@ -119,7 +119,7 @@ public:
 
   template <typename T2>
   bool operator==(const vec<N, T2>& other) const {
-    for (int i = 0; i < N; ++i) {
+    for (unsigned int i = 0; i < N; ++i) {
       if (val[i] != other.val[i]) {
         return false;
       }
@@ -136,7 +136,7 @@ public:
   template <typename T1>
   vec<N, typename prmo<T,T1>::mul_type> scale(const T1& scalar) const {
     vec<N, typename prmo<T,T1>::mul_type> result;
-    for (int j = 0; j < N; ++j) {
+    for (unsigned int j = 0; j < N; ++j) {
       result(j) = scalar * (*this)(j);
     }
     return result;
@@ -156,7 +156,7 @@ public:
 template <unsigned N, typename T1, typename T2>
 vec<N, typename prmo<T1,T2>::add_type> operator+(const vec<N, T1>& v1, const vec<N, T2>& v2) {
   vec<N, typename prmo<T1,T2>::add_type> result;
-  for (int i = 0; i < N; ++i) {
+  for (unsigned int i = 0; i < N; ++i) {
     result.val[i] = v1.val[i] + v2.val[i];
   }
   return result;
@@ -165,7 +165,7 @@ vec<N, typename prmo<T1,T2>::add_type> operator+(const vec<N, T1>& v1, const vec
 template <unsigned N, typename T1, typename T2>
 vec<N, typename prmo<T1,T2>::sub_type> operator-(const vec<N, T1>& v1, const vec<N, T2>& v2) {
   vec<N, typename prmo<T1,T2>::sub_type> result;
-  for (int i = 0; i < N; ++i) {
+  for (unsigned int i = 0; i < N; ++i) {
     result.val[i] = v1.val[i] - v2.val[i];
   }
   return result;
@@ -175,7 +175,7 @@ vec<N, typename prmo<T1,T2>::sub_type> operator-(const vec<N, T1>& v1, const vec
 template <unsigned N, typename T1, typename T2>
 typename prmo<T1,T2>::mul_type operator*(const vec<N, T1>& v1, const vec<N, T2>& v2) {
   typename prmo<T1,T2>::mul_type result{};
-  for (int i = 0; i < N; ++i) {
+  for (unsigned int i = 0; i < N; ++i) {
     result = result + prmo<T1, T2>::mul(v1.val[i], v2.val[i]);
   }
   return result;
@@ -192,7 +192,7 @@ typename prmo<T1,T2>::sub_type dist2(const vec<N, T1>& v1, const vec<N, T2>& v2)
 template <unsigned N, typename T1, typename T2>
 vec<N, typename prmo<T1,T2>::add_type> min(const vec<N, T1>& v1, const vec<N, T2>& v2) {
   vec<N, typename prmo<T1,T2>::add_type> result;
-  for (int i = 0; i < N; ++i) {
+  for (unsigned int i = 0; i < N; ++i) {
     result.val[i] = v1.val[i] > v2.val[i] ? v2.val[i] : v1.val[i];
   }
   return result;
@@ -202,7 +202,7 @@ vec<N, typename prmo<T1,T2>::add_type> min(const vec<N, T1>& v1, const vec<N, T2
 template <unsigned N, typename T1, typename T2>
 vec<N, typename prmo<T1,T2>::add_type> max(const vec<N, T1>& v1, const vec<N, T2>& v2) {
   vec<N, typename prmo<T1,T2>::add_type> result;
-  for (int i = 0; i < N; ++i) {
+  for (unsigned int i = 0; i < N; ++i) {
     result.val[i] = v1.val[i] < v2.val[i] ? v2.val[i] : v1.val[i];
   }
   return result;
@@ -222,7 +222,7 @@ vec<3, typename prmo<T1,T2>::mul_type> cross(const vec<3, T1>& u, const vec<3, T
 template <unsigned N, typename T1, typename T2>
 vec<N, typename prmo<T1, T2>::mul_type> had_prod(const vec<N, T1>& v1, const vec<N, T2>& v2) {
   vec<N, typename prmo<T1, T2>::mul_type> result;
-  for (int i = 0; i < N; ++i) {
+  for (unsigned int i = 0; i < N; ++i) {
     result.val[i] = prmo<T1, T2>::mul(v1.val[i], v2.val[i]);
   }
   return result;
@@ -232,7 +232,7 @@ vec<N, typename prmo<T1, T2>::mul_type> had_prod(const vec<N, T1>& v1, const vec
 template <typename F, unsigned N, typename T1>
 auto apply_func(F func, const vec<N, T1>& v1) {
   vec<N, decltype(func(T1{ 0 }))> result;
-  for (int i = 0; i < N; ++i) {
+  for (unsigned int i = 0; i < N; ++i) {
     result.val[i] = func(v1.val[i]);
   }
   return result;
@@ -259,7 +259,7 @@ public:
   typedef typename vec<N, T>::type type;
 
   mat() {
-    for (int i = 0; i < M; ++i) {
+    for (unsigned int i = 0; i < M; ++i) {
       vecs[i] = vtype();
     }
   }
@@ -269,7 +269,7 @@ public:
 
   template <typename T2>
   mat(const mat<M, N, T2>& other) {
-    for (int i = 0; i < M; ++i) {
+    for (unsigned int i = 0; i < M; ++i) {
       vecs[i] = other.vecs[i];
     }
   }
@@ -288,7 +288,7 @@ public:
 
   template <typename T2>
   mat& operator=(const mat<M, N, T2>& other) {
-    for (int i = 0; i < M; ++i) {
+    for (unsigned int i = 0; i < M; ++i) {
       vecs[i] = other.vecs[i];
     }
     return * this;
@@ -296,7 +296,7 @@ public:
 
   mat operator-() const {
     mat result;
-    for (int i = 0; i < M; ++i) {
+    for (unsigned int i = 0; i < M; ++i) {
       result.vecs[i] = -vecs[i];
     }
     return result;
@@ -320,7 +320,7 @@ public:
 
   template <typename T2>
   bool operator==(const mat<M, N, T2>& other) const {
-    for (int i = 0; i < M; ++i) {
+    for (unsigned int i = 0; i < M; ++i) {
       if (vecs[i] != other.vecs[i]) {
         return false;
       }
@@ -336,8 +336,8 @@ public:
   // Transpose.
   mat<N, M, T> t() const {
     mat<N, M, T> result;
-    for (int i = 0; i < M; ++i) {
-      for (int j = 0; j < N; ++j) {
+    for (unsigned int i = 0; i < M; ++i) {
+      for (unsigned int j = 0; j < N; ++j) {
         result(j, i) = (*this)(i, j);
       }
     }
@@ -347,7 +347,7 @@ public:
   // Identiity
   static mat I() {
     mat result;
-    for (int i = 0; i < (N > M ? M : N); ++i) {
+    for (unsigned int i = 0; i < (N > M ? M : N); ++i) {
       result(i, i) = identity<type>::I;
     }
     return result;
@@ -357,8 +357,8 @@ public:
   template <typename T1>
   mat<M, N, typename prmo<type,T1>::mul_type> scale(const T1& scalar) const {
     mat<M, N, typename prmo<type,T1>::mul_type> result;
-    for (int i = 0; i < M; ++i) {
-      for (int j = 0; j < N; ++j) {
+    for (unsigned int i = 0; i < M; ++i) {
+      for (unsigned int j = 0; j < N; ++j) {
         result(i, j) = scalar * (*this)(i, j);
       }
     }
@@ -371,7 +371,7 @@ public:
 template <unsigned M, unsigned N, typename T1, typename T2>
 mat<M, N, typename prmo<T1,T2>::add_type> operator+(const mat<M, N, T1>& v1, const mat<M, N, T2>& v2) {
   mat<M, N, typename prmo<T1,T2>::add_type> result;
-  for (int i = 0; i < M; ++i) {
+  for (unsigned int i = 0; i < M; ++i) {
     result.vecs[i] = v1.vecs[i] + v2.vecs[i];
   }
   return result;
@@ -380,7 +380,7 @@ mat<M, N, typename prmo<T1,T2>::add_type> operator+(const mat<M, N, T1>& v1, con
 template <unsigned M, unsigned N, typename T1, typename T2>
 mat<M, N, typename prmo<T1,T2>::sub_type> operator-(const mat<M, N, T1>& v1, const mat<M, N, T2>& v2) {
   mat<M, N, typename prmo<T1,T2>::sub_type> result;
-  for (int i = 0; i < M; ++i) {
+  for (unsigned int i = 0; i < M; ++i) {
     result.vecs[i] = v1.vecs[i] - v2.vecs[i];
   }
   return result;
@@ -391,10 +391,10 @@ template <unsigned M, unsigned O, unsigned N, typename T1, typename T2>
 mat<M, N, typename prmo<T1,T2>::mul_type> operator*(const mat<M, O, T1>& v1, const mat<O, N, T2>& v2) {
   typedef typename prmo<T1,T2>::mul_type RT;
   mat<M, N, RT> result;
-  for (int i = 0; i < M; ++i) {
-    for (int j = 0; j < N; ++j) {
+  for (unsigned int i = 0; i < M; ++i) {
+    for (unsigned int j = 0; j < N; ++j) {
       RT v = RT();
-      for (int k = 0; k < O; ++k) {
+      for (unsigned int k = 0; k < O; ++k) {
         v = v + prmo<T1, T2>::mul(v1(i, k), v2(k, j));
       }
       result(i, j) = v;
@@ -408,9 +408,9 @@ template <unsigned M, unsigned N, typename T1, typename T2>
 vec<M, typename prmo<T1,T2>::mul_type> operator*(const mat<M, N, T1>& v1, const vec<N, T2>& v2) {
   typedef typename prmo<T1,T2>::mul_type RT;
   vec<M, RT> result;
-  for (int i = 0; i < M; ++i) {
+  for (unsigned int i = 0; i < M; ++i) {
     RT v = RT();
-    for (int k = 0; k < N; ++k) {
+    for (unsigned int k = 0; k < N; ++k) {
       v = v + prmo<T1, T2>::mul(v1(i, k), v2(k));
     }
     result.val[i] = v;
@@ -423,9 +423,9 @@ template <unsigned M, unsigned N, typename T1, typename T2>
 vec<N, typename prmo<T1,T2>::mul_type> operator*(const vec<M, T1>& v1, const mat<M, N, T2>& v2) {
   typedef typename prmo<T1,T2>::mul_type RT;
   vec<N, RT> result;
-  for (int i = 0; i < N; ++i) {
+  for (unsigned int i = 0; i < N; ++i) {
     RT v = RT();
-    for (int k = 0; k < M; ++k) {
+    for (unsigned int k = 0; k < M; ++k) {
       v = v + prmo<T1, T2>::mul(v1(k), v2(k, i));
     }
     result.val[i] = v;

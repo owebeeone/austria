@@ -9,6 +9,7 @@
 #include <vector>
 #include <list>
 #include <memory>
+#include <iostream>
 
 namespace csq {
 
