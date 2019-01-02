@@ -1,0 +1,8 @@
+#
+# Don't do the "all" things in this directory
+#
+#
+
+.PHONY: all_dont_build
+IN_BASE_TARGET_ALL=all_dont_build
+

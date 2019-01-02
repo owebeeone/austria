@@ -192,7 +192,7 @@ class IteratorWrapper
 
     inline bool IsValid() const
     {
-        return m_range == IsValid;
+        return m_range == Valid;
 
     } // end IsValid
 
