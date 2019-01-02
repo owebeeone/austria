@@ -334,7 +334,7 @@ class HandleResolver
  */
 
 template <typename w_Type>
-inline const std::type_info TypeInfoOfDeref( const w_Type & i_val )
+inline const std::type_info& TypeInfoOfDeref( const w_Type & i_val )
 {
     return typeid( i_val );
 }

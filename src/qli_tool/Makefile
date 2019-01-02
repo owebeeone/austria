@@ -4,6 +4,6 @@
 
 include Makefile.xsi
 
+IN_LIBS = rt z m austria cmdoptns qli_parser qli_tool_util qli_utils
 
-BUILDM_OTHER_ARCH=$(filter-out $(MXI_ARCH),$(BUILDM_SUPPORTED_ARCHS))
-MAKE_SUBDIRS=$(filter-out $(BUILDM_OTHER_ARCH:%=%/Makefile),$(wildcard */Makefile))
+IN_CXX_EXECUTABLE = qli_tool 
