@@ -13,4 +13,15 @@ IN_EX_DISTRO_NAME=$(MXS_EX_VERS_STR)$(MXS_EX_RELEASE_TYPE)
 
 #IN_TARGETS_ALL=external_all
 
+IN_CPP_EXTENSION=.cc
+IN_CXXFILES=$(wildcard fmt/*.cc)
+
+IN_STATIC_LIBRARY=libfmt
+
+ifeq ($(wildcard $(MXS_BUILDDIR)/fmt),)
+MXS_OBJDIR_DEP=$(MXS_BUILDDIR)/fmt
+else
+MXS_OBJDIR_DEP=
+endif
+
 include Makefile.xsi

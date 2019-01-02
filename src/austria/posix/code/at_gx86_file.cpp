@@ -50,6 +50,10 @@
 namespace at
 {
 
+std::unique_ptr<FileError> BaseFile::GetLastStaticError() {
+    return std::unique_ptr<FileError>(new FileErrorBasic(errno));
+}
+
 // ======== GetHostName ===========================================
 /**
  * GetHostName returns the machine name of the local host.

@@ -125,7 +125,8 @@ class FileInitializer : public Initializer
     FileInitializer ( int & argc, const char ** & argv );
     ~FileInitializer ();
 };
-    
+
+
 }; // namespace
 
 #endif // x_at_gx86_file_h_x

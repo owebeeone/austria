@@ -734,6 +734,11 @@ ING_DEFAULT_DOX_INCLUDE_PATH=$(foreach Popt,$(MXS_IDIRS),"$(Popt)")
 ING_DEFAULT_TARGETS_RUNTEST=run_test_target
 
 #
+# Default library search path
+#
+ING_DEFAULT_LDIRS=$(MXS_GEN_LIBDIRS)
+
+#
 # By default, all subdirs are scanned - this is overridden in the top directory's
 # Makefile to scan only the src directory
 #
@@ -936,10 +941,12 @@ IN4_APPLICATION_RULES()
 #
 # MXS_OBJDIR_DEP is the dependantcy for $(MXS_BUILDPREFIX)
 #
+ifeq ($(MXS_OBJDIR_DEP),)
 ifeq ($(wildcard $(MXS_BUILDDIR)),)
 MXS_OBJDIR_DEP=$(MXS_BUILDDIR)
 else
 MXS_OBJDIR_DEP=
+endif
 endif
 
 #
