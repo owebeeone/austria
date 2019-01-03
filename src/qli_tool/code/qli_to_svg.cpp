@@ -545,8 +545,7 @@ public:
         argc, const_cast<char **>(argv),
         "[ options ]\n\n"
         "\tScans given directories for files (usually *.qli) or just given files\n"
-        "\tand converts them to SVG format in the given output directory.\n"
-        "\tat least one instance exists in the arrangement directory.\n",
+        "\tand converts them to SVG format in the given output directory.\n",
         command_option_list
       )
     );
