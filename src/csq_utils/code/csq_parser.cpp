@@ -75,7 +75,7 @@ class CsqParserImpl : public Parser {
     this->filename = filename;
     lineno = 0;
     state = ParserState::FILE_IDENTIFIER;
-    builder.reset();
+    builder.reset(filename);
   }
 
   virtual bool parse_next_line(const std::string& str) {
@@ -279,6 +279,8 @@ class CsqParserImpl : public Parser {
   // Parse a csq file.
   virtual std::shared_ptr<CsqProgram> parse(
     std::istream& infile, const std::string& filename, std::ostream& err_out) {
+
+    startFile(filename);
 
     int next_error = 0;
     std::string line;

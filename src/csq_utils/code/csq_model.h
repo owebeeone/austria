@@ -160,6 +160,11 @@ public:
 class CsqProgram : public qli::ParseResult {
 public:
   CsqProgram() = default;
+
+  CsqProgram(const std::string& filename)
+    : filename(filename)
+  {}
+
   virtual ~CsqProgram() = default;
 
   void add(const std::shared_ptr<CsqCommand>& instruction) {
@@ -273,6 +278,10 @@ class CsqProgramBuilder {
 
   void reset() {
     program.reset(new CsqProgram());
+  }
+
+  void reset(const std::string& filename) {
+    program.reset(new CsqProgram(filename));
   }
 
   int errorCount() {

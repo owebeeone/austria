@@ -101,7 +101,7 @@ public:
     std::shared_ptr<ProcessorResource> resources =
       processorResourceFactory->newProcessorResource(path.StlString());
 
-    const std::string& filename = resources->filename();
+    const std::string filename = resources->filename();
     std::istream& input = resources->inputStream();
     std::ostream& errors = resources->errorOutStream();
 
